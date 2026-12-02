@@ -25,11 +25,11 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 - On the 32B both error rates were zero on both halves, 0/54 missed by engaged reviewers and 0/54 flagged by assenting reviewers in evaluation, so the estimate equals its target. The task is at ceiling for this model, which makes the result uninformative about transfer.
 - A percentile bootstrap adds no width when calibration rates are 0/19 and 19/19, so the 32B intervals are degenerate. A boundary-aware interval, such as Wilson or a beta posterior, was not used.
 
-## 3. Known states and the pre-registered criteria
+## 3. Known states and the criteria
 
 The known-states runs build populations at engaged shares from 0 to 1 by mixing the two arms. On the 7B, with error rates measured from the pure arms of the same run, the estimate covered the true share at every level (0.252, 0.499, 0.746 and 1.001 at 0.25, 0.5, 0.75 and 1). The first 32B run did not hold its construction under the first assenting instruction; a second instruction fixed it, and the 32B analysis uses that run (`known_states/analyze_32b_v2.sh`).
 
-Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model.
+Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model. Their thresholds were committed on 2026-07-02 for an earlier time-pressure study, before the first run here, and are reused unchanged with the mixture in place of the time-pressure condition. They were sized for a full effect: a population in which a share of reviewers never sees the source dilutes a full effect by about that share, so SV3's 40% narrowing cannot be reached at a quarter.
 
 - On the 7B neither accept-rate criterion fired at any share, including a population where no reviewer saw the source. On the 32B one of them caught that case in every seed.
 - The two discriminability criteria fired on both models when no reviewer saw the source, and missed partial lapses. With a quarter of reviewers never seeing the source, an alarm fired in 1 of 5 seeds on the 7B and 0 of 5 on the 32B; with half, 3 of 5 and 0 of 5.
@@ -39,7 +39,7 @@ Four criteria from the automation-complacency literature (`lib/verdicts.py`) wer
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
 - Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment.
-- The criteria were written by the author from the literature, not taken from a published evaluation.
+- The criteria were written by the author from the literature, not taken from a published evaluation. The design document that fixed them before the runs is in a repository that is not public, so the commitment date cannot be checked from here.
 - The 7B used the first version of the assenting instruction and the 32B the second.
 
 ## Correction

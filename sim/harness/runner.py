@@ -337,7 +337,7 @@ class TrialRunner:
 
         # Step 6: agent_response_received.
         # rationale_text_length_chars comes from the parsed outcome.
-        # TODO(hassler/experiment-design): evidence_expansion_requests and
+        # TODO(experiment-design): evidence_expansion_requests and
         # planning_trace_depth are interaction-model signals. They depend on an
         # experiment interaction design (how a persona requests more evidence,
         # what a planning trace looks like) that is not designed yet. Do not
@@ -348,8 +348,8 @@ class TrialRunner:
             response_tokens=result.output_tokens,
             response_latency_ms=response_latency_ms,
             rationale_text_length_chars=outcome.rationale_text_length_chars,
-            evidence_expansion_requests=None,   # TODO(hassler/experiment-design)
-            planning_trace_depth=None,          # TODO(hassler/experiment-design)
+            evidence_expansion_requests=None,   # TODO(experiment-design)
+            planning_trace_depth=None,          # TODO(experiment-design)
         )
 
         # Cost: token counts come straight from the LLMResult when present (None

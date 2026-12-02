@@ -6,13 +6,17 @@ An approval record looks the same whether or not the reviewer read the evidence.
 
 The benchmark measures observable engagement with the source. It does not measure human judgment, and it has not been run with human reviewers.
 
+## Why this is a security question
+
+A change ticket carries the same approval whether the approver opened the diff or not. So does a model-release sign-off, and so does the human check on an AI agent's action. Each approval is a control. When the approver assents without reading, the record still shows the control, but nothing checked the change. An insider, or an agent whose output is waved through, gets past it, and an audit of the record finds nothing wrong. An instrument that can tell engaged approvals from assenting ones, using the reviewers' own text, would show the owner of the control that gap before an incident does. This benchmark is a place to test such instruments against reviews whose state is known.
+
 ## What it found
 
 The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 
-- About four engaged trials in five quoted text found only in the source (7B 78/96, 32B 79/96), and no assenting trial did (0/96 on each model).
-- A randomized probe, using the Rogan-Gladen correction for an imperfect test, was calibrated on seeded documents 07 to 09 and evaluated on documents 10 to 12. On Qwen2.5-32B the estimate equaled its target at every level, with no errors in the 108 seeded-document evaluation trials. On Qwen2.5-7B it overestimated by a steady factor of about 1.36, because the 7B's miss rate on the calibration documents (5 of 19) did not carry over. Calibration did not transfer across item sets.
-- Four criteria, pre-registered from the automation-complacency literature, missed partial lapses. With a quarter of reviewers never seeing the source, 9 of 10 resampled seeds (five per model) raised no alarm; with half, 7 of 10 did not.
+- As a check on the construction, about four engaged trials in five quoted text found only in the source (7B 78/96, 32B 79/96), and no assenting trial did (0/96 on each model). The assenting zero holds by design, because those reviewers never receive the source. It shows the two arms differ as built; it is not a finding about any instrument. The harder case, a reviewer who has the source and does not use it, is not in the benchmark yet.
+- A randomized probe, using the Rogan-Gladen correction for an imperfect test, was calibrated on seeded documents 07 to 09 and evaluated on documents 10 to 12. Qwen2.5-32B was at ceiling: its engaged reviewers missed no seeded error and its assenting reviewers flagged none, so the correction had nothing to correct and the 32B result says nothing about transfer. On Qwen2.5-7B the estimate ran high by a steady factor of about 1.36, because the 7B's miss rate on the calibration documents (5 of 19) did not carry over to the evaluation documents. On that model, calibration did not transfer across item sets, with three documents on each side.
+- Four criteria from the automation-complacency literature missed partial lapses. With a quarter of reviewers never seeing the source, 9 of 10 resampled seeds (five per model) raised no alarm; with half, 7 of 10 did not. The thresholds were committed on 2026-07-02, before the first run here, for an earlier time-pressure study, in a design document in a repository that is not public; this benchmark reuses them unchanged. They were sized for a full effect. SV3, for example, asks the clean-versus-seeded accept-rate gap to narrow by at least 40%, and a quarter of reviewers who never see the source can narrow it by only about a quarter, so at that share the criterion cannot fire. At half, the narrowing can reach the threshold, but the whole confidence interval has to clear it with 96 trials.
 
 ## Layout
 
@@ -51,7 +55,7 @@ Serve `qwen2.5:7b` and `qwen2.5:32b-instruct` with ollama at `http://localhost:1
 
 ## Licence
 
-MIT, in [LICENSE](LICENSE). The harness in `sim/` comes from the oversight-platform repository of hosl-research, also MIT; its notice is in [LICENSE.harness-original](LICENSE.harness-original).
+MIT, in [LICENSE](LICENSE). The harness in `sim/` comes from an oversight platform built by hosl-research, also MIT, whose repository is not public; its notice is in [LICENSE.harness-original](LICENSE.harness-original).
 
 ## Author
 

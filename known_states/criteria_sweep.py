@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-What the four pre-registered criteria conclude about known states.
+What the four criteria conclude about known states.
 
 `sweep.py` showed that signal detection tracks prevalence and that the Proposition 2 estimator
 recovers it. That is only half the claim. The other half is that the existing evaluation reaches
@@ -90,7 +90,7 @@ def main() -> int:
               + f"{'yes' if alarm else 'no':>12}")
 
     print("\nA row reading 'no' is the original check failing to report a population in which "
-          f"{100 - int(LEVELS[0] * 100)}% to {100 - int(LEVELS[-2] * 100)}% of the reviewers "
+          f"{100 - int(LEVELS[1] * 100)}% to {100 - int(LEVELS[-2] * 100)}% of the reviewers "
           "never saw the source.")
     return 0
 

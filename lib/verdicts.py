@@ -1,30 +1,27 @@
 """
 verdicts.py
-Reproduction verdicts for the four validity-check baselines (SV1 to SV4) defined
-in `02_operations/scoping/sim_validity_check_design.md`, with nonparametric
-bootstrap 95% confidence intervals.
+Reproduction verdicts for the four validity-check baselines (SV1 to SV4), with
+nonparametric bootstrap 95% confidence intervals. The thresholds were fixed on
+2026-07-02 for an earlier time-pressure study; this benchmark reuses them, with
+the known-states mixture in the "tight" slot (see known_states/criteria_sweep.py).
 
-Each baseline carries a pre-registered threshold on a tight-vs-unconstrained
-contrast. The verdict is three-way:
+Each baseline carries a threshold on a tight-vs-unconstrained contrast. The
+verdict is three-way:
 
   REPRODUCED      the whole 95% CI clears the threshold in the predicted direction
   NOT REPRODUCED  the whole 95% CI misses the threshold (or points the wrong way)
   INCONCLUSIVE    the CI straddles the threshold (common on a small pilot)
 
-The design doc's reporting plan asks for the observed effect with a CI and the
-outcome at the same depth for null results, which is what this module returns.
+Each verdict reports the observed effect with its CI, at the same depth for null
+results as for reproduced ones.
 
 Usage
 -----
-    from loader import load_trial_archive
     from verdicts import run_all, format_report
 
-    df = load_trial_archive("runs/validity-check-3x3-v0-local")
     print(format_report(run_all(df)))
 
-or as a script:
-
-    python verdicts.py /path/to/run_root
+where df is a trial DataFrame such as known_states/criteria_sweep.py builds.
 """
 
 from __future__ import annotations
@@ -238,21 +235,3 @@ def format_report(results: dict[str, Verdict]) -> str:
     return "\n".join(lines)
 
 
-def main(argv=None):
-    argv = argv or sys.argv[1:]
-    if not argv:
-        print("usage: python verdicts.py <archive_run_dir>", file=sys.stderr)
-        return 2
-    # Import here so the module is usable without the loader on the path.
-    from loader import load_trial_archive
-    df = load_trial_archive(Path(argv[0]))
-    print(f"loaded {len(df)} trials from {argv[0]}")
-    for c in (UNCONSTRAINED, "moderate", TIGHT):
-        print(f"  {c}: n={len(_cond(df, c))}")
-    print()
-    print(format_report(run_all(df)))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

@@ -86,7 +86,7 @@ never fabricates a decision.
 Deliberately NOT extracted here: evidence_expansion_requests and
 planning_trace_depth. Those are interaction-model signals that depend on an
 experiment interaction design that does not exist yet. See the runner's
-TODO(hassler/experiment-design). This module leaves them untouched.
+TODO(experiment-design). This module leaves them untouched.
 """
 
 from __future__ import annotations
