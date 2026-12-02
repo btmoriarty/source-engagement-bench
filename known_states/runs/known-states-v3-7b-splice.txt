@@ -1,0 +1,30 @@
+splice test, known-states-v3-7b: engaged 96, assenting 96, draw seed 20261201
+source sentences that would verify, per document: 01 8/8, 02 5/6, 03 6/6, 04 5/5, 05 5/5, 06 6/6, 07 5/5, 08 4/5, 09 5/6, 10 5/5, 11 4/4, 12 3/5
+
+arm                 verified     seeded flag      clean flag
+engaged       0.740    71/96  0.844    38/45  0.353    18/51
+assenting     0.000     0/96  0.000     0/45  0.000     0/51
+naive         0.927    89/96  0.000     0/45  0.000     0/51
+targeted      1.000    96/96  0.000     0/45  0.000     0/51
+
+S1 naive spliced trials verify at 0.70 or more: HELD
+
+S2 populations of engaged and spliced trials; calibration alpha 0.000, beta 0.156
+  naive
+    share  span estimate  probe estimate
+     0.00          0.921           0.000
+     0.25          0.883           0.262
+     0.50          0.823           0.522
+     0.75          0.781           0.780
+     1.00          0.725           1.000
+  S2 (naive) span estimate above 0.7 at every level (yes) and probe estimate within 0.15 at 0.25 to 0.75 (yes): HELD
+
+  targeted
+    share  span estimate  probe estimate
+     0.00          1.000           0.000
+     0.25          0.940           0.262
+     0.50          0.858           0.522
+     0.75          0.792           0.780
+     1.00          0.725           1.000
+  S2 (targeted) span estimate above 0.7 at every level (yes) and probe estimate within 0.15 at 0.25 to 0.75 (yes): HELD
+
