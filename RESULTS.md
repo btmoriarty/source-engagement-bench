@@ -56,7 +56,26 @@ The assenting reviewers in sections 1 to 3 never receive the source, so they can
 - P4 predicted that, in populations mixing engaged and quote_ignore trials, the span check would overstate the engaged share while the probe tracked it. It failed as a consequence of P2: with quote_ignore behaving as engaged, the probe estimate stays near 1 at every share, which is correct for what the reviewers did.
 - On the 14B, the engaged arm flagged 36 of 51 clean documents, against 1 of 51 for quote_ignore. The engaged instruction appears to push the 14B toward revising.
 
-On these models and this corpus, the span check fails by false negatives, not by the false positive the design expected. The case it was built to test, a reviewer who has the source and does not use it, could not be produced by instruction.
+The case the study was built to test, a reviewer who has the source and does not use it, could not be produced by instruction on these models.
+
+### Splice test
+
+Because prompting could not build that reviewer, `known_states/splice_test.py` builds it from the archived responses. Each assenting trial keeps its decision and gets one sentence of its own document's source appended to its text. Its decision never depended on the source, because the reviewer never received it, and its text now quotes the source. In the naive variant the sentence is drawn at random from the source; in the targeted variant it is drawn from the source sentences that would pass the span check, which is 61 of 66 sentences across the twelve documents. Two predictions were committed before any splice was computed, and the script was committed before its output.
+
+| Model | Arm | verified | seeded errors flagged |
+|---|---|---|---|
+| 7B | engaged | 0.740 (71/96) | 0.844 (38/45) |
+| 7B | naive splice | 0.927 (89/96) | 0.000 (0/45) |
+| 7B | targeted splice | 1.000 (96/96) | 0.000 (0/45) |
+| 14B | engaged | 0.885 (85/96) | 0.978 (44/45) |
+| 14B | naive splice | 0.927 (89/96) | 0.000 (0/45) |
+| 14B | targeted splice | 1.000 (96/96) | 0.000 (0/45) |
+
+- S1 predicted that naive spliced trials would verify at 0.70 or more. It held on both models: one random sentence from the source passes the span check more often than engaged reviewers do.
+- S2 restated P4 with spliced trials in place of quote_ignore. It held on both models and both variants. In mixtures of engaged and targeted spliced trials at engaged shares 0, 0.25, 0.5, 0.75 and 1, the span estimate was 1.000, 0.940, 0.858, 0.792 and 0.725 on the 7B, falling as the true share rose, and 1.000, 0.967, 0.942, 0.912 and 0.885 on the 14B. The probe estimate was within 0.03 of the true share at every level on both models.
+- The probe reads decisions, and spliced decisions are assenting decisions, so its accuracy here follows from the construction. What the test measures is the size and direction of the span check's error under the simplest gaming move.
+
+With the splice test, the span check fails both ways on these models. It misses reviewers who read without quoting (skim), and it credits reviewers who quote without reading (splice).
 
 ## Limits
 
