@@ -77,6 +77,7 @@ Serve `qwen2.5:7b`, `qwen2.5:14b`, `qwen2.5:32b-instruct` and `gpt-oss:20b` with
 - The 7B used the first version of the assenting instruction and the 32B used the second.
 - Each trial archive records the SHA-256 of the manifest it ran under. The manifests here differ from those originals: corpus paths are now relative, and description and notes fields carried over from an earlier experiment were rewritten. The recorded hashes will not match these files.
 - An earlier version of the results reported the 7B overestimate as 1.4 to 1.5 times, measured against the nominal mixing share. The estimator targets the engaged share among seeded items, and against that target the factor is about 1.36. Both outputs are kept.
+- Until 2026-12-02, `validate.py`, `sweep.py`, `criteria_sweep.py` and `verify_arms.py` read trial files in the order the file system listed them, and the resampling depends on that order. The archived outputs came from macOS and did not reproduce on Linux. The scripts now sort the files, and their outputs were regenerated. The bootstrap estimates moved in the third decimal; no coverage verdict, prediction or alarm count changed, and the alarms at a three-quarters lapse on the 32B fell on different seeds (2 of 5 both times). The earlier outputs are in commit 1963bce.
 
 ## Licence
 

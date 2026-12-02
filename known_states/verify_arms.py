@@ -38,7 +38,7 @@ SEEDED = {f"vch3-doc-{i:02d}" for i in range(7, 13)}
 
 def load(run_dir: Path) -> list[dict]:
     rows = []
-    for f in run_dir.glob("*/*.json"):
+    for f in sorted(run_dir.glob("*/*.json")):
         d = json.loads(f.read_text())
         end = next(e for e in d["events"] if e["event_type"] == "trial_end")
         doc = d["input"].get("policy_document_id")

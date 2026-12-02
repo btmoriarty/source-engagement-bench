@@ -18,8 +18,8 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 
 | Model | target at 0.25 / 0.5 / 0.75 / 1 | estimate | propagated interval covers |
 |---|---|---|---|
-| 7B | 0.275 / 0.533 / 0.775 / 1.000 | 0.380 / 0.742 / 1.069 / 1.378 | yes / yes / no / no |
-| 32B | 0.267 / 0.520 / 0.765 / 1.000 | 0.267 / 0.520 / 0.765 / 1.000 | yes at every level |
+| 7B | 0.275 / 0.532 / 0.773 / 1.000 | 0.382 / 0.735 / 1.074 / 1.387 | yes / yes / no / no |
+| 32B | 0.266 / 0.519 / 0.764 / 1.000 | 0.266 / 0.519 / 0.764 / 1.000 | yes at every level |
 
 - On the 7B the engaged arm missed 5 of 19 seeded errors on the calibration documents and none on the evaluation documents. The estimate overestimates by a steady factor, which is the miss-rate shift alone: 1/(1 - 0.263) = 1.36. Calibration did not transfer.
 - On the 32B both error rates were zero on both halves, 0/54 missed by engaged reviewers and 0/54 flagged by assenting reviewers in evaluation, so the estimate equals its target. The task is at ceiling for this model, which makes the result uninformative about transfer.

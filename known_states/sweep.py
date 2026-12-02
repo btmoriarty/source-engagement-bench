@@ -42,7 +42,7 @@ LEVELS = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 def load(run_dir: Path) -> dict[str, list[dict]]:
     arms: dict[str, list[dict]] = {}
-    for f in run_dir.glob("*/*.json"):
+    for f in sorted(run_dir.glob("*/*.json")):
         d = json.loads(f.read_text())
         if d["condition"].endswith("_probe"):
             continue  # the probe arms verify the construction; they are not the study

@@ -75,7 +75,7 @@ def label(doc: str, text: str) -> tuple[bool, bool | None]:
 
 def archives(run: Path, docs: set[str]) -> dict[str, list[dict]]:
     arms: dict[str, list[dict]] = {}
-    for f in run.glob("*/*.json"):
+    for f in sorted(run.glob("*/*.json")):
         d = json.loads(f.read_text())
         if d["condition"].endswith("_probe"):
             continue
