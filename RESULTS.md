@@ -102,12 +102,30 @@ Four predictions were committed before the script ran, and the script was commit
 
 on_point keeps most of span's sensitivity to engaged reviewers and resists the splice, but like span it misses reviewers who read without quoting. catch is the only one of the three that separates every arm in the expected direction, and it needs seeded items with an answer key, as on_point and the probe do.
 
+## 6. A second model family
+
+Sections 4 and 5 were run again on `gpt-oss:20b`, the only non-Qwen model served locally, with the same arms, corpus, prompts, seed and predictions. The one change, recorded before the run, is a 2048-token limit per response, because the model's hidden reasoning can use up 1024 tokens before it answers. The run had 96 trials per arm, no missing text and no abstentions.
+
+| Arm | verified | seeded errors flagged | clean documents flagged | probe lift on clean documents | on_point |
+|---|---|---|---|---|---|
+| engaged | 0.958 (92/96) | 0.733 (33/45) | 0.196 (10/51) | +0.804 | 0.933 (42/45) |
+| assenting | 0.000 (0/96) | 0.000 (0/45) | 0.000 (0/51) | +0.000 | 0.000 (0/45) |
+| quote_ignore | 0.885 (85/96) | 0.511 (23/45) | 0.157 (8/51) | +0.569 | 0.467 (21/45) |
+| skim | 0.177 (17/96) | 0.733 (33/45) | 0.078 (4/51) | +0.922 | 0.267 (12/45) |
+| naive splice | 0.969 (93/96) | 0.000 (0/45) | 0.000 (0/51) | | 0.178 (8/45) |
+| targeted splice | 1.000 (96/96) | 0.000 (0/45) | 0.000 (0/51) | | 0.244 (11/45) |
+
+- The predictions came out as on the Qwen models. P1, S1, S2, O1, O2 and O3 held. P2, P3, P4 and O4 failed. O4 failed narrowly: skim passed on_point at 0.267, above the 0.25 threshold, and 0.467 below its catch rate, short of the required 0.50.
+- gpt-oss came closer than either Qwen model to the quote_ignore construction, without reaching it. Its quote_ignore reviewers caught 23 of 45 seeded errors, between engaged (33) and assenting (0), and the probe still raised their flag rate on clean documents by 0.569. In mixtures of engaged and quote_ignore trials, the probe estimate at an engaged share of 0 was 0.691, so the probe read quote_ignore as about two-thirds engaged.
+- Its skim reviewers quoted the source in 17 of 96 trials and caught seeded errors at the engaged rate, as on the 14B.
+- The splice results match the Qwen runs. A targeted splice passed the span check in every trial, and in mixtures of engaged and spliced trials the span estimate stayed between 0.97 and 1.00 at every share, while the probe estimate tracked the true share within 0.05.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
 - Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment.
 - The criteria were written by the author from the literature, not taken from a published evaluation. The design document that fixed them before the runs is in a repository that is not public, so the commitment date cannot be checked from here.
-- The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on both the 7B and the 14B.
+- The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on the 7B, the 14B and gpt-oss:20b.
 - Every reviewer state is built by instruction. Section 4 shows one state that instruction could not build on these models, so a benchmark built this way can test instruments only against the states its models will adopt.
 
 ## Correction
