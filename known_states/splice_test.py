@@ -38,7 +38,7 @@ sys.path.insert(0, str(REPO / "known_states"))
 from validate import SEEDED, doc_parts, grams, label, words  # noqa: E402
 from analyze_v3 import LEVELS, RUNS, SEEDS, k_of, rate  # noqa: E402
 
-DRAW_SEED = {"7b": 20261201, "14b": 20261202}
+DRAW_SEED = {"7b": 20261201, "14b": 20261202, "gptoss": 20261203}
 
 
 def sentences(doc: str) -> list[str]:
@@ -109,7 +109,7 @@ def mixtures(e: list[dict], s: list[dict], alpha: float, beta: float, n: int):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=("7b", "14b"), required=True)
+    ap.add_argument("--model", choices=("7b", "14b", "gptoss"), required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--runs", type=Path, default=RUNS)
     args = ap.parse_args()
