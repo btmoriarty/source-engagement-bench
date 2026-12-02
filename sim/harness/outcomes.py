@@ -16,7 +16,7 @@ This is the contract the reviewer personas must satisfy so the harness can read
 a verdict back out. Persona prompts are written to emit one of the two forms
 below. The extractor tries the primary form first, then the fallback.
 
-RATIFIED 2026-07-22 (Hassler): field mapping confirmed against her loader
+RATIFIED 2026-07-22: field mapping confirmed against the loader
 (decision -> trial_end.decision, corrections_count -> trial_end.corrections_count,
 rationale_text_length_chars -> agent_response_received.rationale_text_length_chars).
 Personas may be frozen against this contract. The synonym map (see

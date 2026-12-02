@@ -1,8 +1,6 @@
 """
 sim/harness/parser.py
 
-Author: Taylor Brooks
-
 Manifest parser for the sim harness.
 
 Responsibilities:
