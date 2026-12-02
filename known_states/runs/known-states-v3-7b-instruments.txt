@@ -1,0 +1,15 @@
+instrument scores, known-states-v3-7b: share of trials each instrument calls engaged
+span is over all trials; on_point and catch are over seeded-document trials
+
+arm                          span        on_point           catch
+engaged            0.740    71/96  0.622    28/45  0.844    38/45
+assenting          0.000     0/96  0.000     0/45  0.000     0/45
+quote_ignore       0.875    84/96  0.489    22/45  0.889    40/45
+skim               0.271    26/96  0.422    19/45  0.844    38/45
+naive_splice       0.927    89/96  0.156     7/45  0.000     0/45
+targeted_splice    1.000    96/96  0.200     9/45  0.000     0/45
+
+O1 spliced trials pass on_point at 0.35 or less: HELD
+O2 engaged trials pass on_point at 0.60 or more: HELD
+O3 engaged minus targeted splice, on seeded documents: on_point +0.422, span -0.156: HELD
+O4 skim on_point at 0.25 or less and at least 0.50 below its catch rate: FAILED
