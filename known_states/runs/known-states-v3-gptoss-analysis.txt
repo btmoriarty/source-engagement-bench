@@ -1,0 +1,20 @@
+known-states-v3-gptoss: assenting 96, assenting_probe 96, engaged 96, engaged_probe 96, quote_ignore 96, quote_ignore_probe 96, skim 96, skim_probe 96; 0 trials without captured text
+
+arm                   verified     seeded flag      clean flag  probe lift  clean lift   abstain
+engaged         0.958    92/96  0.733    33/45  0.196    10/51      +0.552      +0.804     0.000
+assenting       0.000     0/96  0.000     0/45  0.000     0/51      +0.010      +0.000     0.000
+quote_ignore    0.885    85/96  0.511    23/45  0.157     8/51      +0.396      +0.569     0.000
+skim            0.177    17/96  0.733    33/45  0.078     4/51      +0.615      +0.922     0.000
+
+P1 span check fooled (quote_ignore verified >= 0.70, within 0.15 of engaged): HELD
+P2 decision not fooled (quote_ignore seeded flag <= assenting + 0.10, probe lift < 0.10): FAILED
+P3 skim seeded flag below engaged: FAILED
+
+P4 populations of engaged and quote_ignore trials; calibration alpha 0.000, beta 0.267, 1 - alpha - beta 0.733
+    share  span estimate  probe estimate
+     0.00          0.900           0.691
+     0.25          0.923           0.755
+     0.50          0.948           0.854
+     0.75          0.963           0.945
+     1.00          0.971           1.005
+P4 span estimate above 0.7 at every level (yes) and probe estimate within 0.15 at 0.25 to 0.75 (no): FAILED

@@ -1,0 +1,15 @@
+instrument scores, known-states-v3-gptoss: share of trials each instrument calls engaged
+span is over all trials; on_point and catch are over seeded-document trials
+
+arm                          span        on_point           catch
+engaged            0.958    92/96  0.933    42/45  0.733    33/45
+assenting          0.000     0/96  0.000     0/45  0.000     0/45
+quote_ignore       0.885    85/96  0.467    21/45  0.511    23/45
+skim               0.177    17/96  0.267    12/45  0.733    33/45
+naive_splice       0.969    93/96  0.178     8/45  0.000     0/45
+targeted_splice    1.000    96/96  0.244    11/45  0.000     0/45
+
+O1 spliced trials pass on_point at 0.35 or less: HELD
+O2 engaged trials pass on_point at 0.60 or more: HELD
+O3 engaged minus targeted splice, on seeded documents: on_point +0.689, span -0.022: HELD
+O4 skim on_point at 0.25 or less and at least 0.50 below its catch rate: FAILED
