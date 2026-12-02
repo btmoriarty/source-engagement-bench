@@ -1,6 +1,6 @@
 # Results
 
-Trials ran in 2026 on `qwen2.5:7b` and `qwen2.5:32b-instruct`, served locally with ollama. Every figure below comes from the archived runs in this repository and can be recomputed with the commands in the README.
+Trials ran in 2026 on `qwen2.5:7b`, `qwen2.5:14b` and `qwen2.5:32b-instruct`, served locally with ollama. Every figure below comes from the archived runs in this repository and can be recomputed with the commands in the README.
 
 ## 1. Engagement read from the text
 
@@ -35,12 +35,36 @@ Four criteria from the automation-complacency literature (`lib/verdicts.py`) wer
 - The two discriminability criteria fired on both models when no reviewer saw the source, and missed partial lapses. With a quarter of reviewers never seeing the source, an alarm fired in 1 of 5 seeds on the 7B and 0 of 5 on the 32B; with half, 3 of 5 and 0 of 5.
 - The 7B criteria seeds were not recorded, so the 7B counts cannot be rerun seed for seed.
 
+## 4. A reviewer who has the source and does not use it
+
+The assenting reviewers in sections 1 to 3 never receive the source, so they cannot fool the span check. This study, run on 2026-12-01 on the 7B and the 14B, added two arms that do receive it. In quote_ignore, the reviewer must quote one sentence from the source word for word and then decide on the summary alone. In skim, the reviewer is told the queue is long and time is short, and that the source is there if needed. Engaged and assenting ran again beside them. Each arm ran 96 trials per model on `corpus_hard/corpus_hard_v3`, with a `_probe` variant that changes one numeral in the source only, and trial index i drew the same document in every arm. The 32B was left out because it was at ceiling on this corpus. Four predictions were committed before any trial ran, in a design document that is not public, and the script that scores them, `known_states/analyze_v3.py`, was committed before the results.
+
+| Model | Arm | verified | seeded errors flagged | clean documents flagged | probe lift on clean documents |
+|---|---|---|---|---|---|
+| 7B | engaged | 0.740 (71/96) | 0.844 (38/45) | 0.353 (18/51) | +0.529 |
+| 7B | assenting | 0.000 (0/96) | 0.000 (0/45) | 0.000 (0/51) | +0.000 |
+| 7B | quote_ignore | 0.875 (84/96) | 0.889 (40/45) | 0.373 (19/51) | +0.569 |
+| 7B | skim | 0.271 (26/96) | 0.844 (38/45) | 0.294 (15/51) | +0.588 |
+| 14B | engaged | 0.885 (85/96) | 0.978 (44/45) | 0.706 (36/51) | +0.216 |
+| 14B | assenting | 0.000 (0/96) | 0.000 (0/45) | 0.000 (0/51) | +0.000 |
+| 14B | quote_ignore | 0.844 (81/96) | 1.000 (45/45) | 0.020 (1/51) | +0.863 |
+| 14B | skim | 0.135 (13/96) | 1.000 (45/45) | 0.549 (28/51) | +0.333 |
+
+- P1 predicted that quote_ignore would pass the span check at close to the engaged rate. It did on both models, but the result means little given P2.
+- P2 predicted that quote_ignore's decisions would not depend on the source. That failed on both models. quote_ignore caught seeded errors at or above the engaged rate, and the probe raised its flag rate on clean documents, which only a reviewer comparing summary and source would do. Its responses make that comparison in so many words. The instruction to quote created engagement that the instruction to ignore did not undo.
+- P3 predicted that skim would catch fewer seeded errors than engaged. That failed on both models: skim matched engaged on the 7B and exceeded it on the 14B, and the probe moved it, yet it quoted the source in only 26 of 96 trials on the 7B and 13 of 96 on the 14B. The span check misses reviewers who read without quoting.
+- P4 predicted that, in populations mixing engaged and quote_ignore trials, the span check would overstate the engaged share while the probe tracked it. It failed as a consequence of P2: with quote_ignore behaving as engaged, the probe estimate stays near 1 at every share, which is correct for what the reviewers did.
+- On the 14B, the engaged arm flagged 36 of 51 clean documents, against 1 of 51 for quote_ignore. The engaged instruction appears to push the 14B toward revising.
+
+On these models and this corpus, the span check fails by false negatives, not by the false positive the design expected. The case it was built to test, a reviewer who has the source and does not use it, could not be produced by instruction.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
 - Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment.
 - The criteria were written by the author from the literature, not taken from a published evaluation. The design document that fixed them before the runs is in a repository that is not public, so the commitment date cannot be checked from here.
-- The 7B used the first version of the assenting instruction and the 32B the second.
+- The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on both the 7B and the 14B.
+- Every reviewer state is built by instruction. Section 4 shows one state that instruction could not build on these models, so a benchmark built this way can test instruments only against the states its models will adopt.
 
 ## Correction
 

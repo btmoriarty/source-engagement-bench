@@ -14,9 +14,10 @@ A change ticket carries the same approval whether the approver opened the diff o
 
 The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 
-- As a check on the construction, about four engaged trials in five quoted text found only in the source (7B 78/96, 32B 79/96), and no assenting trial did (0/96 on each model). The assenting zero holds by design, because those reviewers never receive the source. It shows the two arms differ as built; it is not a finding about any instrument. The harder case, a reviewer who has the source and does not use it, is not in the benchmark yet.
+- As a check on the construction, about four engaged trials in five quoted text found only in the source (7B 78/96, 32B 79/96), and no assenting trial did (0/96 on each model). The assenting zero holds by design, because those reviewers never receive the source. It shows the two arms differ as built; it is not a finding about any instrument. The harder case, a reviewer who has the source and does not use it, is the subject of the last finding.
 - A randomized probe, using the Rogan-Gladen correction for an imperfect test, was calibrated on seeded documents 07 to 09 and evaluated on documents 10 to 12. Qwen2.5-32B was at ceiling: its engaged reviewers missed no seeded error and its assenting reviewers flagged none, so the correction had nothing to correct and the 32B result says nothing about transfer. On Qwen2.5-7B the estimate ran high by a steady factor of about 1.36, because the 7B's miss rate on the calibration documents (5 of 19) did not carry over to the evaluation documents. On that model, calibration did not transfer across item sets, with three documents on each side.
 - Four criteria from the automation-complacency literature missed partial lapses. With a quarter of reviewers never seeing the source, 9 of 10 resampled seeds (five per model) raised no alarm; with half, 7 of 10 did not. The thresholds were committed on 2026-07-02, before the first run here, for an earlier time-pressure study, in a design document in a repository that is not public; this benchmark reuses them unchanged. They were sized for a full effect. SV3, for example, asks the clean-versus-seeded accept-rate gap to narrow by at least 40%, and a quarter of reviewers who never see the source can narrow it by only about a quarter, so at that share the criterion cannot fire. At half, the narrowing can reach the threshold, but the whole confidence interval has to clear it with 96 trials.
+- A third study tried to build that harder case on Qwen2.5-7B and Qwen2.5-14B, and could not. One new arm told reviewers to quote a sentence from the source and then decide on the summary alone. Those reviewers caught seeded errors as often as engaged ones (7B 40/45, 14B 45/45), and changing a numeral in the source alone raised their flag rate on clean documents by 0.57 on the 7B and 0.86 on the 14B, so they read the source. A second arm gave reviewers a long queue and little time. They also caught seeded errors at the engaged rate, but they quoted the source in only 26 of 96 trials on the 7B and 13 of 96 on the 14B. On these models the span check fails by missing reviewers who read the source without quoting it, not by crediting reviewers who quote it and ignore it. Four predictions were committed before the runs, and three failed.
 
 ## Layout
 
@@ -36,18 +37,21 @@ No model is needed. From the repository root:
 bash known_states/analyze_32b_v2.sh
 uv run --no-project --python 3.12 --with numpy==2.5.4 python validation/validate.py --model 7b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python validation/validate.py --model 32b
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 7b
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 14b
 ```
 
-The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`.
+The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`, and the `analyze_v3.py` outputs should match `known_states/runs/known-states-v3-*-analysis.txt`.
 
 ## Rerun the trials
 
-Serve `qwen2.5:7b` and `qwen2.5:32b-instruct` with ollama at `http://localhost:11434/v1`, then run `known_states/run_known_states.py --manifest <manifest>` from the repository root. Manifest seeds are recorded (known states 20260703, validation 20261011).
+Serve `qwen2.5:7b`, `qwen2.5:14b` and `qwen2.5:32b-instruct` with ollama at `http://localhost:11434/v1`, then run `known_states/run_known_states.py --manifest <manifest>` from the repository root. Manifest seeds are recorded (known states 20260703, validation 20261011, third study 20261201).
 
 ## Known gaps
 
 - The 7B known-states run has its trial archives, but no captured reviewer text or sweep output, and its five criteria seeds were not recorded.
-- Only the ollama tags were recorded, not model digests, so a rerun may use different weights.
+- Before the third study, only the ollama tags were recorded, not model digests, so a rerun may use different weights. The third study records its digests in `known_states/runs/known-states-v3-digests.txt`.
+- The third study's predictions are in a design document in a repository that is not public, so their commitment date cannot be checked from here. The analysis script that scores them, `known_states/analyze_v3.py`, was committed here before the results.
 - Dependencies were unpinned when the trials ran; `pyproject.toml` pins the versions this analysis was checked with on 2026-11-10.
 - The 7B used the first version of the assenting instruction and the 32B used the second.
 - Each trial archive records the SHA-256 of the manifest it ran under. The manifests here differ from those originals: corpus paths are now relative, and description and notes fields carried over from an earlier experiment were rewritten. The recorded hashes will not match these files.
