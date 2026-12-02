@@ -1,0 +1,16 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Unit tests
+        run: uv run --no-project --python 3.12 --with numpy==2.5.4 --with pytest==8.3.4 pytest -q tests
+      - name: Reproduce every analysis from the archived runs
+        run: bash tests/check_outputs.sh

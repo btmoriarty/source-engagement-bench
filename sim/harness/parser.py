@@ -119,7 +119,7 @@ class SampleModel(BaseModel):
 
 
 class OutcomesModel(BaseModel):
-    """Pre-registered outcome variables."""
+    """Outcome variables declared in the manifest."""
     primary: list[str]
     secondary: Optional[list[str]] = None
 

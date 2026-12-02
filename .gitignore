@@ -4,3 +4,4 @@ __pycache__/
 known_states/runs/known-states-v2-32b/
 .venv/
 known_states/runs/known-states-v2-32b.stderr.log
+.pytest_cache/
