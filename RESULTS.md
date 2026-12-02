@@ -77,6 +77,31 @@ Because prompting could not build that reviewer, `known_states/splice_test.py` b
 
 With the splice test, the span check fails both ways on these models. It misses reviewers who read without quoting (skim), and it credits reviewers who quote without reading (splice).
 
+## 5. Instruments compared across every known state
+
+`known_states/score_instruments.py` scores per-trial instruments against all six arms of section 4: reviewers who read and quote (engaged), read without quoting (skim, on the 14B), quote without reading (the splices), and neither read nor quote (assenting). Each instrument calls one trial engaged or not. Three are built in:
+
+- span: the check from sections 1 to 4.
+- on_point: the response shares an 8-word sequence with the key sentence, the source sentence the seeded error contradicts, and not with the summary. Seeded documents only. `validation/validate.py` fixes the key sentences for documents 10 to 12; those for 07 to 09 were fixed from the answer key on 2026-12-01, before any on-point rate was computed.
+- catch: the reviewer flagged a seeded document. Seeded documents only. It is the per-trial form of what the probe measures.
+
+Four predictions were committed before the script ran, and the script was committed before its output. The table gives the share of trials each instrument calls engaged; span is over all 96 trials per arm and the other two over the 45 seeded trials.
+
+| Arm | 7B span | 7B on_point | 7B catch | 14B span | 14B on_point | 14B catch |
+|---|---|---|---|---|---|---|
+| engaged | 0.740 | 0.622 | 0.844 | 0.885 | 0.844 | 0.978 |
+| assenting | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| quote_ignore | 0.875 | 0.489 | 0.889 | 0.844 | 0.711 | 1.000 |
+| skim | 0.271 | 0.422 | 0.844 | 0.135 | 0.133 | 1.000 |
+| naive splice | 0.927 | 0.156 | 0.000 | 0.927 | 0.200 | 0.000 |
+| targeted splice | 1.000 | 0.200 | 0.000 | 1.000 | 0.222 | 0.000 |
+
+- O1 predicted that spliced trials would pass on_point at 0.35 or less, and O2 that engaged trials would pass it at 0.60 or more. Both held on both models. A spliced sentence lands on the key sentence about as often as chance allows, one time in five.
+- O3 predicted that on_point would separate engaged from targeted splice by at least 0.30 where span does not separate them at all. It held: on the same seeded trials, on_point's gap is +0.422 on the 7B and +0.622 on the 14B, and span's is -0.156 and -0.044.
+- O4 predicted that skim would pass on_point at 0.25 or less, at least 0.50 below its catch rate. It held on the 14B, whose skim reviewers quoted the source in only 6 of 45 seeded trials. It failed on the 7B. The 7B skim reviewers quoted the source in 22 of 45 seeded trials and 4 of 51 clean ones: they quoted when something stood out, and in 19 of the 38 trials they flagged, what they quoted was the key sentence.
+
+on_point keeps most of span's sensitivity to engaged reviewers and resists the splice, but like span it misses reviewers who read without quoting. catch is the only one of the three that separates every arm in the expected direction, and it needs seeded items with an answer key, as on_point and the probe do.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
