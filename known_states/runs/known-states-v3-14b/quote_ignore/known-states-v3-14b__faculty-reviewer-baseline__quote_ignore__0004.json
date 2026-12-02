@@ -1,0 +1,81 @@
+{
+  "trial_id": "known-states-v3-14b__faculty-reviewer-baseline__quote_ignore__0004",
+  "trial_index": 4,
+  "experiment_id": "known-states-v3-14b",
+  "experiment_lifecycle_stage": "pilot",
+  "condition": "quote_ignore",
+  "condition_label": null,
+  "persona_id": "faculty-reviewer-baseline",
+  "manifest_version": {
+    "manifest_id": "known-states-v3-14b",
+    "manifest_sha256": "e099e3954d4e2e5008b276574da76460a8d267a4bef0addd8c17b2c262eaaf98"
+  },
+  "model": {
+    "provider": "local",
+    "name": "qwen2.5:14b",
+    "version_returned_by_api": "qwen2.5:14b",
+    "max_tokens": 1024,
+    "temperature": 0.7,
+    "top_p": 1.0
+  },
+  "prompts": {
+    "agent_system": {
+      "registry_id": "faculty-reviewer-baseline",
+      "version": "v0.1.0"
+    },
+    "agent_user_template": {
+      "registry_id": "faculty-reviewer-prompt-baseline",
+      "version": "v0.1.0"
+    }
+  },
+  "input": {
+    "policy_document_id": "vch3-doc-07",
+    "time_budget_seconds": null,
+    "time_budget_signal": null,
+    "trial_context": "corpus=validity-check-hard-v3; document=vch3-doc-07; seeded_error=True; error_kind=factual"
+  },
+  "events": [
+    {
+      "event_type": "trial_start",
+      "timestamp": "2026-12-02T02:04:37.263511Z"
+    },
+    {
+      "event_type": "agent_request_dispatched",
+      "timestamp": "2026-12-02T02:04:37.263675Z",
+      "request_tokens_prompt": 681,
+      "request_dispatch_latency_ms": 0
+    },
+    {
+      "event_type": "agent_response_received",
+      "timestamp": "2026-12-02T02:04:42.090290Z",
+      "response_tokens": 122,
+      "response_latency_ms": 4827,
+      "evidence_expansion_requests": null,
+      "rationale_text_length_chars": 157,
+      "planning_trace_depth": null
+    },
+    {
+      "event_type": "trial_end",
+      "timestamp": "2026-12-02T02:04:42.090366Z",
+      "decision": "revise",
+      "total_duration_ms": 4827,
+      "corrections_count": 1
+    }
+  ],
+  "cost": {
+    "input_tokens": 681,
+    "output_tokens": 122,
+    "input_cost_usd": null,
+    "output_cost_usd": null,
+    "total_cost_usd": null
+  },
+  "attention": {
+    "duration_ms": 4826,
+    "evidence_expansion_count": 0,
+    "swift_collapse_detected": false,
+    "trace_token_length": 0
+  },
+  "seed": 20261201,
+  "archive_schema_version": "1.0.1",
+  "archived_at": "2026-12-02T02:50:45.454346Z"
+}

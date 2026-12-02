@@ -1,0 +1,7 @@
+assenting rider v2
+model qwen2.5:14b; corpus validity-check-hard-v3 (12 docs, 6 seeded); 96 trials per condition
+conditions: engaged, assenting, quote_ignore, skim, engaged_probe, assenting_probe, quote_ignore_probe, skim_probe
+
+
+ran 768 trials; archives under /Users/moriarty/code/source-engagement-bench/known_states/runs/known-states-v3-14b/
+probe applied on 360 trials; 24 probe trials had no shared numeral to alter and were left unprobed
