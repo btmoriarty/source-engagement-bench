@@ -40,3 +40,13 @@ evaluation validation-v1-32b: 96 engaged, 96 assenting; 0 trials without capture
     1.00   1.000    1.029   [+1.000, +1.147]     n/a
    n/a: at pi 0 and 1 the observed rate is the same in every population, so the
    estimate falls on one side of the target and coverage says nothing there
+
+5. documents as the resampling unit (added 2026-12-03; separate seed)
+   calibration documents 07-09 and evaluation documents drawn with replacement, then trials
+   within each; with three seeded documents on each side the draws are coarse
+      pi  target   pi_hat   by document 2.5-97.5  covers
+    0.00   0.000    0.000   [+0.000, +0.000]     n/a
+    0.25   0.267    0.267   [+0.136, +0.409]     yes
+    0.50   0.518    0.518   [+0.346, +0.672]     yes
+    0.75   0.763    0.763   [+0.614, +0.879]     yes
+    1.00   1.000    1.000   [+1.000, +1.000]     n/a

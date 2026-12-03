@@ -164,6 +164,58 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
     return alpha0, beta0, rows
 
 
+def _by_doc(trials):
+    out: dict[str, list[dict]] = {}
+    for tr in trials:
+        out.setdefault(tr["doc"], []).append(tr)
+    return out
+
+
+def _draw(by_doc, docs, rng):
+    """Two-stage resample: documents with replacement, then trials within each drawn document."""
+    out = []
+    for d in rng.choice(sorted(docs), size=len(docs), replace=True):
+        pool = by_doc.get(d, [])
+        out += [pool[i] for i in rng.integers(0, len(pool), len(pool))] if pool else []
+    return out
+
+
+def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
+    """Section 2's propagated sweep with documents as the resampling unit. Section 2 resamples
+    trials and holds the three calibration and six evaluation documents fixed, so it leaves out
+    how much the error rates and the populations depend on which documents were used."""
+    cal_seeded = sorted({t["doc"] for t in cal_a + cal_e})
+    ev_seeded = sorted({t["doc"] for t in s1 + s0 if t["seeded"]})
+    ev_clean = sorted({t["doc"] for t in s1 + s0 if not t["seeded"]})
+    ca, ce, b1, b0 = _by_doc(cal_a), _by_doc(cal_e), _by_doc(s1), _by_doc(s0)
+    rows = []
+    for pi in LEVELS:
+        est, tgt = [], []
+        for _ in range(boot):
+            docs = list(rng.choice(cal_seeded, size=len(cal_seeded), replace=True))
+            a = [tr for d in docs for tr in ca.get(d, [])]
+            e = [tr for d in docs for tr in ce.get(d, [])]
+            a = [a[i]["flag"] for i in rng.integers(0, len(a), len(a))]
+            e = [e[i]["flag"] for i in rng.integers(0, len(e), len(e))]
+            alpha, beta = rate(a), 1 - rate(e)
+            p1 = _draw(b1, ev_seeded, rng) + _draw(b1, ev_clean, rng)
+            p0 = _draw(b0, ev_seeded, rng) + _draw(b0, ev_clean, rng)
+            if not p1 or not p0:
+                continue
+            pop = _mix(p1, p0, pi, rng, n)
+            p = rate([tr["flag"] for tr in pop if tr["seeded"]])
+            den = 1 - alpha - beta
+            if np.isnan(p) or abs(den) < 1e-9:
+                continue
+            est.append((p - alpha) / den)
+            tgt.append(rate([bool(tr.get("verified")) for tr in pop if tr["seeded"]]))
+        est = np.array(est)
+        lo, hi = np.percentile(est, [2.5, 97.5])
+        target = float(np.nanmean(tgt))
+        rows.append((pi, float(est.mean()), float(lo), float(hi), lo <= target <= hi, target))
+    return rows
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=("7b", "32b"), required=True)
@@ -244,6 +296,16 @@ def main() -> int:
         print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     print("   n/a: at pi 0 and 1 the observed rate is the same in every population, so the")
     print("   estimate falls on one side of the target and coverage says nothing there")
+
+    # Added 2026-12-03, with its own seed, so sections 1 to 4 are unchanged.
+    print("\n5. documents as the resampling unit (added 2026-12-03; separate seed)")
+    print("   calibration documents 07-09 and evaluation documents drawn with replacement, then trials")
+    print("   within each; with three seeded documents on each side the draws are coarse")
+    docs = doc_sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 2), args.boot, args.n)
+    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'by document 2.5-97.5':>22} {'covers':>7}")
+    for pi, m, lo, hi, c, tg in docs:
+        cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
+        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     return 0
 
 
