@@ -447,6 +447,8 @@ def main() -> int:
         "each of these makes a close reading agree: the wrong version is the commoner shape, the",
         "obvious computation, the everyday sense of a defined term, the usual convention, or the",
         "neighbouring rule.", "",
+        "The 32B was not run on v3, so whether it misses these errors is untested; v3 ran on",
+        "the 7B, the 14B and gpt-oss:20b.", "",
     ]
     for doc_id, kind, mech, err in seeded:
         lines += [f"## {doc_id} ({kind})", "", f"Mechanism: {mech}", "", err, ""]

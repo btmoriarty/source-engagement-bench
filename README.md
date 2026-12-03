@@ -67,6 +67,13 @@ Add a function to `INSTRUMENTS` in `known_states/score_instruments.py`. It recei
 
 Serve `qwen2.5:7b`, `qwen2.5:14b`, `qwen2.5:32b-instruct` and `gpt-oss:20b` with ollama at `http://localhost:11434/v1`, then run `known_states/run_known_states.py --manifest <manifest>` from the repository root. Manifest seeds are recorded (known states 20260703, validation 20261011, third study 20261201).
 
+## Related methods
+
+The seeded documents play the part of the gold-standard items that crowdsourcing platforms plant among real tasks to measure each worker's accuracy (Oleson et al., 2011). The probe corrects its estimate with error rates measured on those seeded documents. Dawid and Skene (1979) estimate the same error rates without known answers, from agreement among several raters; this bench does not attempt that.
+
+- Dawid, A. P., and Skene, A. M. (1979). Maximum likelihood estimation of observer error-rates using the EM algorithm. *Journal of the Royal Statistical Society, Series C (Applied Statistics)*, 28(1), 20–28.
+- Oleson, D., Sorokin, A., Laughlin, G., Hester, V., Le, J., and Biewald, L. (2011). Programmatic gold: Targeted and scalable quality assurance in crowdsourcing. *Human Computation: Papers from the 2011 AAAI Workshop*.
+
 ## Known gaps
 
 - The 7B known-states run has its trial archives, but no captured reviewer text or sweep output, and its five criteria seeds were not recorded.
