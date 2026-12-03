@@ -6,7 +6,9 @@ K="$(cd "$(dirname "$0")" && pwd)"
 V1=$K/runs/known-states-v1-32b
 VA=$K/runs/known-states-v2-32b-assenting
 OUT=$K/runs/known-states-v2-32b
-UV="uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --with scipy==1.18.1 python"
+# Overridable like tests/check_outputs.sh: set UV2 to an interpreter that has
+# numpy 2.5.4, pandas 3.1.1 and scipy 1.18.1 to reproduce without uv.
+UV="${UV2:-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --with scipy==1.18.1 python}"
 LOG="$OUT.stderr.log"
 
 rm -rf "$OUT" "$LOG"

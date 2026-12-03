@@ -23,6 +23,12 @@ It records, per run:
   commit     the repository's HEAD when the manifest was written, and whether
              the tree was clean
 
+`tools` and `commit` are recorded and not compared, because they describe the
+machine that wrote the manifest rather than what the numbers were made from.
+Without that, a second machine verifying the same archive reports every
+manifest as moved while every analysis reproduces, which is what happened on
+2026-12-03.
+
 Two subcommands:
 
   write   emit the manifest for one model to known_states/runs/<run>-manifest.json
@@ -139,12 +145,18 @@ def build(model: str, runs: Path) -> dict:
     return man
 
 
+# recorded, but not compared: these say which machine wrote the manifest, not
+# what the numbers were made from, and a second machine verifying the same
+# archive will differ on both. Found on 2026-12-03, when the suite ran on
+# another host and every analysis reproduced while every manifest "moved".
+INFORMATIONAL = ("commit", "tools")
+
+
 def differences(old: dict, new: dict, path: str = "") -> list[str]:
-    """Every hash, count or version that moved. The commit block is skipped,
-    since it is expected to change and says nothing about the numbers."""
+    """Every hash or count that moved, skipping the blocks in INFORMATIONAL."""
     out = []
     for k in sorted(set(old) | set(new)):
-        if not path and k == "commit":
+        if not path and k in INFORMATIONAL:
             continue
         here = f"{path}.{k}" if path else k
         a, b = old.get(k, "<absent>"), new.get(k, "<absent>")
