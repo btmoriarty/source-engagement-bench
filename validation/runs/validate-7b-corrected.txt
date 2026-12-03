@@ -17,7 +17,7 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
     0.50   0.532    0.735   [+0.501, +1.073]     yes   [+0.553, +0.890]      no              no
     0.75   0.773    1.074   [+0.800, +1.499]      no   [+0.905, +1.190]      no              no
     1.00   1.000    1.387   [+1.056, +1.900]      no   [+1.357, +1.357]      no              no
-   prediction 2 (propagated interval covers pi at every level): FAILED
+   prediction 2 (propagated interval covers the target at every level): FAILED
    prediction 3 (propagated wider than fixed at pi >= 0.5): HELD
 
 3. secondary: populations built by arm label, verified or not
@@ -28,3 +28,15 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
      0.50           0.462    0.690   [+0.462, +1.005]
      0.75           0.695    1.038   [+0.765, +1.453]
      1.00           0.925    1.380   [+1.118, +1.900]
+
+4. boundary-aware intervals (added 2026-12-03; separate seed)
+   calibration alpha 0/19, Wilson 95% [0.000, 0.168]; beta 5/19, Wilson 95% [0.118, 0.488]
+   alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2
+      pi  target   pi_hat      Jeffreys 2.5-97.5  covers
+    0.00   0.000   -0.039   [-0.203, -0.000]     n/a
+    0.25   0.276    0.362   [+0.160, +0.590]     yes
+    0.50   0.533    0.741   [+0.484, +1.111]     yes
+    0.75   0.775    1.097   [+0.811, +1.575]      no
+    1.00   1.000    1.434   [+1.124, +2.035]     n/a
+   n/a: at pi 0 and 1 the observed rate is the same in every population, so the
+   estimate falls on one side of the target and coverage says nothing there

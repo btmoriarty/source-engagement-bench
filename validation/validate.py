@@ -118,18 +118,32 @@ def rate(xs) -> float:
     return float(np.mean(xs)) if len(xs) else float("nan")
 
 
-def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool):
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval; unlike a percentile bootstrap it has width at 0/n and n/n."""
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
     """The estimator targets the verified-engaged share among probed (seeded) items, which is not
     the nominal mixing share when the two pools hold different proportions of seeded trials.
     Corrected 2026-10-01 after the comparison against the nominal share was found to be wrong;
     both targets are reported."""
     alpha0 = rate([t["flag"] for t in cal_a])
     beta0 = 1 - rate([t["flag"] for t in cal_e])
+    k_a = sum(bool(t["flag"]) for t in cal_a)
+    m_e = sum(not t["flag"] for t in cal_e)
     rows = []
     for pi in LEVELS:
         est, tgt = [], []
         for _ in range(boot):
-            if propagate:
+            if propagate == "jeffreys":
+                alpha = rng.beta(k_a + 0.5, len(cal_a) - k_a + 0.5)
+                beta = rng.beta(m_e + 0.5, len(cal_e) - m_e + 0.5)
+            elif propagate:
                 a = [cal_a[i]["flag"] for i in rng.integers(0, len(cal_a), len(cal_a))]
                 e = [cal_e[i]["flag"] for i in rng.integers(0, len(cal_e), len(cal_e))]
                 alpha, beta = rate(a), 1 - rate(e)
@@ -202,7 +216,7 @@ def main() -> int:
               f"   [{flo:+.3f}, {fhi:+.3f}] {('yes' if fc else 'no'):>7} {('yes' if cn else 'no'):>15}")
     p2 = all(r[4] for r in prop)
     p3 = all((r[3] - r[2]) > (f[3] - f[2]) for r, f in zip(prop, fixed) if r[0] >= 0.5)
-    print(f"   prediction 2 (propagated interval covers pi at every level): {'HELD' if p2 else 'FAILED'}")
+    print(f"   prediction 2 (propagated interval covers the target at every level): {'HELD' if p2 else 'FAILED'}")
     print(f"   prediction 3 (propagated wider than fixed at pi >= 0.5): {'HELD' if p3 else 'FAILED'}\n")
 
     print("3. secondary: populations built by arm label, verified or not")
@@ -211,6 +225,25 @@ def main() -> int:
     print(f"   {'pi arm':>6} {'verified share':>15} {'pi_hat':>8} {'2.5-97.5':>20}")
     for pi, m, lo, hi, _, tg, _ in arm:
         print(f"   {pi:6.2f} {tg:15.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}]")
+
+    # Added 2026-12-03. A percentile bootstrap of 0/n or n/n calibration counts has no width, so
+    # section 2 cannot show calibration uncertainty at the boundary. This section uses its own
+    # seed, so sections 1 to 3 are unchanged.
+    k_a = sum(bool(t["flag"]) for t in cal_a)
+    m_e = sum(not t["flag"] for t in cal_e)
+    wa, wb = wilson(k_a, len(cal_a)), wilson(m_e, len(cal_e))
+    print("\n4. boundary-aware intervals (added 2026-12-03; separate seed)")
+    print(f"   calibration alpha {k_a}/{len(cal_a)}, Wilson 95% [{wa[0]:.3f}, {wa[1]:.3f}]; "
+          f"beta {m_e}/{len(cal_e)}, Wilson 95% [{wb[0]:.3f}, {wb[1]:.3f}]")
+    print("   alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2")
+    _, _, jef = sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 1), args.boot,
+                      args.n, propagate="jeffreys")
+    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'Jeffreys 2.5-97.5':>22} {'covers':>7}")
+    for pi, m, lo, hi, c, tg, _ in jef:
+        cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
+        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
+    print("   n/a: at pi 0 and 1 the observed rate is the same in every population, so the")
+    print("   estimate falls on one side of the target and coverage says nothing there")
     return 0
 
 

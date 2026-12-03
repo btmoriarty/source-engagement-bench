@@ -23,7 +23,7 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 
 - On the 7B the engaged arm missed 5 of 19 seeded errors on the calibration documents and none on the evaluation documents. The estimate overestimates by a steady factor, which is the miss-rate shift alone: 1/(1 - 0.263) = 1.36. Calibration did not transfer.
 - On the 32B both error rates were zero on both halves, 0/54 missed by engaged reviewers and 0/54 flagged by assenting reviewers in evaluation, so the estimate equals its target. The task is at ceiling for this model, which makes the result uninformative about transfer.
-- A percentile bootstrap adds no width when calibration rates are 0/19 and 19/19, so the 32B intervals are degenerate. A boundary-aware interval, such as Wilson or a beta posterior, was not used.
+- A percentile bootstrap adds no width when calibration rates are 0/19 and 19/19, so the 32B intervals above carry population noise only. Section 4 of `validation/validate.py`, added 2026-12-03, gives boundary-aware intervals. The Wilson 95% interval for each 32B error rate runs from 0 to 0.168. With both rates drawn from Jeffreys beta posteriors, the 32B interval still covers the target at 0.25, 0.5 and 0.75; at 0.25 it widens from 0.158 to 0.389 under the bootstrap to 0.114 to 0.386. The 7B verdict is the same under both methods: its interval covers at 0.25 and 0.5 and misses at 0.75. At 0 and 1 the observed rate is identical in every population, so coverage is not defined there.
 
 ## 3. Known states and the criteria
 
