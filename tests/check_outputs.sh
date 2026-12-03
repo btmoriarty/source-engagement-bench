@@ -19,9 +19,7 @@ check() {
   fi
 }
 
-for m in 7b 32b; do
-  check "validate $m" "validation/runs/validate-$m-corrected.txt" $UV validation/validate.py --model "$m"
-done
+check "validate 7b" "validation/runs/validate-7b-corrected.txt" $UV validation/validate.py --model 7b
 
 for m in 7b 14b gptoss; do
   check "analyze_v3 $m" "known_states/runs/known-states-v3-$m-analysis.txt" $UV known_states/analyze_v3.py --model "$m"
@@ -39,6 +37,14 @@ if [ "${SKIP_32B_V2:-0}" != "1" ]; then
       FAIL=1
     fi
   done
+fi
+
+# validate 32b reads known_states/runs/known-states-v2-32b/, which the block above rebuilds
+# (it is not in git), so it runs last.
+if [ -d known_states/runs/known-states-v2-32b ]; then
+  check "validate 32b" "validation/runs/validate-32b-corrected.txt" $UV validation/validate.py --model 32b
+else
+  echo "skip  validate 32b (known_states/runs/known-states-v2-32b/ is not built; unset SKIP_32B_V2)"
 fi
 
 exit $FAIL
