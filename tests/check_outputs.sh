@@ -21,7 +21,7 @@ check() {
 
 check "validate 7b" "validation/runs/validate-7b-corrected.txt" $UV validation/validate.py --model 7b
 
-for m in 7b 14b gptoss; do
+for m in 7b 14b gptoss 32b; do
   check "analyze_v3 $m" "known_states/runs/known-states-v3-$m-analysis.txt" $UV known_states/analyze_v3.py --model "$m"
   check "splice_test $m" "known_states/runs/known-states-v3-$m-splice.txt" $UV known_states/splice_test.py --model "$m"
   check "score_instruments $m" "known_states/runs/known-states-v3-$m-instruments.txt" $UV known_states/score_instruments.py --model "$m"

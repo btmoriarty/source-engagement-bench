@@ -109,7 +109,7 @@ def load(model: str, runs: Path) -> dict[str, list[dict]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=("7b", "14b", "gptoss"), required=True)
+    ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b"), required=True)
     ap.add_argument("--runs", type=Path, default=RUNS)
     args = ap.parse_args()
     arms = load(args.model, args.runs)

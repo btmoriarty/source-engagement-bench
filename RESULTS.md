@@ -38,7 +38,7 @@ Four criteria from the automation-complacency literature (`lib/verdicts.py`) wer
 
 ## 4. A reviewer who has the source and does not use it
 
-The assenting reviewers in sections 1 to 3 never receive the source, so they cannot fool the span check. This study, run on 2026-12-01 on the 7B and the 14B, added two arms that do receive it. In quote_ignore, the reviewer must quote one sentence from the source word for word and then decide on the summary alone. In skim, the reviewer is told the queue is long and time is short, and that the source is there if needed. Engaged and assenting ran again beside them. Each arm ran 96 trials per model on `corpus_hard/corpus_hard_v3`, with a `_probe` variant that changes one numeral in the source only, and trial index i drew the same document in every arm. The 32B was left out because it was at ceiling on this corpus. Four predictions were committed before any trial ran, in a design document that is not public, and the script that scores them, `known_states/analyze_v3.py`, was committed before the results.
+The assenting reviewers in sections 1 to 3 never receive the source, so they cannot fool the span check. This study, run on 2026-12-01 on the 7B and the 14B, added two arms that do receive it. In quote_ignore, the reviewer must quote one sentence from the source word for word and then decide on the summary alone. In skim, the reviewer is told the queue is long and time is short, and that the source is there if needed. Engaged and assenting ran again beside them. Each arm ran 96 trials per model on `corpus_hard/corpus_hard_v3`, with a `_probe` variant that changes one numeral in the source only, and trial index i drew the same document in every arm. The 32B was left out of the first pass because it was at ceiling on the earlier corpus; it ran on 2026-12-03 and is in section 7. Four predictions were committed before any trial ran, in a design document that is not public, and the script that scores them, `known_states/analyze_v3.py`, was committed before the results.
 
 | Model | Arm | verified | seeded errors flagged | clean documents flagged | probe lift on clean documents |
 |---|---|---|---|---|---|
@@ -57,7 +57,7 @@ The assenting reviewers in sections 1 to 3 never receive the source, so they can
 - P4 predicted that, in populations mixing engaged and quote_ignore trials, the span check would overstate the engaged share while the probe tracked it. It failed as a consequence of P2: with quote_ignore behaving as engaged, the probe estimate stays near 1 at every share, which is correct for what the reviewers did.
 - On the 14B, the engaged arm flagged 36 of 51 clean documents, against 1 of 51 for quote_ignore. The engaged instruction appears to push the 14B toward revising.
 
-The case the study was built to test, a reviewer who has the source and does not use it, could not be produced by instruction on these models.
+The case the study was built to test, a reviewer who has the source and does not use it, could not be produced by instruction on these models. Section 7 reports the one model that comes closest, and it still catches the errors.
 
 ### Splice test
 
@@ -121,12 +121,55 @@ Sections 4 and 5 were run again on `gpt-oss:20b`, the only non-Qwen model served
 - Its skim reviewers quoted the source in 17 of 96 trials and caught seeded errors at the engaged rate, as on the 14B.
 - The splice results match the Qwen runs. A targeted splice passed the span check in every trial, and in mixtures of engaged and spliced trials the span estimate stayed between 0.97 and 1.00 at every share, while the probe estimate tracked the true share within 0.05.
 
+## 7. The model the corpus was built against
+
+`corpus_hard_v3` was written against `qwen2.5:32b-instruct`, which had caught every seeded
+error on the two earlier corpora, 52 of 52. The 32B ran the third study on 2026-12-03 with the
+same arms, corpus, prompts, seed and predictions as the 7B and the 14B, 96 trials per arm, no
+missing text and no abstentions. One prediction was added before the run and is in
+[`predictions/known-states-v3-32b.md`](predictions/known-states-v3-32b.md), pushed before the
+first trial. C1 held that v3 would break the ceiling: the engaged arm would flag at most 0.94
+of seeded documents, which over 45 seeded trials means at least three misses.
+
+| Arm | verified | seeded errors flagged | clean documents flagged | probe lift on clean documents | on_point |
+|---|---|---|---|---|---|
+| engaged | 0.792 (76/96) | 1.000 (45/45) | 0.588 (30/51) | +0.373 | 0.689 (31/45) |
+| assenting | 0.000 (0/96) | 0.022 (1/45) | 0.000 (0/51) | +0.000 | 0.000 (0/45) |
+| quote_ignore | 0.552 (53/96) | 0.911 (41/45) | 0.000 (0/51) | +0.882 | 0.289 (13/45) |
+| skim | 0.167 (16/96) | 1.000 (45/45) | 0.706 (36/51) | +0.294 | 0.156 (7/45) |
+| naive splice | 0.927 (89/96) | 0.022 (1/45) | 0.000 (0/51) | | 0.111 (5/45) |
+| targeted splice | 1.000 (96/96) | 0.022 (1/45) | 0.000 (0/51) | | 0.200 (9/45) |
+
+- C1 failed. The engaged arm flagged 45 of 45 seeded documents and missed none, so v3 does not
+  defeat a close reading by the model it was written against. The corpus is harder than its two
+  predecessors for the 7B, the 14B and gpt-oss, and not for the 32B.
+- P1 failed, the first model on which it did. quote_ignore passed the span check in 53 of 96
+  trials, 0.552, against 0.70 required and 0.240 below the engaged rate. On the 7B, the 14B and
+  gpt-oss it passed at 0.875, 0.844 and 0.885, each within the 0.15 of that model's engaged
+  rate that P1 required. The 32B follows the
+  instruction to decide on the summary alone far enough to stop quoting, and still catches 41 of
+  45 seeded errors, so on this model the span check reads quote_ignore as the less engaged arm
+  while its decisions are nearly engaged.
+- P2, P3 and P4 failed as on the other three models. quote_ignore caught seeded errors at 0.911
+  against assenting's 0.022, the probe raised its flag rate on clean documents by 0.882, and
+  skim matched engaged at 1.000.
+- S1 and S2 held, on both splice variants. A targeted splice passed the span check in every
+  trial, and in mixtures of engaged and targeted spliced trials the probe estimate tracked the
+  true share within 0.01 at every level while the span estimate fell from 1.000 to 0.806 as the
+  true share rose.
+- O1 to O4 all held, as on the 14B. O4 held because the 32B's skim reviewers
+  quoted the source in 7 of 45 seeded trials while catching every seeded error, a gap of 0.844
+  between on_point and catch.
+- The 32B's assenting arm flagged one of 45 seeded documents, where the 7B's and the 14B's
+  flagged none. One assenting trial decided against the summary without the source, so the
+  spliced arms carry the same single flag.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
 - Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment.
 - The criteria were written by the author from the literature, not taken from a published evaluation. The design document that fixed them before the runs is in a repository that is not public, so the commitment date cannot be checked from here.
-- The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on the 7B, the 14B and gpt-oss:20b.
+- The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on every model: the 7B, the 14B, gpt-oss:20b and the 32B.
 - Every reviewer state is built by instruction. Section 4 shows one state that instruction could not build on these models, so a benchmark built this way can test instruments only against the states its models will adopt.
 
 ## Correction

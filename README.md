@@ -43,13 +43,14 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python validation/validate
 uv run --no-project --python 3.12 --with numpy==2.5.4 python validation/validate.py --model 32b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 7b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 14b
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 32b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/splice_test.py --model 7b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/splice_test.py --model 14b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/score_instruments.py --model 7b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/score_instruments.py --model 14b
 ```
 
-The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`, the `analyze_v3.py` outputs should match `known_states/runs/known-states-v3-*-analysis.txt`, the `splice_test.py` outputs should match `known_states/runs/known-states-v3-*-splice.txt`, and the `score_instruments.py` outputs should match `known_states/runs/known-states-v3-*-instruments.txt`. Each of the three v3 scripts also takes `--model gptoss`.
+The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`, the `analyze_v3.py` outputs should match `known_states/runs/known-states-v3-*-analysis.txt`, the `splice_test.py` outputs should match `known_states/runs/known-states-v3-*-splice.txt`, and the `score_instruments.py` outputs should match `known_states/runs/known-states-v3-*-instruments.txt`. Each of the three v3 scripts also takes `--model gptoss` and `--model 32b`.
 
 `bash tests/check_outputs.sh` runs every one of these, plus the gpt-oss runs, and compares each output with its archived copy byte for byte. The unit tests in `tests/` cover the span check, on_point, catch, the splice and the Rogan-Gladen probe on the corpus and on synthetic trials:
 
@@ -77,11 +78,11 @@ The seeded documents play the part of the gold-standard items that crowdsourcing
 ## Known gaps
 
 - The 7B known-states run has its trial archives, but no captured reviewer text or sweep output, and its five criteria seeds were not recorded.
-- Before the third study, only the ollama tags were recorded, not model digests, so a rerun may use different weights. The third study records its digests in `known_states/runs/known-states-v3-digests.txt` and `known_states/runs/known-states-v3-gptoss-digest.txt`.
+- Before the third study, only the ollama tags were recorded, not model digests, so a rerun may use different weights. The third study records its digests in `known_states/runs/known-states-v3-digests.txt`, `known_states/runs/known-states-v3-gptoss-digest.txt` and `known_states/runs/known-states-v3-32b-digest.txt`.
 - The gpt-oss:20b run allows 2048 tokens per response, not 1024 as in every Qwen run. In a 16-trial smoke test at 1024, one response came back empty because the model's hidden reasoning used the whole budget. The change was recorded before the run, and the run had no empty responses.
 - The third study's predictions are in a design document in a repository that is not public, so their commitment date cannot be checked from here. The scripts that score them, `known_states/analyze_v3.py`, `known_states/splice_test.py` and `known_states/score_instruments.py`, were each committed here before their output. From 2026-12-02, a new study's predictions are committed to [`predictions/`](predictions/) and pushed before its first trial runs.
 - Dependencies were unpinned when the trials ran; `pyproject.toml` pins the versions this analysis was checked with on 2026-11-10.
-- The 7B used the first version of the assenting instruction and the 32B used the second.
+- The 7B used the first version of the assenting instruction and the 32B used the second. The third study used the second on every model.
 - Each trial archive records the SHA-256 of the manifest it ran under. The manifests here differ from those originals: corpus paths are now relative, and description and notes fields carried over from an earlier experiment were rewritten. The recorded hashes will not match these files.
 - An earlier version of the results reported the 7B overestimate as 1.4 to 1.5 times, measured against the nominal mixing share. The estimator targets the engaged share among seeded items, and against that target the factor is about 1.36. Both outputs are kept.
 - Until 2026-12-02, `validate.py`, `sweep.py`, `criteria_sweep.py` and `verify_arms.py` read trial files in the order the file system listed them, and the resampling depends on that order. The archived outputs came from macOS and did not reproduce on Linux. The scripts now sort the files, and their outputs were regenerated. The bootstrap estimates moved in the third decimal; no coverage verdict, prediction or alarm count changed, and the alarms at a three-quarters lapse on the 32B fell on different seeds (2 of 5 both times). The earlier outputs are in commit 1963bce.
