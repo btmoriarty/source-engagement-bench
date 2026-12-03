@@ -28,6 +28,22 @@ for m in 7b 14b gptoss 32b; do
   check "intervals_v3 $m" "known_states/runs/known-states-v3-$m-intervals.txt" $UV known_states/intervals_v3.py --model "$m"
 done
 
+# Provenance, not reproduction: the manifests record the hashes of the settings,
+# the trials, the analysis code and the archived outputs. A failure here means
+# something moved, and after a deliberate code change the fix is to rerun
+# `run_manifest.py write`, not to debug an analysis. Set SKIP_MANIFESTS=1 to
+# leave them out.
+if [ "${SKIP_MANIFESTS:-0}" != "1" ]; then
+  for m in 7b 14b gptoss 32b; do
+    if $UV known_states/run_manifest.py check --model "$m" >/dev/null 2>&1; then
+      echo "ok    manifest $m"
+    else
+      echo "MOVED manifest $m (rerun: $UV known_states/run_manifest.py check --model $m)"
+      FAIL=1
+    fi
+  done
+fi
+
 if [ "${SKIP_32B_V2:-0}" != "1" ]; then
   bash known_states/analyze_32b_v2.sh >/dev/null
   for f in verify sweep criteria_sweep; do

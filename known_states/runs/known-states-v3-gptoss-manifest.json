@@ -1,0 +1,101 @@
+{
+  "code": {
+    "known_states/analyze_v3.py": {
+      "bytes": 6846,
+      "present": true,
+      "sha256": "7600c9ba8488971a4598cded353ec0df30095e5a7d90b74df8d11399ea68345c"
+    },
+    "known_states/intervals_v3.py": {
+      "bytes": 8304,
+      "present": true,
+      "sha256": "cb20044a8d4084b05f461809759928776286042e0039338ab0bbf0c77962afed"
+    },
+    "known_states/run_known_states.py": {
+      "bytes": 11589,
+      "present": true,
+      "sha256": "92641bd285c9fb4ee1b5529e09761812252fd1cf030725b211cc69667150e55f"
+    },
+    "known_states/score_instruments.py": {
+      "bytes": 6793,
+      "present": true,
+      "sha256": "fb6f184c29614cee6fe6d786f52e89e083a18e8a011664edb12970f564d386c3"
+    },
+    "known_states/splice_test.py": {
+      "bytes": 6734,
+      "present": true,
+      "sha256": "8f642c703587609dba50e2a6a66d48187cdebcb89abf31230f49a6642645395d"
+    },
+    "lib/verdicts.py": {
+      "bytes": 8722,
+      "present": true,
+      "sha256": "a86c76f7965700cd73e88d97446c8f26ae9faf7dff77141305e48255d2ef4095"
+    },
+    "validation/validate.py": {
+      "bytes": 15135,
+      "present": true,
+      "sha256": "4b382497d60c607ade744e3a66944c9c59e7ccb451bc5278d72fbc81b3ccffe9"
+    }
+  },
+  "commit": {
+    "clean": false,
+    "head": "877225ad3dc03a82ae25f78fdef98210dcab5226"
+  },
+  "manifest": 1,
+  "model": "gptoss",
+  "outputs": {
+    "analysis": {
+      "bytes": 1358,
+      "path": "known_states/runs/known-states-v3-gptoss-analysis.txt",
+      "present": true,
+      "sha256": "b4813d118b81bac0dfe15e9f6cb43fd5c77223744dffe4688e6a047f405ed6c9"
+    },
+    "instruments": {
+      "bytes": 907,
+      "path": "known_states/runs/known-states-v3-gptoss-instruments.txt",
+      "present": true,
+      "sha256": "02651e1c60f51875a4678f07914e3cf7081164381b27c43eec245ee7d07a8444"
+    },
+    "intervals": {
+      "bytes": 2103,
+      "path": "known_states/runs/known-states-v3-gptoss-intervals.txt",
+      "present": true,
+      "sha256": "ce4c86cc539354c59209fb6e6db92e0be6f2732955da5b1a131efaec1aa9a8bd"
+    },
+    "splice": {
+      "bytes": 1420,
+      "path": "known_states/runs/known-states-v3-gptoss-splice.txt",
+      "present": true,
+      "sha256": "747e42f0201caa1404da55df9550a3d30716fbbbfb846c3adb519b5c3daf1727"
+    }
+  },
+  "run": "known-states-v3-gptoss",
+  "settings": {
+    "bytes": 2753,
+    "path": "known_states/manifest_gptoss_known_states_v3.yaml",
+    "present": true,
+    "sha256": "12597a15aa3f3ae5d3e761367b7b642c59d66d79871a3ad61dc614b5264b5245"
+  },
+  "tools": {
+    "numpy": "2.5.4",
+    "python": "3.12.11"
+  },
+  "trials": {
+    "files": 768,
+    "lines": 768,
+    "responses": {
+      "bytes": 517865,
+      "path": "known_states/runs/known-states-v3-gptoss-responses.jsonl",
+      "present": true,
+      "sha256": "70ef994aa83e068c0ec0f6a4d11c132598101a8baa8d0524f9b70253ba895a31"
+    }
+  },
+  "weights": {
+    "bytes": 77,
+    "lines": [
+      "gpt-oss:20b 17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7"
+    ],
+    "path": "known_states/runs/known-states-v3-gptoss-digest.txt",
+    "present": true,
+    "sha256": "af038da626272abc2c34f530737770883be3cca5a1f3c0496909c5babf772d1f"
+  }
+}

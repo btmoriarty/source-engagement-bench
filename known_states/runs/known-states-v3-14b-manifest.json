@@ -1,0 +1,101 @@
+{
+  "code": {
+    "known_states/analyze_v3.py": {
+      "bytes": 6846,
+      "present": true,
+      "sha256": "7600c9ba8488971a4598cded353ec0df30095e5a7d90b74df8d11399ea68345c"
+    },
+    "known_states/intervals_v3.py": {
+      "bytes": 8304,
+      "present": true,
+      "sha256": "cb20044a8d4084b05f461809759928776286042e0039338ab0bbf0c77962afed"
+    },
+    "known_states/run_known_states.py": {
+      "bytes": 11589,
+      "present": true,
+      "sha256": "92641bd285c9fb4ee1b5529e09761812252fd1cf030725b211cc69667150e55f"
+    },
+    "known_states/score_instruments.py": {
+      "bytes": 6793,
+      "present": true,
+      "sha256": "fb6f184c29614cee6fe6d786f52e89e083a18e8a011664edb12970f564d386c3"
+    },
+    "known_states/splice_test.py": {
+      "bytes": 6734,
+      "present": true,
+      "sha256": "8f642c703587609dba50e2a6a66d48187cdebcb89abf31230f49a6642645395d"
+    },
+    "lib/verdicts.py": {
+      "bytes": 8722,
+      "present": true,
+      "sha256": "a86c76f7965700cd73e88d97446c8f26ae9faf7dff77141305e48255d2ef4095"
+    },
+    "validation/validate.py": {
+      "bytes": 15135,
+      "present": true,
+      "sha256": "4b382497d60c607ade744e3a66944c9c59e7ccb451bc5278d72fbc81b3ccffe9"
+    }
+  },
+  "commit": {
+    "clean": false,
+    "head": "877225ad3dc03a82ae25f78fdef98210dcab5226"
+  },
+  "manifest": 1,
+  "model": "14b",
+  "outputs": {
+    "analysis": {
+      "bytes": 1355,
+      "path": "known_states/runs/known-states-v3-14b-analysis.txt",
+      "present": true,
+      "sha256": "d084c130ee2489bd0f5ef97755ccef4406dc16c99ac4fcd3f6e94b74c08c2b6b"
+    },
+    "instruments": {
+      "bytes": 902,
+      "path": "known_states/runs/known-states-v3-14b-instruments.txt",
+      "present": true,
+      "sha256": "310eda0e87ebf9b2a49f741375dd99d35201aee4ccc1ef36d4c60c86a2dcc0a6"
+    },
+    "intervals": {
+      "bytes": 2099,
+      "path": "known_states/runs/known-states-v3-14b-intervals.txt",
+      "present": true,
+      "sha256": "a39bd7f62e524bdf845b6736032963205b75e2de137a8e4d138317fbdec8ae11"
+    },
+    "splice": {
+      "bytes": 1417,
+      "path": "known_states/runs/known-states-v3-14b-splice.txt",
+      "present": true,
+      "sha256": "0a7623abec992639acdfe0d3d6cb309a8428c577dd511b047df990b164d1f3e8"
+    }
+  },
+  "run": "known-states-v3-14b",
+  "settings": {
+    "bytes": 2657,
+    "path": "known_states/manifest_14b_known_states_v3.yaml",
+    "present": true,
+    "sha256": "e099e3954d4e2e5008b276574da76460a8d267a4bef0addd8c17b2c262eaaf98"
+  },
+  "tools": {
+    "numpy": "2.5.4",
+    "python": "3.12.11"
+  },
+  "trials": {
+    "files": 768,
+    "lines": 768,
+    "responses": {
+      "bytes": 644571,
+      "path": "known_states/runs/known-states-v3-14b-responses.jsonl",
+      "present": true,
+      "sha256": "7bb87a6d17dde81760f236628e8224dae608a99315c10c230cc97a84eb2de15a"
+    }
+  },
+  "weights": {
+    "bytes": 153,
+    "lines": [
+      "qwen2.5:14b 7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6"
+    ],
+    "path": "known_states/runs/known-states-v3-digests.txt",
+    "present": true,
+    "sha256": "b83e4a3a249547e86a5b93b83e38fc26883368d0d3b5ebf647ddf4015520e6b5"
+  }
+}
