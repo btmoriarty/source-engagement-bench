@@ -4,7 +4,10 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
-UV="uv run --no-project --python 3.12 --with numpy==2.5.4 python"
+# The interpreter every analysis runs under. uv pins Python 3.12 and numpy 2.5.4 here;
+# set UV to another interpreter that has them to reproduce on a machine without uv,
+# for example UV=/path/to/venv/bin/python.
+UV="${UV:-uv run --no-project --python 3.12 --with numpy==2.5.4 python}"
 FAIL=0
 
 check() {
