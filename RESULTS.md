@@ -164,10 +164,42 @@ of seeded documents, which over 45 seeded trials means at least three misses.
   flagged none. One assenting trial decided against the summary without the source, so the
   spliced arms carry the same single flag.
 
+## 8. Intervals on the third study
+
+Sections 4 to 7 report proportions without intervals. `known_states/intervals_v3.py`, added
+2026-12-03 after every v3 run, reports intervals on the same proportions for all four models and
+scores no prediction; the verdicts above are unchanged, and they stay `analyze_v3.py`'s. It
+separates four sources of uncertainty rather than combining them, since they are different sizes.
+
+Trials get Wilson score intervals, which keep width at 0/n and n/n where a percentile bootstrap
+has none. Several proportions here are 0/96, 45/45 or 96/96. Documents get a cluster bootstrap,
+because an arm's 96 trials are 8 trials on each of 12 documents and trials within a document are
+not independent. The probe lift gets Newcombe's interval, since it is a difference of two
+proportions. Calibration enters the probe estimate through 1 - alpha - beta, and alpha and beta
+are drawn from Jeffreys beta posteriors and carried through.
+
+Three things the intervals settle:
+
+- The 32B inversion in section 7 holds at 95%. Engaged passed the span check in 76 of 96 trials,
+  Wilson [0.700, 0.861], and quote_ignore in 53 of 96, [0.453, 0.648]. The intervals do not
+  overlap, so quote_ignore reading as the less engaged arm is not noise.
+- P1's span-check threshold of 0.70 is cleared or missed decisively on every model, never
+  narrowly. quote_ignore's verified interval is [0.794, 0.927] on the 7B, [0.758, 0.903] on the
+  14B and [0.806, 0.935] on gpt-oss, all above the threshold, and [0.453, 0.648] on the 32B, all
+  below it.
+- The 7B is the one model where quote_ignore passed the span check above the engaged rate, 84 of
+  96 against 71 of 96, and those two intervals overlap, [0.794, 0.927] against [0.644, 0.817].
+  That ordering is within noise, and section 7's claim rests on the 32B gap, which is not.
+
+The document is the wider unit, as expected. On the 32B the engaged arm's clean-document flag
+rate is 0.588, Wilson [0.452, 0.712] and [0.417, 0.780] by document, so the trial-level interval
+understates the uncertainty by about half its width. Where an arm flagged every seeded document
+or none, the two intervals agree, because there is no between-document variation left to find.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
-- Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment.
+- Engagement here means observable engagement with the source, defined by quotation. It is not a measure of judgment, and section 7 shows the two coming apart: on the 32B the quote_ignore arm stopped quoting and read the source anyway, so the definition ranked it below engaged while it caught 41 of 45 seeded errors.
 - The criteria were written by the author from the literature, not taken from a published evaluation. The design document that fixed them before the runs is in a repository that is not public, so the commitment date cannot be checked from here.
 - The 7B used the first version of the assenting instruction and the 32B the second. The third study used the second on every model: the 7B, the 14B, gpt-oss:20b and the 32B.
 - Every reviewer state is built by instruction. Section 4 shows one state that instruction could not build on these models, so a benchmark built this way can test instruments only against the states its models will adopt.

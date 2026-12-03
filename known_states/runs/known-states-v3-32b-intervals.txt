@@ -1,0 +1,33 @@
+known-states-v3-32b: intervals on the proportions analyze_v3.py reports; 12 documents, 20000 draws, seed 20261205
+
+1. trial as the unit (Wilson 95%)
+   arm                             verified               seeded flag                clean flag
+   engaged         76/96  [0.700, 0.861]  45/45  [0.921, 1.000]  30/51  [0.452, 0.712]
+   assenting        0/96  [0.000, 0.038]   1/45  [0.004, 0.116]   0/51  [0.000, 0.070]
+   quote_ignore    53/96  [0.453, 0.648]  41/45  [0.793, 0.965]   0/51  [0.000, 0.070]
+   skim            16/96  [0.105, 0.254]  45/45  [0.921, 1.000]  36/51  [0.570, 0.813]
+
+2. document as the unit (cluster bootstrap, 95%)
+   arm                             verified               seeded flag                clean flag
+   engaged           0.792 [0.714, 0.862]    1.000 [1.000, 1.000]    0.588 [0.415, 0.780]
+   assenting         0.000 [0.000, 0.000]    0.022 [0.000, 0.073]    0.000 [0.000, 0.000]
+   quote_ignore      0.552 [0.398, 0.707]    0.911 [0.782, 1.000]    0.000 [0.000, 0.000]
+   skim              0.167 [0.062, 0.270]    1.000 [1.000, 1.000]    0.706 [0.412, 0.923]
+
+3. probe lift as a difference (Newcombe 95%)
+   arm                             all trials             clean documents
+   engaged            +0.198 [+0.110, +0.292]     +0.373 [+0.217, +0.512]
+   assenting          -0.010 [-0.057, +0.029]     +0.000 [-0.070, +0.070]
+   quote_ignore       +0.510 [+0.390, +0.610]     +0.882 [+0.747, +0.945]
+   skim               +0.156 [+0.086, +0.242]     +0.294 [+0.166, +0.430]
+
+4. calibration carried through the probe estimate (Jeffreys draws, 95%)
+   alpha 1/45, Wilson [0.004, 0.116]; beta 0/45, Wilson [0.000, 0.079]
+    share  probe estimate              2.5-97.5  covers
+     0.00           0.919   [+0.820, +1.004]     n/a
+     0.25           0.942   [+0.852, +1.018]      no
+     0.50           0.965   [+0.888, +1.030]      no
+     0.75           0.988   [+0.930, +1.046]      no
+     1.00           1.012   [+1.000, +1.058]     n/a
+   n/a: at a share of 0 or 1 every population is the same pool, so coverage there says
+   nothing about the estimator.
