@@ -5,3 +5,5 @@ known_states/runs/known-states-v2-32b/
 .venv/
 known_states/runs/known-states-v2-32b.stderr.log
 .pytest_cache/
+known_states/h100_arm_2026-12-05.log
+known_states/H100_RESULTS_2026-12-05.md
