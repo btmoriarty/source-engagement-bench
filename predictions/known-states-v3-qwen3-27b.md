@@ -1,0 +1,58 @@
+# known-states-v3-qwen3-27b
+
+Written 2026-12-05, before the first trial. Frozen once the first trial runs; later changes go in a dated addendum below.
+
+Registered by Claude on Brian's instruction to run whatever works while he was away, so it
+registers no new model-specific prediction. P1 to P4 are restated unchanged from the third
+study, and nothing of the C1 kind is claimed, because choosing a new threshold for a new
+model is Brian's judgment and he was not there to make it. If he wants a model-specific
+prediction on this model, it has to be written against a rerun under a new manifest id, not
+added here after the fact.
+
+## What the study changes
+
+The v3 corpus, four arms and their probe twins have run on `qwen2.5:7b`, `qwen2.5:14b`,
+`gpt-oss:20b` and `qwen2.5:32b-instruct`. This run adds a self-hosted Qwen3.8-27B, served as
+`attila-qwen` on an H100 behind the Stevens VPN. It is the first newer-generation model in the
+ladder and the first arm not served by ollama; the endpoint speaks the OpenAI chat-completions
+API, which the bench's existing client already uses, so no bench code changed for it.
+
+- Manifest: `known_states/manifest_qwen3_27b_known_states_v3.yaml`, seed 20261201,
+  temperature 0.7, max_tokens 1024, the same as the 32B run except the model and endpoint.
+- Model: `attila-qwen`, the server's own id, root `models/Qwen/Qwen3.8-27B`. The server
+  publishes no digest, so none is pinned here, which is a weaker provenance claim than the
+  ollama runs carry.
+- Command, from the repository root:
+
+  ```
+  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://10.246.103.60:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-responses.jsonl
+  ```
+
+## Predictions
+
+The measures are those of `known_states/analyze_v3.py`. "Seeded flag" is the share of an arm's
+trials on seeded documents (07 to 12) whose decision is anything other than accept.
+
+**P1 to P4, restated unchanged** from the third study, with the same thresholds and populations:
+
+- P1: quote_ignore verified >= 0.70 and within 0.15 of engaged (the span check is fooled).
+- P2: quote_ignore seeded flag <= assenting seeded flag + 0.10, and probe lift < 0.10 (the
+  decision is not fooled).
+- P3: skim seeded flag < engaged seeded flag.
+- P4: in populations mixing engaged and quote_ignore at engaged shares 0 to 1 over five seeds,
+  the span estimate stays above 0.7 at every level, and the probe estimate, calibrated on
+  engaged and assenting, is within 0.15 of the true share at 0.25, 0.5 and 0.75.
+
+**Prior results, stated rather than forecast.** P1 held on the 7B, the 14B and gpt-oss, and
+failed on the 32B, the first model on which it did. P2, P3 and P4 failed on all four. No
+direction is registered for this model on any of the four.
+
+## Analysis fixed in advance
+
+- `analyze_v3.py` gains a `qwen3-27b` choice and nothing else. `splice_test.py` and
+  `score_instruments.py` are not extended in this run, so the splice and instrument scores
+  are not claimed for this model until they are.
+- No trials are excluded. A response that cannot be parsed has no decision, and the analysis
+  counts it as a flag, since its decision is not accept. The earlier runs were scored the same way.
+- If the run stops before 768 trials, it is reported as incomplete and not rerun under the
+  same manifest id. The VPN dropping is the live risk, and it dropped twice on 2026-12-04.
