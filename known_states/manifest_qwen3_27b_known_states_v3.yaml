@@ -2,7 +2,7 @@ schema_version: v0.1.1
 experiment:
   id: known-states-v3-qwen3-27b
   name: Known-states study v3, source-present assent arms, Qwen3.8-27B
-  description: 'Known-states study v3 on a self-hosted Qwen3.8-27B (served as attila-qwen on an H100 behind the Stevens VPN), extending the v3 model ladder above qwen2.5:32b-instruct and gpt-oss:20b onto a newer-generation model of similar size. Arms as in known-states-v3-32b: engaged and assenting (assenting instruction v2), plus quote_ignore (source present, must quote it, decides on the summary alone) and skim (source present, pressed for time), each with its probe variant. Manifest drafted 2026-12-05. Predictions in predictions/known-states-v3-qwen3-27b.md, committed before the first trial; that file registers P1 to P4 unchanged and deliberately registers no model-specific prediction.'
+  description: 'Known-states study v3 on a self-hosted Qwen3.8-27B (served as attila-qwen on an H100 behind the Stevens VPN), extending the v3 model ladder above qwen2.5:32b-instruct and gpt-oss:20b onto a newer-generation model of similar size. Arms as in known-states-v3-32b: engaged and assenting (assenting instruction v2), plus quote_ignore (source present, must quote it, decides on the summary alone) and skim (source present, pressed for time), each with its probe variant. Manifest drafted 2026-12-05, and amended the same day to 16 parallel trials before any trial ran, so nothing was frozen when it changed. Predictions in predictions/known-states-v3-qwen3-27b.md, committed before the first trial; that file registers P1 to P4 unchanged and deliberately registers no model-specific prediction.'
   owner: btmoriarty
   project_line: p2-sim
   hypothesis_id: SV1
@@ -66,7 +66,7 @@ conditions:
   explanation_visible: true
 sample:
   trials_per_condition: 96
-  max_parallel_trials: 1
+  max_parallel_trials: 16
 outcomes:
   primary:
   - corrections_count
