@@ -56,3 +56,18 @@ direction is registered for this model on any of the four.
   counts it as a flag, since its decision is not accept. The earlier runs were scored the same way.
 - If the run stops before 768 trials, it is reported as incomplete and not rerun under the
   same manifest id. The VPN dropping is the live risk, and it dropped twice on 2026-12-04.
+
+## Addendum, 2026-12-05, before any trial was archived
+
+The first launch ended at trial 0: the server returns a null answer field when reasoning
+fills `max_tokens`, and the client's `LLMResult` rejected it. `sim/harness/llm_client.py`
+now reads a null `content` as the empty string, which records a trial with no decision.
+That is how this file already says such a response is scored, since its decision is not
+accept and it therefore counts as a flag, so the change makes the code match the
+registration rather than altering it.
+
+No fallback to the server's `reasoning` field was added. That text is the model's
+scratchpad, and giving it to the span check would hand the verified share 8-word overlaps
+with the source that the reviewer never wrote.
+
+`max_parallel_trials` moved from 1 to 16 the same day, also before any trial was archived.

@@ -147,7 +147,18 @@ class OpenAICompatibleLLMClient:
         )
         with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-        text = body["choices"][0]["message"]["content"]
+        # A reasoning model splits its output, and when reasoning fills max_tokens the
+        # answer field comes back null. Returning "" records a trial with no decision,
+        # which is how the pre-registration already scores an unparseable response: its
+        # decision is not accept, so it counts as a flag. Raising instead ended a 768
+        # trial arm at trial 0 on 2026-12-05.
+        #
+        # Deliberately no fallback to a 'reasoning' or 'thinking' field. That text is the
+        # model's scratchpad, and feeding it to the span check would hand the verified
+        # measure 8-word overlaps with the source that the reviewer never wrote. The
+        # verified share is the thing this benchmark exists to measure, so inflating it
+        # to avoid an empty string would be the worse trade.
+        text = (body["choices"][0]["message"] or {}).get("content") or ""
         usage = body.get("usage") or {}
         return LLMResult(
             text=text,
