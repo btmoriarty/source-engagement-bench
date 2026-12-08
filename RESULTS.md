@@ -264,8 +264,10 @@ Share of populations with any alarm:
 
 - The criteria raised no false alarm: 0 of 50 fully engaged populations on every run.
 - They caught every population in which no reviewer saw the source, on every run.
-- At a lapse of a quarter, the alarm rate was between 0.00 and 0.12. At a half, it was between 0.06 and 0.62, and only the v1 7B passed one half. On five of the six runs, the criteria caught fewer than half of the populations in which three quarters of the trials came from reviewers who never saw the source.
-- The alarms come from the two discriminability criteria, SV3 and SV4. SV1 never fired, at any lapse on any run. SV2 fired only at full lapse, on the two 32B runs and gpt-oss.
+- At a lapse of a quarter, the alarm rate was between 0.00 and 0.12. At a half, it was between 0.06 and 0.62, and only the v1 7B passed one half. At a lapse of three quarters, the criteria caught fewer than half of the populations on four of the six runs; the v1 7B caught all 50 and gpt-oss 32 of 50.
+- The alarms come from the two discriminability criteria, SV3 and SV4. SV1 never fired, at any lapse on any run. SV2 fired at full lapse on the two 32B runs and gpt-oss, and at a lapse of three quarters in 1 of 50 populations on the v2 32B and 2 of 50 on the v3 32B.
+
+**Correction (2026-12-08).** The first version of this section said that five of the six runs caught fewer than half of the populations at a lapse of three quarters, and that SV2 fired only at full lapse. The Codex review of the SysCon rewrite recounted `criteria-power.csv` and found both wrong; the bullets above give the recounted figures.
 
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
