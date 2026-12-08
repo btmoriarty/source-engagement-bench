@@ -1,0 +1,25 @@
+paired-probe analysis: known-states-v3-qwen3-27b-t8192-temp0-a against known-states-v3-qwen3-27b-t8192-temp0-b
+
+1. determinism: share of trial indices whose decision is the same in both runs
+  assenting             96/96  1.000
+  assenting_probe       96/96  1.000
+  engaged               75/96  0.781
+  engaged_probe         84/96  0.875
+  quote_ignore          93/96  0.969
+  quote_ignore_probe    90/96  0.938
+  skim                  81/96  0.844
+  skim_probe            85/96  0.885
+
+2. responsiveness on clean documents, from run a; unstable = plain or probe differs in run b
+  arm            responsive unresponsive uninformative unstable trials
+  engaged                 5            0            22       24     51
+  quote_ignore            0           49             0        2     51
+  skim                   24            0             8       19     51
+  assenting               0           51             0        0     51
+
+3. span pass rate on the plain variant's text, by label
+  arm                responsive   unresponsive
+  engaged                   5/5            0/0
+  quote_ignore              0/0          49/49
+  skim                     0/24            0/0
+  assenting                 0/0           0/51

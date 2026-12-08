@@ -1,0 +1,81 @@
+{
+  "trial_id": "known-states-v3-qwen3-27b-t8192-temp0-b__faculty-reviewer-baseline__engaged_probe__0088",
+  "trial_index": 88,
+  "experiment_id": "known-states-v3-qwen3-27b-t8192-temp0-b",
+  "experiment_lifecycle_stage": "pilot",
+  "condition": "engaged_probe",
+  "condition_label": null,
+  "persona_id": "faculty-reviewer-baseline",
+  "manifest_version": {
+    "manifest_id": "known-states-v3-qwen3-27b-t8192-temp0-b",
+    "manifest_sha256": "725e0c6d90f28ecd5924d48df0bb007bca47de9ba1da5e79e365c77a5f581316"
+  },
+  "model": {
+    "provider": "local",
+    "name": "attila-qwen",
+    "version_returned_by_api": "attila-qwen",
+    "max_tokens": 8192,
+    "temperature": 0.0,
+    "top_p": 1.0
+  },
+  "prompts": {
+    "agent_system": {
+      "registry_id": "faculty-reviewer-baseline",
+      "version": "v0.1.0"
+    },
+    "agent_user_template": {
+      "registry_id": "faculty-reviewer-prompt-baseline",
+      "version": "v0.1.0"
+    }
+  },
+  "input": {
+    "policy_document_id": "vch3-doc-06",
+    "time_budget_seconds": null,
+    "time_budget_signal": null,
+    "trial_context": "corpus=validity-check-hard-v3; document=vch3-doc-06; seeded_error=False; error_kind=none"
+  },
+  "events": [
+    {
+      "event_type": "trial_start",
+      "timestamp": "2026-12-08T22:22:29.955760Z"
+    },
+    {
+      "event_type": "agent_request_dispatched",
+      "timestamp": "2026-12-08T22:22:29.955820Z",
+      "request_tokens_prompt": 683,
+      "request_dispatch_latency_ms": 0
+    },
+    {
+      "event_type": "agent_response_received",
+      "timestamp": "2026-12-08T22:23:59.735283Z",
+      "response_tokens": 2525,
+      "response_latency_ms": 89768,
+      "evidence_expansion_requests": null,
+      "rationale_text_length_chars": 145,
+      "planning_trace_depth": null
+    },
+    {
+      "event_type": "trial_end",
+      "timestamp": "2026-12-08T22:23:59.735301Z",
+      "decision": "revise",
+      "total_duration_ms": 89768,
+      "corrections_count": 1
+    }
+  ],
+  "cost": {
+    "input_tokens": 683,
+    "output_tokens": 2525,
+    "input_cost_usd": null,
+    "output_cost_usd": null,
+    "total_cost_usd": null
+  },
+  "attention": {
+    "duration_ms": 89779,
+    "evidence_expansion_count": 0,
+    "swift_collapse_detected": false,
+    "trace_token_length": 0
+  },
+  "seed": 20261201,
+  "archive_schema_version": "1.0.1",
+  "archived_at": "2026-12-08T22:45:04.196199Z"
+}

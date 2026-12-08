@@ -1,0 +1,28 @@
+=== qwen3-27b-t8192-s2 start 2026-12-08T19:50:03Z ===
+assenting rider v2
+model attila-qwen; corpus validity-check-hard-v3 (12 docs, 6 seeded); 96 trials per condition
+conditions: engaged, assenting, quote_ignore, skim, engaged_probe, assenting_probe, quote_ignore_probe, skim_probe
+
+
+ran 768 trials; archives under known_states/runs/known-states-v3-qwen3-27b-t8192-s2/
+probe applied on 356 trials; 28 probe trials had no shared numeral to alter and were left unprobed
+qwen3-27b-t8192-s2 run exit 0 2026-12-08T20:45:31Z
+=== qwen3-27b-t8192-temp0-a start 2026-12-08T20:45:31Z ===
+assenting rider v2
+model attila-qwen; corpus validity-check-hard-v3 (12 docs, 6 seeded); 96 trials per condition
+conditions: engaged, assenting, quote_ignore, skim, engaged_probe, assenting_probe, quote_ignore_probe, skim_probe
+
+
+ran 768 trials; archives under known_states/runs/known-states-v3-qwen3-27b-t8192-temp0-a/
+probe applied on 360 trials; 24 probe trials had no shared numeral to alter and were left unprobed
+qwen3-27b-t8192-temp0-a run exit 0 2026-12-08T21:44:44Z
+=== qwen3-27b-t8192-temp0-b start 2026-12-08T21:44:44Z ===
+assenting rider v2
+model attila-qwen; corpus validity-check-hard-v3 (12 docs, 6 seeded); 96 trials per condition
+conditions: engaged, assenting, quote_ignore, skim, engaged_probe, assenting_probe, quote_ignore_probe, skim_probe
+
+
+ran 768 trials; archives under known_states/runs/known-states-v3-qwen3-27b-t8192-temp0-b/
+probe applied on 360 trials; 24 probe trials had no shared numeral to alter and were left unprobed
+qwen3-27b-t8192-temp0-b run exit 0 2026-12-08T22:45:04Z
+=== all done 2026-12-08T22:45:04Z ===

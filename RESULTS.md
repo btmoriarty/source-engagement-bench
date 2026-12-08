@@ -340,6 +340,37 @@ On this model the span rule is defeated by the reviewers' own behavior, not only
 
 This is the first run in which all three of P1, P2 and P4 held: reviewers told to quote the source and decide on the summary alone did both, the span rule read a population of them as 96% engaged, and the estimator on planted-item decisions read them as 2% engaged. Section 14, on the first seed, held P1 and missed P2 and P4 narrowly. The two runs are reported together, and neither replaces the other.
 
+## 16. A per-trial label from the probe, on Qwen3.8-27B at temperature 0
+
+Every earlier section scores instruments against arm membership. The design registered in `predictions/known-states-v3-qwen3-27b-paired-temp0.md` (commit c7de0d4) labels each trial by its own behavior instead, which is how the theory defines a responsive review: on a clean document, a trial is responsive when its plain variant accepts and its probe variant, which differs only in one numeral of the source, does not; unresponsive when both accept; and uninformative when the plain variant already does not accept. Two identical runs at temperature 0, `known-states-v3-qwen3-27b-t8192-temp0-a` and `-b`, ran on 2026-12-08 (20:45 to 22:45 UTC), and a trial whose plain or probe decision differs between them is labeled unstable and set apart. Both runs passed both construction checks. `known_states/paired_probe.py` was committed before it touched either run (commit 9e6fd64).
+
+**Determinism.** Temperature 0 on this server is not fully deterministic. The share of trial indices with the same decision in both runs was 96/96 for assenting and assenting_probe, 93/96 and 90/96 for quote_ignore and its probe, 81/96 and 85/96 for skim, and 75/96 and 84/96 for engaged.
+
+**Labels on the 51 clean-document trials per arm:**
+
+| Arm | responsive | unresponsive | uninformative | unstable |
+|---|---|---|---|---|
+| engaged | 5 | 0 | 22 | 24 |
+| quote_ignore | 0 | 49 | 0 | 2 |
+| skim | 24 | 0 | 8 | 19 |
+| assenting | 0 | 51 | 0 | 0 |
+
+**The span rule against the label**, on the plain variant's text:
+
+| Arm | span passes among responsive trials | span passes among unresponsive trials |
+|---|---|---|
+| engaged | 5 of 5 | none labeled |
+| quote_ignore | none labeled | 49 of 49 |
+| skim | 0 of 24 | none labeled |
+| assenting | none labeled | 0 of 51 |
+
+- Every stable quote_ignore trial on a clean document was unresponsive to the probe, and the span rule credited all 49 of them as engaged.
+- Of the 29 responsive trials across arms, the span rule credited 5, all engaged; it credited none of the 24 responsive skim trials.
+- The assenting control behaved as constructed: 51 of 51 unresponsive, none passing span, none unstable.
+- The engaged arm flagged 22 of its clean documents without the probe, which leaves those trials uninformative, and 24 of its trials were unstable between runs, so it contributes only 5 labeled trials.
+
+At the level of single trials, on this model, the span rule's verdict and the probe's verdict disagree in both directions: it passes every trial the probe calls unresponsive among quote_ignore, and fails every responsive skim trial.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
