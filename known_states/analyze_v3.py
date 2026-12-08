@@ -74,7 +74,7 @@ def k_of(xs) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b", "qwen3-27b", "qwen3-27b-t2048", "qwen3-27b-t4096", "qwen3-27b-t8192"), required=True)
+    ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b", "qwen3-27b", "qwen3-27b-t2048", "qwen3-27b-t4096", "qwen3-27b-t8192", "qwen3-27b-t8192-s2", "qwen3-27b-t8192-temp0-a", "qwen3-27b-t8192-temp0-b"), required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--runs", type=Path, default=RUNS)
     args = ap.parse_args()
