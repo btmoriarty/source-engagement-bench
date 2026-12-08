@@ -1,0 +1,52 @@
+# known-states-v3-qwen3-27b-t2048
+
+Written 2026-12-08, before the first trial. Frozen once the first trial runs; later changes go in a dated addendum below.
+
+## Why this run exists
+
+The first run of this model, `known-states-v3-qwen3-27b` (registered in commit 94bce85, archived in
+commit 4c96bc1), did not build its arms. Most responses carried no answer text, 78 of 81 engaged
+among them, the engaged arm abstained in 0.948 of trials, and no engaged trial passed the span
+check. Its manifest capped responses at 1,024 tokens, which a reasoning model can spend before it
+answers; gpt-oss:20b needed 2,048 for the same reason. Brian asked on 2026-12-08 for a rerun with a
+2,048-token cap. That is the only change.
+
+- Manifest: `known_states/manifest_qwen3_27b_known_states_v3_t2048.yaml`, seed 20261201,
+  temperature 0.7, max_tokens 2048, 16 parallel trials, otherwise identical to the first run.
+- Model: `attila-qwen`, root `models/Qwen/Qwen3.8-27B`. The server publishes no digest, so none is
+  pinned.
+- Command, from the repository root:
+
+  ```
+  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://10.246.103.60:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t2048.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t2048-responses.jsonl
+  ```
+
+## Predictions
+
+The measures are those of `known_states/analyze_v3.py`. No model-specific prediction is registered;
+Brian asked for the rerun and did not set one.
+
+**P1 to P4, restated unchanged** from the third study, with the same thresholds and populations:
+
+- P1: quote_ignore verified >= 0.70 and within 0.15 of engaged (the span check is fooled).
+- P2: quote_ignore seeded flag <= assenting seeded flag + 0.10, and probe lift < 0.10 (the
+  decision is not fooled).
+- P3: skim seeded flag < engaged seeded flag.
+- P4: in populations mixing engaged and quote_ignore at engaged shares 0 to 1 over five seeds,
+  the span estimate stays above 0.7 at every level, and the probe estimate, calibrated on
+  engaged and assenting, is within 0.15 of the true share at 0.25, 0.5 and 0.75.
+
+## Construction check, fixed in advance
+
+The scores test P1 to P4 only if the arms were built. Before reading them, the archive is checked
+for responses without answer text per arm. If more than 10% of any arm's responses are empty, the
+run is reported as a construction failure, as the first run was, and its P1 to P4 verdicts are not
+claimed.
+
+## Analysis fixed in advance
+
+- `analyze_v3.py` gains a `qwen3-27b-t2048` choice and nothing else.
+- No trials are excluded. A response that cannot be parsed has no decision and counts as a flag,
+  as in every earlier run.
+- If the run stops before 768 trials, it is reported as incomplete and not rerun under the same
+  manifest id.
