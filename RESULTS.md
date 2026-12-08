@@ -196,6 +196,60 @@ rate is 0.588, Wilson [0.452, 0.712] and [0.417, 0.780] by document, so the tria
 understates the uncertainty by about half its width. Where an arm flagged every seeded document
 or none, the two intervals agree, because there is no between-document variation left to find.
 
+## 9. Transfer over every calibration split
+
+Section 2 tests transfer on one split of the six seeded documents. `known_states/transfer_splits.py`, added 2026-12-08 and committed before its output, runs all 20 ways of choosing three calibration documents on the six runs that hold engaged and assenting arms on all six seeded documents. The target is the share by arm label, so this is not the same calculation as section 2, which evaluates on the validation runs and targets the verified share. No predictions were registered.
+
+The engaged arm's misses are not spread across documents. On each model that missed at all, they sit on one document, missed in every trial there:
+
+| Run | engaged misses by seeded document (07 to 12) |
+|---|---|
+| known-states-v1-7b | 5/5, 0/4, 0/10, 0/5, 0/3, 0/14 |
+| known-states-v3-7b | 7/7, 0/12, 0/7, 0/6, 0/6, 0/7 |
+| known-states-v3-gptoss | 0/7, 12/12, 0/7, 0/6, 0/6, 0/7 |
+| known-states-v3-14b | 0/7, 1/12, 0/7, 0/6, 0/6, 0/7 |
+| known-states-v2-32b and v3-32b | none |
+
+So whether calibration transfers depends on which side of the split that one document falls. With it in calibration, the estimate overestimates by the factor 1/(1 - beta); with it in evaluation, the estimate underestimates.
+
+| Run | pi | splits with error above 0.10 | median absolute error | splits whose interval covers pi |
+|---|---|---|---|---|
+| v1-7b | 0.25 / 0.5 / 0.75 | 4 / 19 / 20 of 20 | 0.071 / 0.143 / 0.214 | 17 / 9 / 1 of 20 |
+| v3-7b | 0.25 / 0.5 / 0.75 | 6 / 20 / 20 of 20 | 0.092 / 0.184 / 0.276 | 14 / 0 / 0 of 20 |
+| v3-gptoss | 0.25 / 0.5 / 0.75 | 20 / 20 / 20 of 20 | 0.170 / 0.339 / 0.509 | 0 / 0 / 0 of 20 |
+| v3-14b | every level | 0 of 20 | at most 0.030 | 20 of 20 |
+| v2-32b, v3-32b | every level | 0 of 20 | at most 0.037 | 20 of 20 |
+
+- On the 7B and gpt-oss, no split transfers at an engaged share of one half or more. The interval, which redraws calibration trials, cannot cover the target when the missing variation is between documents, not between trials.
+- The 14B and both 32B runs transfer at every split because they miss almost nothing, which says nothing about transfer.
+- With six seeded documents, the probe's error rates behave as a property of one item per model. Calibrating them needs enough seeded items that no single item decides the rate.
+
+## 10. Qwen3.8-27B: the construction did not hold
+
+The arm registered in commit 94bce85 ran on the H100 endpoint and finished on 2026-12-06. `analyze_v3.py` scores it as registered, and P1 to P4 all fail, but the scores do not test the predictions because the arms were not built. Most responses carry no answer text: 78 of 81 engaged, 49 of 96 quote_ignore and 69 of 96 skim responses are empty. The engaged arm abstains in 0.948 of trials, and no engaged trial passes the span check. The manifest caps responses at 1,024 tokens, which a reasoning model can spend before it answers, and gpt-oss needed 2,048 for the same reason. The response file also holds 81 engaged and 111 skim_probe rows against 96 for every other arm, which suggests the crashed first attempt and the rerun mixed labels. The archived runs and the analysis are in `known_states/runs/known-states-v3-qwen3-27b*`. A valid run goes under a new manifest id with a higher token cap.
+
+## 11. Power curves for the four criteria
+
+Section 3 scored the criteria at five shares with five seeds per model, and the 7B seeds were lost. `known_states/criteria_power.py`, added 2026-12-08 and committed before its output, scores 50 independent populations at each of nine lapse levels on the six runs with both pure arms, using `lib/verdicts.py` unchanged at 5,000 bootstrap resamples. A lapse of L means a share L of the mixture's trials come from the assenting arm. Every population's seed sequence and scorer seed are in `known_states/runs/criteria-power.csv`, so each row reruns. No predictions were registered. With 50 populations a level, an alarm rate carries a standard error of up to 0.07.
+
+Share of populations with any alarm:
+
+| Run | lapse 0 | 0.1 | 0.2 | 0.25 | 0.3 | 0.4 | 0.5 | 0.75 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| v1-7b | 0.00 | 0.00 | 0.14 | 0.12 | 0.12 | 0.40 | 0.62 | 1.00 | 1.00 |
+| v2-32b | 0.00 | 0.00 | 0.00 | 0.02 | 0.02 | 0.04 | 0.06 | 0.24 | 1.00 |
+| v3-7b | 0.00 | 0.00 | 0.04 | 0.02 | 0.00 | 0.06 | 0.18 | 0.44 | 1.00 |
+| v3-14b | 0.00 | 0.00 | 0.00 | 0.04 | 0.00 | 0.04 | 0.06 | 0.20 | 1.00 |
+| v3-32b | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.06 | 0.32 | 1.00 |
+| v3-gptoss | 0.00 | 0.00 | 0.02 | 0.04 | 0.14 | 0.10 | 0.12 | 0.64 | 1.00 |
+
+- The criteria raised no false alarm: 0 of 50 fully engaged populations on every run.
+- They caught every population in which no reviewer saw the source, on every run.
+- At a lapse of a quarter, the alarm rate was between 0.00 and 0.12. At a half, it was between 0.06 and 0.62, and only the v1 7B passed one half. On five of the six runs, the criteria caught fewer than half of the populations in which three quarters of the trials came from reviewers who never saw the source.
+- The alarms come from the two discriminability criteria, SV3 and SV4. SV1 never fired, at any lapse on any run. SV2 fired only at full lapse, on the two 32B runs and gpt-oss.
+
+The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
