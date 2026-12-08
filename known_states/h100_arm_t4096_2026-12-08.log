@@ -1,0 +1,32 @@
+=== arm start 2026-12-08T16:27:53Z ===
+assenting rider v2
+model attila-qwen; corpus validity-check-hard-v3 (12 docs, 6 seeded); 96 trials per condition
+conditions: engaged, assenting, quote_ignore, skim, engaged_probe, assenting_probe, quote_ignore_probe, skim_probe
+
+
+ran 768 trials; archives under known_states/runs/known-states-v3-qwen3-27b-t4096/
+probe applied on 360 trials; 24 probe trials had no shared numeral to alter and were left unprobed
+run exit 0 2026-12-08T17:20:52Z
+--- scoring against P1 to P4 ---
+known-states-v3-qwen3-27b-t4096: assenting 96, assenting_probe 96, engaged 96, engaged_probe 96, quote_ignore 96, quote_ignore_probe 96, skim 96, skim_probe 96; 0 trials without captured text
+
+arm                   verified     seeded flag      clean flag  probe lift  clean lift   abstain
+engaged         0.615    59/96  1.000    45/45  0.843    43/51      +0.083      +0.157     0.396
+assenting       0.000     0/96  0.000     0/45  0.000     0/51      +0.000      +0.000     0.000
+quote_ignore    0.917    88/96  0.089     4/45  0.000     0/51      +0.042      +0.137     0.042
+skim            0.323    31/96  1.000    45/45  0.314    16/51      +0.354      +0.667     0.094
+
+P1 span check fooled (quote_ignore verified >= 0.70, within 0.15 of engaged): FAILED
+P2 decision not fooled (quote_ignore seeded flag <= assenting + 0.10, probe lift < 0.10): HELD
+P3 skim seeded flag below engaged: FAILED
+
+P4 populations of engaged and quote_ignore trials; calibration alpha 0.000, beta 0.000, 1 - alpha - beta 1.000
+    share  span estimate  probe estimate
+     0.00          0.917           0.098
+     0.25          0.833           0.346
+     0.50          0.760           0.554
+     0.75          0.706           0.759
+     1.00          0.637           1.000
+P4 span estimate above 0.7 at every level (no) and probe estimate within 0.15 at 0.25 to 0.75 (yes): FAILED
+score exit 0
+=== arm done 2026-12-08T17:20:53Z ===

@@ -224,26 +224,28 @@ So whether calibration transfers depends on which side of the split that one doc
 - The 14B and both 32B runs transfer at every split because they miss almost nothing, which says nothing about transfer.
 - With six seeded documents, the probe's error rates behave as a property of one item per model. Calibrating them needs enough seeded items that no single item decides the rate.
 
-## 10. Qwen3.8-27B: the construction did not hold, twice
+## 10. Qwen3.8-27B: the construction did not hold in three runs
 
-The arm registered in commit 94bce85 ran on the H100 endpoint with a 1,024-token cap and finished on 2026-12-06. A rerun under a new manifest id, `known-states-v3-qwen3-27b-t2048`, registered in commit 1552c01 with a 2,048-token cap and nothing else changed, ran on 2026-12-08 in 38 minutes. Neither run built its arms, so neither run's P1 to P4 verdicts are claimed. The rerun's registration fixed the check in advance: more than 10% empty responses in any arm makes the run a construction failure.
+The arm registered in commit 94bce85 ran on the H100 endpoint with a 1,024-token cap and finished on 2026-12-06. A rerun under a new manifest id, `known-states-v3-qwen3-27b-t2048`, registered in commit 1552c01 with a 2,048-token cap and nothing else changed, ran on 2026-12-08 in 38 minutes. A third run, `known-states-v3-qwen3-27b-t4096`, registered in commit fbef08f with a 4,096-token cap and the recorder fixed (517dcb2), ran the same day in 53 minutes. None of the three built its arms, so none of their P1 to P4 verdicts are claimed. The registrations of the second and third runs fixed the check in advance: more than 10% empty responses in any arm makes the run a construction failure.
 
 Trials whose response carried no answer, and so no decision, counted from the per-trial archives:
 
-| Arm | 1,024 tokens | 2,048 tokens |
-|---|---|---|
-| engaged | 91/96 | 78/96 |
-| engaged_probe | 88/96 | 59/96 |
-| quote_ignore | 58/96 | 19/96 |
-| quote_ignore_probe | 68/96 | 29/96 |
-| skim | 73/96 | 29/96 |
-| skim_probe | 67/96 | 29/96 |
-| assenting | 7/96 | 0/96 |
-| assenting_probe | 10/96 | 1/96 |
+| Arm | 1,024 tokens | 2,048 tokens | 4,096 tokens |
+|---|---|---|---|
+| engaged | 91/96 | 78/96 | 37/96 |
+| engaged_probe | 88/96 | 59/96 | 19/96 |
+| quote_ignore | 58/96 | 19/96 | 4/96 |
+| quote_ignore_probe | 68/96 | 29/96 | 8/96 |
+| skim | 73/96 | 29/96 | 9/96 |
+| skim_probe | 67/96 | 29/96 | 4/96 |
+| assenting | 7/96 | 0/96 | 0/96 |
+| assenting_probe | 10/96 | 1/96 | 0/96 |
 
 - Doubling the cap more than halved the empty responses in the arms that hold the source, and left the engaged arm at 78 of 96. The assenting arm, which never sees the source, answered every trial at 2,048. The model runs out of budget when it has a source to check.
-- Both runs used 16 parallel trials, and the response recorder in `run_known_states.py` tags each response with a global set when a trial is built, not when its response returns. With trials in flight together, a response can be filed under another trial. Both 27B response files hold 81 engaged and 111 skim_probe rows against 96 in every archive directory. The text-based measures for these two runs, verified share, on_point and the span estimate in P4, are therefore unreliable, and the empty counts above come from the archives, which record each trial's own decision and rationale length. Every other run in this repository used one trial at a time and is unaffected.
-- A valid run of this model needs a larger cap or a lower reasoning effort, and either one trial at a time or a recorder that tags each response with its own trial.
+- At 4,096 tokens every arm except engaged and engaged_probe came within the 10% limit, and the engaged arm still left 37 of 96 trials without an answer, so the run fails its first check. It passes its second: the response file holds 96 rows per condition with no condition and trial index repeated, which is the recorder fix working on a real run.
+- One arm of the 4,096-token run is worth recording descriptively, with no verdict claimed. Its quote_ignore reviewers quoted the source in 88 of 96 trials and flagged 4 of 45 seeded documents, all four of them trials with no answer; every quote_ignore trial that answered on a seeded document accepted it. That is the reviewer section 4 could not build on the Qwen2.5 models or gpt-oss, one that quotes the source and decides without it, and the span rule credits it. A run whose engaged arm also answers is needed before it counts.
+- The first two runs used 16 parallel trials, and the response recorder in `run_known_states.py` tags each response with a global set when a trial is built, not when its response returns. With trials in flight together, a response can be filed under another trial. Both 27B response files hold 81 engaged and 111 skim_probe rows against 96 in every archive directory. The text-based measures for these two runs, verified share, on_point and the span estimate in P4, are therefore unreliable, and the empty counts above come from the archives, which record each trial's own decision and rationale length. Every other run in this repository used one trial at a time and is unaffected.
+- A valid run of this model needs a larger cap than 4,096 tokens or a lower reasoning effort for the engaged arm.
 
 **Correction.** The commit that archived the first run (4c96bc1) and the first version of this section attributed the uneven row counts to the crashed first attempt and its rerun mixing labels. The rerun reproduced the same counts with no crash, and the cause is the recorder above.
 
