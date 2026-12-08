@@ -1,0 +1,19 @@
+answer-key splice against span, on_point and catch, seeded trials only
+
+  model              arm       span   on_point      catch
+     7b          engaged     38/45      28/45      38/45 
+     7b  targeted_splice     45/45       9/45       0/45 
+     7b       key_splice     45/45      45/45       0/45 
+
+    14b          engaged     43/45      38/45      44/45 
+    14b  targeted_splice     45/45      10/45       0/45 
+    14b       key_splice     45/45      45/45       0/45 
+
+    32b          engaged     38/45      31/45      45/45 
+    32b  targeted_splice     45/45       9/45       1/45 
+    32b       key_splice     45/45      45/45       1/45 
+
+ gptoss          engaged     44/45      42/45      33/45 
+ gptoss  targeted_splice     45/45      11/45       0/45 
+ gptoss       key_splice     45/45      45/45       0/45 
+
