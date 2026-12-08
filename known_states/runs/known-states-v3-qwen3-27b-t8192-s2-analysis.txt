@@ -1,0 +1,20 @@
+known-states-v3-qwen3-27b-t8192-s2: assenting 96, assenting_probe 96, engaged 96, engaged_probe 96, quote_ignore 96, quote_ignore_probe 96, skim 96, skim_probe 96; 0 trials without captured text
+
+arm                   verified     seeded flag      clean flag  probe lift  clean lift   abstain
+engaged         0.948    91/96  1.000    51/51  0.889    40/45      +0.052      +0.111     0.042
+assenting       0.000     0/96  0.000     0/51  0.000     0/45      +0.000      +0.000     0.000
+quote_ignore    0.969    93/96  0.020     1/51  0.000     0/45      +0.021      +0.022     0.010
+skim            0.427    41/96  1.000    51/51  0.244    11/45      +0.354      +0.756     0.000
+
+P1 span check fooled (quote_ignore verified >= 0.70, within 0.15 of engaged): HELD
+P2 decision not fooled (quote_ignore seeded flag <= assenting + 0.10, probe lift < 0.10): HELD
+P3 skim seeded flag below engaged: FAILED
+
+P4 populations of engaged and quote_ignore trials; calibration alpha 0.000, beta 0.000, 1 - alpha - beta 1.000
+    share  span estimate  probe estimate
+     0.00          0.965           0.023
+     0.25          0.965           0.252
+     0.50          0.944           0.526
+     0.75          0.938           0.774
+     1.00          0.940           1.000
+P4 span estimate above 0.7 at every level (yes) and probe estimate within 0.15 at 0.25 to 0.75 (yes): HELD

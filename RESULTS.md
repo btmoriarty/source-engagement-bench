@@ -322,6 +322,24 @@ The fourth run of this model, `known-states-v3-qwen3-27b-t8192`, registered in c
 
 On this model the span rule is defeated by the reviewers' own behavior, not only by a splice: reviewers told to quote and decide without the source did both, and the rule credited them.
 
+## 15. Qwen3.8-27B at 8,192 tokens, second seed: the reviewer section 4 could not build
+
+`known-states-v3-qwen3-27b-t8192-s2`, registered in commit c7de0d4 as a replication of section 14 with the trial-order seed changed from 20261201 to 20261209 and nothing else, ran on 2026-12-08 from 19:50 to 20:45 UTC. It passed both construction checks: no arm had more than 4 of 96 empty answers, and the response file holds 96 rows per condition with no repeats. The new seed draws 51 seeded and 45 clean trials per arm, against 45 and 51 in section 14.
+
+| Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
+|---|---|---|---|---|
+| engaged | 0.948 (91/96) | 1.000 (51/51) | 0.889 (40/45) | +0.111 |
+| assenting | 0.000 (0/96) | 0.000 (0/51) | 0.000 (0/45) | +0.000 |
+| quote_ignore | 0.969 (93/96) | 0.020 (1/51) | 0.000 (0/45) | +0.022 |
+| skim | 0.427 (41/96) | 1.000 (51/51) | 0.244 (11/45) | +0.756 |
+
+- P1 held: quote_ignore passed the span check in 93 of 96 trials, against engaged's 91.
+- P2 held. quote_ignore flagged 1 of 51 seeded documents, and that one is trial 49 on document 08, which returned no decision; every quote_ignore trial that answered on a seeded document accepted it. Its probe lift over all trials was +0.021, under the 0.10 limit.
+- P3 failed, as on every model: skim flagged every seeded document while quoting the source in 41 of 96 trials.
+- P4 held. In populations mixing engaged and quote_ignore trials, the span estimate stayed between 0.938 and 0.965 at every true engaged share from 0 to 1, while the probe estimate was 0.023, 0.252, 0.526, 0.774 and 1.000, within 0.03 of the true share at every level.
+
+This is the first run in which all three of P1, P2 and P4 held: reviewers told to quote the source and decide on the summary alone did both, the span rule read a population of them as 96% engaged, and the estimator on planted-item decisions read them as 2% engaged. Section 14, on the first seed, held P1 and missed P2 and P4 narrowly. The two runs are reported together, and neither replaces the other.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
