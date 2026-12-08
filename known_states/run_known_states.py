@@ -33,7 +33,7 @@ Usage:
     python run_known_states.py [--trials N] [--manifest manifest_7b_known_states.yaml]
 """
 from __future__ import annotations
-import argparse, hashlib, json, os, re, sys
+import argparse, hashlib, json, os, re, sys, threading
 from pathlib import Path
 
 PLATFORM = Path(__file__).resolve().parents[1]  # repository root; holds sim/harness and sim/prompts
@@ -144,9 +144,21 @@ def build_for(condition_name: str, prompt: str, rider: str = "v1") -> tuple[str,
     raise SystemExit(f"unknown condition {condition_name!r}")
 
 
-# The trial being built, so a recording client can tag each response. Trials run one at a time
-# (max_parallel_trials: 1), so the most recent build is the one whose call follows.
-CURRENT: dict = {}
+# The trial being built, so a recording client can tag each response. Until 2026-12-08 this was
+# one module-level dict, which is correct only when trials run one at a time: with
+# max_parallel_trials above 1, a response returning after another trial was built took that
+# trial's tag (RESULTS section 10). TrialRunner runs each trial's build and its model calls in one
+# worker thread, so the tag is now kept per thread.
+_CURRENT = threading.local()
+_WRITE_LOCK = threading.Lock()
+
+
+def current_tag() -> dict:
+    return dict(getattr(_CURRENT, "tag", {}))
+
+
+def set_current_tag(**tag) -> None:
+    _CURRENT.tag = dict(tag)
 
 
 class RecordingClient:
@@ -157,9 +169,11 @@ class RecordingClient:
         self.inner, self.path = inner, path
 
     def __call__(self, system_prompt: str, user_prompt: str):
+        tag = current_tag()
         result = self.inner(system_prompt, user_prompt)
-        with open(self.path, "a") as fh:
-            fh.write(json.dumps({**CURRENT, "text": result.text}) + "\n")
+        line = json.dumps({**tag, "text": result.text}) + "\n"
+        with _WRITE_LOCK, open(self.path, "a") as fh:
+            fh.write(line)
         return result
 
     def __getattr__(self, name):
@@ -175,9 +189,8 @@ def wrap_provider(provider, rider: str = "v1"):
                           persona=persona, time_budget_signal=time_budget_signal)
         bundle.user_prompt, swap = build_for(condition.name, bundle.user_prompt, rider)
         log.append((condition.name, bundle.trial_context, swap))
-        CURRENT.clear()
-        CURRENT.update(condition=condition.name, trial_index=trial_index,
-                       trial_context=bundle.trial_context)
+        set_current_tag(condition=condition.name, trial_index=trial_index,
+                        trial_context=bundle.trial_context)
         return bundle
 
     provider.build_trial = build_trial
