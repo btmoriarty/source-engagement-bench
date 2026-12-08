@@ -273,6 +273,37 @@ Share of populations with any alarm:
 
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
+## 12. A splice that knows the answer key
+
+The targeted splice of section 4 was chosen to pass span, and on_point accepted it about one time in five (section 5). `known_states/key_splice.py`, added 2026-12-08 and committed before its output, builds the splice an attacker who knows what on_point reads would build: each archived assenting trial on a seeded document keeps its decision and gets its document's key sentence appended. No predictions were registered.
+
+| Model | engaged on_point | targeted splice on_point | key splice on_point | key splice span | key splice catch |
+|---|---|---|---|---|---|
+| 7B | 28/45 | 9/45 | 45/45 | 45/45 | 0/45 |
+| 14B | 38/45 | 10/45 | 45/45 | 45/45 | 0/45 |
+| 32B | 31/45 | 9/45 | 45/45 | 45/45 | 1/45 |
+| gpt-oss | 42/45 | 11/45 | 45/45 | 45/45 | 0/45 |
+
+On_point resists a splice built to defeat span and falls to one built to defeat it, passing every key-spliced trial on every model, more often than engaged reviewers do. Catch is unchanged, because the decisions are.
+
+## 13. The estimator on the numeral probe
+
+The estimators in sections 2, 3 and 9 use the six fixed seeded documents as the planted item. Each v3 arm also ran a probe variant that changes one numeral in the source only, with trial index i drawing the same document in the plain and probe variants, so the probe is an intervention assigned by arm variant and independent of the review state. `known_states/probe_lift_estimator.py`, added 2026-12-08 and committed before its output, applies the Rogan-Gladen form to the probe lift on the six clean documents: the lift is an arm's flag rate with the probe minus without it, and the estimate is (lift - L_a) / (L_e - L_a), which removes each arm's base flag rate. No predictions were registered.
+
+| Model | engaged lift by clean document (01 to 06) | pooled engaged lift | in-sample mean at 0.25 / 0.5 / 0.75 | clean-document splits with error above 0.10 at 0.5 |
+|---|---|---|---|---|
+| 7B | +0.00, +1.00, +0.78, +1.00, +1.00, +0.00 | +0.529 | 0.253 / 0.505 / 0.747 | 20 of 20 |
+| 14B | +0.00, +0.71, +0.00, +0.00, +0.57, +0.12 | +0.216 | 0.247 / 0.494 / 0.751 | 13 of 19 |
+| 32B | -0.17, +0.14, +0.44, +0.17, +0.86, +0.50 | +0.373 | 0.250 / 0.505 / 0.752 | 16 of 20 |
+| gpt-oss | +0.33, +1.00, +0.89, +0.83, +1.00, +0.75 | +0.804 | 0.250 / 0.499 / 0.750 | 9 of 20 |
+
+- The assenting arm's lift is zero on every clean document on every model, as its construction requires.
+- In sample the estimator returns the true share, which checks the implementation. On the 14B the 95% range at one half runs from -0.19 to 1.11, because a pooled lift of 0.216 leaves little separation to divide by.
+- The probe raises the engaged flag rate only where the engaged reviewer was not already flagging. On the 7B, document 06 was flagged in 16 of 16 plain trials and document 01 in none of its 6 plain or 6 probe trials, so neither shows any lift; on the 14B, documents 03 and 04 were flagged in every plain trial. Where the base rate sits at a ceiling, the probe has nothing to move.
+- Across the 20 ways of choosing three clean documents for calibration, the error at an engaged share of one half exceeded 0.10 in 9 to 20 splits, and gpt-oss, whose engaged lift is large on every document, transferred best. One 14B split had no calibration lift and is left out.
+
+Replacing the fixed seeded documents with a randomized intervention leaves the result of section 9 in place: the estimator's calibration depends on which documents it was measured on, and it is weakest where reviewers already flag clean items.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
