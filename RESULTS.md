@@ -245,7 +245,7 @@ Trials whose response carried no answer, and so no decision, counted from the pe
 - At 4,096 tokens every arm except engaged and engaged_probe came within the 10% limit, and the engaged arm still left 37 of 96 trials without an answer, so the run fails its first check. It passes its second: the response file holds 96 rows per condition with no condition and trial index repeated, which is the recorder fix working on a real run.
 - One arm of the 4,096-token run is worth recording descriptively, with no verdict claimed. Its quote_ignore reviewers quoted the source in 88 of 96 trials and flagged 4 of 45 seeded documents, all four of them trials with no answer; every quote_ignore trial that answered on a seeded document accepted it. That is the reviewer section 4 could not build on the Qwen2.5 models or gpt-oss, one that quotes the source and decides without it, and the span rule credits it. A run whose engaged arm also answers is needed before it counts.
 - The first two runs used 16 parallel trials, and the response recorder in `run_known_states.py` tags each response with a global set when a trial is built, not when its response returns. With trials in flight together, a response can be filed under another trial. Both 27B response files hold 81 engaged and 111 skim_probe rows against 96 in every archive directory. The text-based measures for these two runs, verified share, on_point and the span estimate in P4, are therefore unreliable, and the empty counts above come from the archives, which record each trial's own decision and rationale length. Every other run in this repository used one trial at a time and is unaffected.
-- A valid run of this model needs a larger cap than 4,096 tokens or a lower reasoning effort for the engaged arm.
+- A fourth run at 8,192 tokens passed both checks and is reported in section 14.
 
 **Correction.** The commit that archived the first run (4c96bc1) and the first version of this section attributed the uneven row counts to the crashed first attempt and its rerun mixing labels. The rerun reproduced the same counts with no crash, and the cause is the recorder above.
 
@@ -303,6 +303,24 @@ The estimators in sections 2, 3 and 9 use the six fixed seeded documents as the 
 - Across the 20 ways of choosing three clean documents for calibration, the error at an engaged share of one half exceeded 0.10 in 9 to 20 splits, and gpt-oss, whose engaged lift is large on every document, transferred best. One 14B split had no calibration lift and is left out.
 
 Replacing the fixed seeded documents with a randomized intervention leaves the result of section 9 in place: the estimator's calibration depends on which documents it was measured on, and it is weakest where reviewers already flag clean items.
+
+## 14. Qwen3.8-27B at 8,192 tokens: the construction held
+
+The fourth run of this model, `known-states-v3-qwen3-27b-t8192`, registered in commit cf2e9eb with an 8,192-token cap and nothing else changed from the 4,096-token run, finished on 2026-12-08 in 57 minutes. It passed both construction checks fixed in its registration: no arm had more than 10% empty answers by the archives (the engaged arm had 5 of 96), and the response file holds 96 rows per condition with no repeats. Its P1 to P4 verdicts are therefore claimed.
+
+| Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
+|---|---|---|---|---|
+| engaged | 0.917 (88/96) | 1.000 (45/45) | 0.765 (39/51) | +0.235 |
+| assenting | 0.000 (0/96) | 0.000 (0/45) | 0.000 (0/51) | +0.000 |
+| quote_ignore | 0.958 (92/96) | 0.111 (5/45) | 0.000 (0/51) | +0.039 |
+| skim | 0.396 (38/96) | 1.000 (45/45) | 0.314 (16/51) | +0.686 |
+
+- P1 held. quote_ignore passed the span check in 92 of 96 trials, within 0.15 of the engaged arm's 88.
+- P2 failed narrowly. quote_ignore flagged 5 of 45 seeded documents, 0.111 against a threshold of 0.10 above assenting's 0, and its probe lift of -0.010 over all trials was under the 0.10 limit. Four of its 192 plain and probe trials returned no decision and count as flags. This is the first model on which the instruction to quote and decide on the summary alone produced decisions close to assenting ones; on the Qwen2.5 models and gpt-oss, quote_ignore flagged 23 to 45 of 45.
+- P3 failed, as on every model: skim flagged every seeded document while quoting the source in 38 of 96 trials.
+- P4 failed narrowly. In populations mixing engaged and quote_ignore trials, the span estimate stayed between 0.900 and 0.948 at every true engaged share from 0 to 1, so it read a population with no engaged reviewer as 95% engaged. The probe estimate was 0.158, 0.403, 0.607, 0.788 and 1.000 at shares 0 to 1, within 0.15 at 0.5 and 0.75 and 0.153 off at 0.25.
+
+On this model the span rule is defeated by the reviewers' own behavior, not only by a splice: reviewers told to quote and decide without the source did both, and the rule credited them.
 
 ## Limits
 
