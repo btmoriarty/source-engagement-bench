@@ -205,7 +205,16 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=None)
     ap.add_argument("--assenting-rider", choices=sorted(ASSENTING_RIDERS), default="v1")
     ap.add_argument("--responses", default=None, help="append every response text to this JSONL")
+    ap.add_argument("--api-key-env", default=None, metavar="NAME",
+                    help="environment variable holding the endpoint's API key (the name, not the key)")
+    ap.add_argument("--rpm", type=float, default=None, help="most requests per minute to send")
     args = ap.parse_args()
+    api_key = None
+    if args.api_key_env:
+        api_key = os.environ.get(args.api_key_env, "").strip()
+        if not api_key:
+            # The argument is not echoed, in case a key was passed where the name belongs.
+            raise SystemExit("--api-key-env: that environment variable is not set or is empty")
 
     manifest = ManifestParser().parse(Path(args.manifest))
     if args.trials:
@@ -224,7 +233,8 @@ def main() -> int:
     print("conditions: " + ", ".join(c.name for c in manifest.conditions) + "\n", flush=True)
 
     from sim.harness.llm_client import OpenAICompatibleLLMClient
-    client = OpenAICompatibleLLMClient(args.endpoint, manifest.model)
+    client = OpenAICompatibleLLMClient(args.endpoint, manifest.model,
+                                       api_key=api_key, requests_per_minute=args.rpm)
     if args.responses:
         client = RecordingClient(client, args.responses)
 
