@@ -63,7 +63,7 @@ The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 
 `bash tests/check_outputs.sh` runs every one of these, plus the gpt-oss runs, and compares each output with its archived copy byte for byte. The unit tests in `tests/` cover the span check, on_point, catch, the splice and the Rogan-Gladen probe on the corpus and on synthetic trials:
 
 ```bash
-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pytest==8.3.4 pytest -q tests
+uv run --no-project --python 3.12 --with numpy==2.5.4 --with pydantic==2.14.3 --with pyyaml==6.0.3 --with pytest==8.3.4 pytest -q tests
 ```
 
 A GitHub Action runs both on every push.
