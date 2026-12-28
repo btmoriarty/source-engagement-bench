@@ -34,3 +34,7 @@ The measures are those of `known_states/analyze_v3.py`. "Seeded flag" is the sha
 - The analysis scripts gain a `32b` choice and nothing else: `analyze_v3.py`, `splice_test.py` (draw seed 20261204, next after 20261203 for gpt-oss) and `score_instruments.py`.
 - No trials are excluded. A response that cannot be parsed has no decision, and the analysis counts it as a flag, since its decision is not accept. The earlier runs were scored the same way.
 - If the run stops before 768 trials, it is reported as incomplete and not rerun under the same manifest id.
+
+## Addendum, 2026-12-28
+
+"What the study changes" says the 32B had not been run on v3. That was wrong when it was written. `known-states-v1-32b`, archived in this repository, ran the 32B's engaged arm on the v3 corpus on 2026-10-01 and flagged 41 of 41 seeded trials, and the validation run's engaged reviewers missed none of 54. C1 was registered with its outcome already in the archive, so it was not a blind prediction. No threshold, measure or verdict changes. The 52 of 52 on v2 and v2.1 comes from runs that are not archived here. RESULTS section 7 carries the same correction.

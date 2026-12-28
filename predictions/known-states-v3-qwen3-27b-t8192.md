@@ -54,3 +54,11 @@ The scores test P1 to P4 only if the arms were built. Before reading them:
   as in every earlier run.
 - If the run stops before 768 trials, it is reported as incomplete and not rerun under the same
   manifest id.
+
+## Addendum, 2026-12-28
+
+"Why this run exists" says the engaged arm of the 4,096-token run left 37 of 96 trials without an
+answer. The 37 counts empty responses, the measure that run's registration fixed for its check.
+The count of trials with no decision is 38, because one returned text and no decision. The 10%
+limit is exceeded on either count, and nothing in this registration depends on the difference. RESULTS
+section 10 now gives 38 and says which count is which.

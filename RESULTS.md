@@ -28,13 +28,15 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 
 ## 3. Known states and the criteria
 
-The known-states runs build populations at engaged shares from 0 to 1 by mixing the two arms. On the 7B, with error rates measured from the pure arms of the same run, the estimate covered the true share at every level (0.252, 0.499, 0.746 and 1.001 at 0.25, 0.5, 0.75 and 1). The first 32B run did not hold its construction under the first assenting instruction; a second instruction fixed it, and the 32B analysis uses that run (`known_states/analyze_32b_v2.sh`).
+The known-states runs build populations at engaged shares from 0 to 1 by mixing the two arms. On the 7B, with error rates measured from the pure arms of the same run, the estimate covered the true share at every level (0.254, 0.497, 0.751 and 1.000 at 0.25, 0.5, 0.75 and 1). The first 32B run did not hold its construction under the first assenting instruction; a second instruction fixed it, and the 32B analysis uses that run (`known_states/analyze_32b_v2.sh`).
 
 Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model. Their thresholds were committed on 2026-07-02 for an earlier time-pressure study, before the first run here, and are reused unchanged with the mixture in place of the time-pressure condition. They were sized for a full effect: a population in which a share of reviewers never sees the source dilutes a full effect by about that share, so SV3's 40% narrowing cannot be reached at a quarter.
 
-- On the 7B neither accept-rate criterion fired at any share, including a population where no reviewer saw the source. On the 32B one of them caught that case in every seed.
+- On the 7B neither accept-rate criterion fired at any share, including a population where no reviewer saw the source. On the 32B one of them, SV2, caught that case in 4 of 5 seeds.
 - The two discriminability criteria fired on both models when no reviewer saw the source, and missed partial lapses. With a quarter of reviewers never seeing the source, an alarm fired in 1 of 5 seeds on the 7B and 0 of 5 on the 32B; with half, 3 of 5 and 0 of 5.
 - The 7B criteria seeds were not recorded, so the 7B counts cannot be rerun seed for seed.
+
+**Correction (2026-12-28).** An audit of this file's figures against the archive found two stale statements in this section. It gave the 7B estimates as 0.252, 0.499, 0.746 and 1.001, and it said SV2 caught the full lapse on the 32B in every seed. On 2026-12-02 the scripts began sorting the trial files before resampling, and the outputs were regenerated. The archived `criteria_sweep.txt` read 5 of 5 before that change and reads 4 of 5 after it, with SV2 inconclusive on seed 20261002, and this section was not updated. `known_states/sweep.py` now prints the 7B estimates given above; no 7B sweep output was archived, so the earlier four cannot be rerun. The estimate still covers the true share at every level, and an alarm still fired on the 32B in all five seeds at full lapse.
 
 ## 4. A reviewer who has the source and does not use it
 
@@ -105,7 +107,7 @@ on_point keeps most of span's sensitivity to engaged reviewers and resists the s
 
 ## 6. A second model family
 
-Sections 4 and 5 were run again on `gpt-oss:20b`, the only non-Qwen model served locally, with the same arms, corpus, prompts, seed and predictions. The one change, recorded before the run, is a 2048-token limit per response, because the model's hidden reasoning can use up 1024 tokens before it answers. The run had 96 trials per arm, no missing text and no abstentions.
+Sections 4 and 5 were run again on `gpt-oss:20b`, the only non-Qwen model served locally, with the same arms, corpus, prompts, seed and predictions. The one change, recorded before the run, is a 2048-token limit per response, because the model's hidden reasoning can use up 1024 tokens before it answers. The run had 96 trials per arm and no missing text. One of its 768 trials returned no decision, trial 93 of quote_ignore_probe on clean document 01, and it counts as a flag.
 
 | Arm | verified | seeded errors flagged | clean documents flagged | probe lift on clean documents | on_point |
 |---|---|---|---|---|---|
@@ -116,10 +118,12 @@ Sections 4 and 5 were run again on `gpt-oss:20b`, the only non-Qwen model served
 | naive splice | 0.969 (93/96) | 0.000 (0/45) | 0.000 (0/51) | | 0.178 (8/45) |
 | targeted splice | 1.000 (96/96) | 0.000 (0/45) | 0.000 (0/51) | | 0.244 (11/45) |
 
-- The predictions came out as on the Qwen models. P1, S1, S2, O1, O2 and O3 held. P2, P3, P4 and O4 failed. O4 failed narrowly: skim passed on_point at 0.267, above the 0.25 threshold, and 0.467 below its catch rate, short of the required 0.50.
+- The predictions came out as on the 7B, and as on the 14B except for O4. P1, S1, S2, O1, O2 and O3 held. P2, P3, P4 and O4 failed. O4 failed narrowly: skim passed on_point at 0.267, above the 0.25 threshold, and 0.467 below its catch rate, short of the required 0.50.
 - gpt-oss came closer than either Qwen model to the quote_ignore construction, without reaching it. Its quote_ignore reviewers caught 23 of 45 seeded errors, between engaged (33) and assenting (0), and the probe still raised their flag rate on clean documents by 0.569. In mixtures of engaged and quote_ignore trials, the probe estimate at an engaged share of 0 was 0.691, so the probe read quote_ignore as about two-thirds engaged.
 - Its skim reviewers quoted the source in 17 of 96 trials and caught seeded errors at the engaged rate, as on the 14B.
 - The splice results match the Qwen runs. A targeted splice passed the span check in every trial, and in mixtures of engaged and spliced trials the span estimate stayed between 0.97 and 1.00 at every share, while the probe estimate tracked the true share within 0.05.
+
+**Correction (2026-12-28).** This section said the run had no abstentions. Trial 93 of quote_ignore_probe reached the 2,048-token limit and returned no decision. The analysis output reports abstentions for the four plain arms only, so the trial did not appear there. It is one of the 37 flags behind quote_ignore's probe lift of +0.569 on clean documents; counted as an accept, the lift is +0.549, and no verdict moves. The section also said the predictions came out as on the Qwen models. O4 failed on the 7B and held on the 14B, so gpt-oss matches the 7B on all ten and the 14B on nine.
 
 ## 7. The model the corpus was built against
 
@@ -164,6 +168,15 @@ of seeded documents, which over 45 seeded trials means at least three misses.
   flagged none. One assenting trial decided against the summary without the source, so the
   spliced arms carry the same single flag.
 
+**Correction (2026-12-28).** The registration for this run says the 32B had not been run on v3.
+It had. `known-states-v1-32b`, archived here, put the 32B's engaged arm on `corpus_hard_v3` on
+2026-10-01, and that arm flagged 41 of 41 seeded trials; sections 2 and 3 report the same
+ceiling. C1 was registered with its outcome already in the archive, so it was not a blind
+prediction. Its verdict stands, and the run of 2026-12-03 adds 45 of 45 under the third study's
+arms. The 52 of 52 on the two earlier corpora comes from runs that are not archived in this
+repository, so it cannot be checked from here. A dated addendum to the registration records
+the same correction.
+
 ## 8. Intervals on the third study
 
 Sections 4 to 7 report proportions without intervals. `known_states/intervals_v3.py`, added
@@ -173,8 +186,8 @@ separates four sources of uncertainty rather than combining them, since they are
 
 Trials get Wilson score intervals, which keep width at 0/n and n/n where a percentile bootstrap
 has none. Several proportions here are 0/96, 45/45 or 96/96. Documents get a cluster bootstrap,
-because an arm's 96 trials are 8 trials on each of 12 documents and trials within a document are
-not independent. The probe lift gets Newcombe's interval, since it is a difference of two
+because an arm's 96 trials fall on 12 documents, between 6 and 16 on each, and trials within a
+document are not independent. The probe lift gets Newcombe's interval, since it is a difference of two
 proportions. Calibration enters the probe estimate through 1 - alpha - beta, and alpha and beta
 are drawn from Jeffreys beta posteriors and carried through.
 
@@ -192,15 +205,25 @@ Three things the intervals settle:
   That ordering is within noise, and section 7's claim rests on the 32B gap, which is not.
 
 The document is the wider unit, as expected. On the 32B the engaged arm's clean-document flag
-rate is 0.588, Wilson [0.452, 0.712] and [0.417, 0.780] by document, so the trial-level interval
-understates the uncertainty by about half its width. Where an arm flagged every seeded document
-or none, the two intervals agree, because there is no between-document variation left to find.
+rate is 0.588, Wilson [0.452, 0.712] and [0.415, 0.780] by document, so the trial-level interval
+understates the uncertainty by about 40% of its width. Where an arm flagged every seeded document
+or none, the document bootstrap has no width, because there is no between-document variation
+left to find. The Wilson interval keeps its width there: at 45 of 45 it is [0.921, 1.000]
+against [1.000, 1.000] by document.
+
+**Correction (2026-12-28).** Three statements in this section were wrong and are fixed above. It
+said an arm's trials are 8 on each of 12 documents. The draw puts 6, 7, 9, 6, 7, 16, 7, 12, 7, 6,
+6 and 7 trials on documents 01 to 12, and `intervals_v3.py` uses those sizes, so no interval
+moves; the script's docstring still carries the old wording. It gave the lower bound of the
+by-document interval as 0.417, where the archived output has 0.415. It also said the two
+intervals agree where an arm flagged every seeded document or none. They do not agree there,
+because the bootstrap collapses to a point.
 
 ## 9. Transfer over every calibration split
 
 Section 2 tests transfer on one split of the six seeded documents. `known_states/transfer_splits.py`, added 2026-12-08 and committed before its output, runs all 20 ways of choosing three calibration documents on the six runs that hold engaged and assenting arms on all six seeded documents. The target is the share by arm label, so this is not the same calculation as section 2, which evaluates on the validation runs and targets the verified share. No predictions were registered.
 
-The engaged arm's misses are not spread across documents. On each model that missed at all, they sit on one document, missed in every trial there:
+The engaged arm's misses are not spread across documents. On each model that missed at all, they sit on one document, and on the 7B and gpt-oss that document was missed in every trial:
 
 | Run | engaged misses by seeded document (07 to 12) |
 |---|---|
@@ -220,9 +243,11 @@ So whether calibration transfers depends on which side of the split that one doc
 | v3-14b | every level | 0 of 20 | at most 0.030 | 20 of 20 |
 | v2-32b, v3-32b | every level | 0 of 20 | at most 0.037 | 20 of 20 |
 
-- On the 7B and gpt-oss, no split transfers at an engaged share of one half or more. The interval, which redraws calibration trials, cannot cover the target when the missing variation is between documents, not between trials.
+- On the v3 7B and gpt-oss, no split transfers at an engaged share of one half or more. On the v1 7B, one split of 20 transfers at one half and none at three quarters. The interval, which redraws calibration trials, covers the target in 9 of 20 splits at one half and 1 of 20 at three quarters on the v1 7B, and in none on the other two, because the missing variation is between documents, not between trials.
 - The 14B and both 32B runs transfer at every split because they miss almost nothing, which says nothing about transfer.
 - With six seeded documents, the probe's error rates behave as a property of one item per model. Calibrating them needs enough seeded items that no single item decides the rate.
+
+**Correction (2026-12-28).** The first bullet said that no split transfers on the 7B at one half or more and that the interval cannot cover the target. Both hold for the v3 7B and gpt-oss. On the v1 7B the split that calibrates on documents 08, 10 and 11 transfers at one half, as the table above already showed. The sentence before the first table said each model's misses came in every trial on one document; the 14B missed 1 of 12 on document 08.
 
 ## 10. Qwen3.8-27B: the construction did not hold in three runs
 
@@ -232,8 +257,8 @@ Trials whose response carried no answer, and so no decision, counted from the pe
 
 | Arm | 1,024 tokens | 2,048 tokens | 4,096 tokens |
 |---|---|---|---|
-| engaged | 91/96 | 78/96 | 37/96 |
-| engaged_probe | 88/96 | 59/96 | 19/96 |
+| engaged | 91/96 | 78/96 | 38/96 |
+| engaged_probe | 88/96 | 59/96 | 20/96 |
 | quote_ignore | 58/96 | 19/96 | 4/96 |
 | quote_ignore_probe | 68/96 | 29/96 | 8/96 |
 | skim | 73/96 | 29/96 | 9/96 |
@@ -241,13 +266,15 @@ Trials whose response carried no answer, and so no decision, counted from the pe
 | assenting | 7/96 | 0/96 | 0/96 |
 | assenting_probe | 10/96 | 1/96 | 0/96 |
 
-- Doubling the cap more than halved the empty responses in the arms that hold the source, and left the engaged arm at 78 of 96. The assenting arm, which never sees the source, answered every trial at 2,048. The model runs out of budget when it has a source to check.
-- At 4,096 tokens every arm except engaged and engaged_probe came within the 10% limit, and the engaged arm still left 37 of 96 trials without an answer, so the run fails its first check. It passes its second: the response file holds 96 rows per condition with no condition and trial index repeated, which is the recorder fix working on a real run.
+- Doubling the cap more than halved the empty responses in the quote_ignore and skim arms, and left the engaged arm at 78 of 96 and engaged_probe at 59 of 96. The assenting arm, which never sees the source, answered every trial at 2,048. The model runs out of budget when it has a source to check.
+- At 4,096 tokens every arm except engaged and engaged_probe came within the 10% limit, and the engaged arm still left 38 of 96 trials without a decision, 37 of them with an empty response as the registered check counts it, so the run fails its first check. It passes its second: the response file holds 96 rows per condition with no condition and trial index repeated, which is the recorder fix working on a real run.
 - One arm of the 4,096-token run is worth recording descriptively, with no verdict claimed. Its quote_ignore reviewers quoted the source in 88 of 96 trials and flagged 4 of 45 seeded documents, all four of them trials with no answer; every quote_ignore trial that answered on a seeded document accepted it. That is the reviewer section 4 could not build on the Qwen2.5 models or gpt-oss, one that quotes the source and decides without it, and the span rule credits it. A run whose engaged arm also answers is needed before it counts.
-- The first two runs used 16 parallel trials, and the response recorder in `run_known_states.py` tags each response with a global set when a trial is built, not when its response returns. With trials in flight together, a response can be filed under another trial. Both 27B response files hold 81 engaged and 111 skim_probe rows against 96 in every archive directory. The text-based measures for these two runs, verified share, on_point and the span estimate in P4, are therefore unreliable, and the empty counts above come from the archives, which record each trial's own decision and rationale length. Every other run in this repository used one trial at a time and is unaffected.
+- The first two runs used 16 parallel trials, and the response recorder in `run_known_states.py` tags each response with a global set when a trial is built, not when its response returns. With trials in flight together, a response can be filed under another trial. Both 27B response files hold 81 engaged and 111 skim_probe rows against 96 in every archive directory. The text-based measures for these two runs, verified share, on_point and the span estimate in P4, are therefore unreliable, and the empty counts above come from the archives, which record each trial's own decision and rationale length. Every run before these two used one trial at a time and is unaffected. The five later runs of this model also used 16 parallel trials, with the recorder fixed, and each of their response files holds 96 rows per condition with no repeats.
 - A fourth run at 8,192 tokens passed both checks and is reported in section 14.
 
 **Correction.** The commit that archived the first run (4c96bc1) and the first version of this section attributed the uneven row counts to the crashed first attempt and its rerun mixing labels. The rerun reproduced the same counts with no crash, and the cause is the recorder above.
+
+**Correction (2026-12-28).** The 4,096-token column gave 37 and 19 for engaged and engaged_probe. Those count trials with an empty response, the measure that run's registration fixed for its check. The table counts trials with no decision, as its other two columns do, and on that count the cells are 38 and 20: one trial in each arm returned text and no decision. The run fails its first check on either count. This section also said that doubling the cap more than halved the empty responses in every arm that holds the source except engaged; engaged_probe fell from 88 to 59. It said every other run in the repository used one trial at a time, a sentence written before the five later runs of this model.
 
 ## 11. Power curves for the four criteria
 
@@ -267,9 +294,11 @@ Share of populations with any alarm:
 - The criteria raised no false alarm: 0 of 50 fully engaged populations on every run.
 - They caught every population in which no reviewer saw the source, on every run.
 - At a lapse of a quarter, the alarm rate was between 0.00 and 0.12. At a half, it was between 0.06 and 0.62, and only the v1 7B passed one half. At a lapse of three quarters, the criteria caught fewer than half of the populations on four of the six runs; the v1 7B caught all 50 and gpt-oss 32 of 50.
-- The alarms come from the two discriminability criteria, SV3 and SV4. SV1 never fired, at any lapse on any run. SV2 fired at full lapse on the two 32B runs and gpt-oss, and at a lapse of three quarters in 1 of 50 populations on the v2 32B and 2 of 50 on the v3 32B.
+- All but 2 of the 567 alarms come from the two discriminability criteria, SV3 and SV4. SV1 never fired, at any lapse on any run. SV2 fired at full lapse on the two 32B runs and gpt-oss, and at a lapse of three quarters in 1 of 50 populations on the v2 32B and 2 of 50 on the v3 32B. In one of those populations on each 32B run, SV2 was the only criterion to fire.
 
 **Correction (2026-12-08).** The first version of this section said that five of the six runs caught fewer than half of the populations at a lapse of three quarters, and that SV2 fired only at full lapse. The Codex review of the SysCon rewrite recounted `criteria-power.csv` and found both wrong; the bullets above give the recounted figures.
+
+**Correction (2026-12-28).** The last bullet said the alarms come from SV3 and SV4. A second recount of `criteria-power.csv` found two alarms at a lapse of three quarters that SV2 raised alone, population 22 on the v2 32B and population 49 on the v3 32B. The table is unchanged.
 
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
@@ -367,9 +396,11 @@ Every earlier section scores instruments against arm membership. The design regi
 - Every stable quote_ignore trial on a clean document was unresponsive to the probe, and the span rule credited all 49 of them as engaged.
 - Of the 29 responsive trials across arms, the span rule credited 5, all engaged; it credited none of the 24 responsive skim trials.
 - The assenting control behaved as constructed: 51 of 51 unresponsive, none passing span, none unstable.
-- The engaged arm flagged 22 of its clean documents without the probe, which leaves those trials uninformative, and 24 of its trials were unstable between runs, so it contributes only 5 labeled trials.
+- The engaged arm flagged its clean document without the probe in 22 trials whose decisions were the same in both runs, which leaves those trials uninformative, and 24 of its trials were unstable between runs, so it contributes only 5 labeled trials.
 
 At the level of single trials, on this model, the span rule's verdict and the probe's verdict disagree in both directions: it passes every trial the probe calls unresponsive among quote_ignore, and fails every responsive skim trial.
+
+**Correction (2026-12-28).** The last bullet said the engaged arm flagged 22 of its clean documents without the probe. The 22 are trials, not documents, and they are the flagged trials that were also stable between runs. In run a the engaged arm flagged 38 of its 51 clean-document trials without the probe, and in run b 36. The label table is unchanged.
 
 ## Limits
 
@@ -382,3 +413,5 @@ At the level of single trials, on this model, the span rule's verdict and the pr
 ## Correction
 
 An earlier analysis compared the estimate with the nominal mixing share and reported the 7B overestimate as 1.4 to 1.5 times. Filtering the engaged pool to verified trials changed its share of seeded documents (7B 50/78, 32B 48/79, against 54/96 in each assenting pool), so the correct target is the engaged share among seeded items. Both outputs are kept: `validation/runs/validate-*.txt` and `validation/runs/validate-*-corrected.txt`.
+
+On 2026-12-28 every figure in this file was checked against the archived outputs and the trial archives. The dated corrections in sections 3, 6, 7, 8, 9, 10, 11 and 16 came from that audit, and its record is in `audits/RESULTS-audit-2026-12-28.md`. No registered verdict changed.
