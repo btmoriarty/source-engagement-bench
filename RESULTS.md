@@ -261,6 +261,8 @@ The arm registered in commit 94bce85 ran on the H100 endpoint with a 1,024-token
 
 **Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), the registrations of the second and third runs were committed 6 and 7 seconds before their runs' first trials and reached GitHub after them; the second arrived 36 minutes after its run had ended, in the same push as its results, and the third 27 minutes after its first trial.
 
+**First launch (added 2026-12-29).** A first launch of the 1,024-token arm stopped on trial 0 on 2026-12-05, and the archived run is a second launch under the same manifest id, which the registration's stop rule did not allow; the addendum of 2026-12-29 in [`predictions/known-states-v3-qwen3-27b.md`](predictions/known-states-v3-qwen3-27b.md) gives the record.
+
 Trials whose response carried no answer, and so no decision, counted from the per-trial archives:
 
 | Arm | 1,024 tokens | 2,048 tokens | 4,096 tokens |

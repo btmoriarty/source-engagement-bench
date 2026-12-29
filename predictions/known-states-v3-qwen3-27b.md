@@ -71,3 +71,27 @@ scratchpad, and giving it to the span check would hand the verified share 8-word
 with the source that the reviewer never wrote.
 
 `max_parallel_trials` moved from 1 to 16 the same day, also before any trial was archived.
+
+## Addendum, 2026-12-29
+
+The stop rule above says a run that stops before 768 trials is reported as incomplete and not
+rerun under the same manifest id. The rule applied to this run and was not followed.
+
+The first launch began at 16:25:08 UTC on 2026-12-05, 21 seconds after commit 94bce85 added
+this file. It stopped at 16:26:47 on trial 0, after three attempts that each failed on a null
+answer, and its script printed "run did not finish; reported incomplete and not rerun under
+this manifest id". A launch that stops at trial 0 has stopped before 768 trials. The archived
+run is a second launch under the same id, `known-states-v3-qwen3-27b`, begun at 02:26:00 UTC
+on 2026-12-06. By the rule it should have run under a new id, with the first launch reported
+as incomplete.
+
+Between the launches, commit 567cdb8, stamped 01:56:27 UTC on 2026-12-06, moved
+`max_parallel_trials` from 1 to 16 in the manifest. The client fix described in the addendum
+above was in the working tree when the second launch began, and it was committed as cc00dc7 at
+02:28:19, 2 minutes 19 seconds after the first archived trial started.
+
+No trial of the first launch completed, and no response from it was scored. It showed that
+the server returns a null answer when reasoning fills the token cap, and RESULTS section 10
+reports the same failure for the archived run, where 91 of 96 engaged trials carried no
+answer. That run failed its construction and none of its P1 to P4 verdicts are claimed, so
+no result rests on the second launch. Each later run of this model took a new manifest id.
