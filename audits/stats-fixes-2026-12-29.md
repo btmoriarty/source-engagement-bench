@@ -104,6 +104,10 @@ An alarm is REPRODUCED, and that label is unaffected, so no alarm count can chan
 | Leave `lib/verdicts.py`. | The three strict xfails stay as the record of the defect. |
 | Report NOT REPRODUCED when either part is refuted, and INCONCLUSIVE when SV1's guard only straddles its limit. | By the review's replay, 8 of the 25 labels in the archived 32B sweep change to NOT REPRODUCED. `criteria-power.csv` has to be regenerated with the full 47-minute run, which this session was told not to start. No alarm rate or published count changes. |
 
+### Decided on 2026-12-29 for items 1, 5, 8, 9, 10, 11 and 15
+
+Brian's decisions on question 10 of `audits/corrections-summary-2026-12-29.md`. Items 5 and 8 each get a sentence in `RESULTS.md` section 8, and item 9 gets one in section 3. For item 1 the column of the two Jeffreys tables is renamed, to `mean est` in `validation/validate.py` and `mean of draws` in `known_states/intervals_v3.py`, and no number changes. Items 10, 11 and 15 are left as they are. The options as first written follow.
+
 ### Item 5, six clusters in the document intervals of section 8
 
 A percentile bootstrap on six documents of the 32B's sizes covered a true rate of 0.588 in 85.7% of 3,000 runs at a nominal 95%. Section 8 quotes [0.415, 0.780] by document and "about 40% of its width".

@@ -24,7 +24,7 @@ known-states-v3-14b: intervals on the proportions analyze_v3.py reports; 12 docu
 
 4. calibration carried through the probe estimate (Jeffreys draws, 95%)
    alpha 0/45, Wilson [0.000, 0.079]; beta 1/45, Wilson [0.004, 0.116]
-    share  probe estimate              2.5-97.5  covers
+    share   mean of draws              2.5-97.5  covers
      0.00           1.035   [+1.002, +1.110]     n/a
      0.25           1.029   [+0.981, +1.108]      no
      0.50           1.024   [+0.967, +1.106]      no
@@ -32,3 +32,5 @@ known-states-v3-14b: intervals on the proportions analyze_v3.py reports; 12 docu
      1.00           1.011   [+0.943, +1.093]     n/a
    n/a: at a share of 0 or 1 every population is the same pool, so coverage there says
    nothing about the estimator.
+   mean of draws: the mean of the probe estimate over the Jeffreys draws, not the estimate
+   at the measured rates that analyze_v3.py prints (column renamed 2026-12-29)

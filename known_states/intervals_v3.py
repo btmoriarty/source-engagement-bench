@@ -151,7 +151,7 @@ def main() -> int:
     es = np.array([bool(t["seeded"]) for t in e])
     qf = np.array([bool(t["flag"]) for t in q])
     qs = np.array([bool(t["seeded"]) for t in q])
-    print(f"   {'share':>6} {'probe estimate':>15} {'2.5-97.5':>21} {'covers':>7}")
+    print(f"   {'share':>6} {'mean of draws':>15} {'2.5-97.5':>21} {'covers':>7}")
     for pi in LEVELS:
         take_e = rng.random((args.boot, args.n)) < pi
         ei = rng.integers(0, len(e), (args.boot, args.n))
@@ -172,6 +172,8 @@ def main() -> int:
         print(f"   {pi:6.2f} {float(np.mean(draws)):15.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     print("   n/a: at a share of 0 or 1 every population is the same pool, so coverage there says")
     print("   nothing about the estimator.")
+    print("   mean of draws: the mean of the probe estimate over the Jeffreys draws, not the estimate")
+    print("   at the measured rates that analyze_v3.py prints (column renamed 2026-12-29)")
     return 0
 
 

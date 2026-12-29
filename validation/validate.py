@@ -357,12 +357,14 @@ def main() -> int:
     print("   alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2")
     _, _, jef = sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 1), args.boot,
                       args.n, propagate="jeffreys")
-    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'Jeffreys 2.5-97.5':>22} {'covers':>7}")
+    print(f"   {'pi':>5} {'target':>7} {'mean est':>8} {'Jeffreys 2.5-97.5':>22} {'covers':>7}")
     for pi, m, lo, hi, c, tg, _ in jef:
         cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
         print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     print("   n/a: at pi 0 and 1 the observed rate is the same in every population, so the")
     print("   estimate falls on one side of the target and coverage says nothing there")
+    print("   mean est: the mean of the estimate over the Jeffreys draws; sections 2, 3 and 5 print")
+    print("   the estimate at the measured rates (column renamed 2026-12-29)")
 
     # Added 2026-12-03, with its own seed, so sections 1 to 4 are unchanged.
     print("\n5. documents as the resampling unit (added 2026-12-03; separate seed)")

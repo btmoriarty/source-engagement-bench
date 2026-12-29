@@ -32,7 +32,7 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
 4. boundary-aware intervals (added 2026-12-03; separate seed)
    calibration alpha 0/19, Wilson 95% [0.000, 0.168]; beta 5/19, Wilson 95% [0.118, 0.488]
    alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2
-      pi  target   pi_hat      Jeffreys 2.5-97.5  covers
+      pi  target mean est      Jeffreys 2.5-97.5  covers
     0.00   0.000   -0.039   [-0.203, -0.000]     n/a
     0.25   0.276    0.362   [+0.160, +0.590]     yes
     0.50   0.533    0.741   [+0.484, +1.111]     yes
@@ -40,6 +40,8 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
     1.00   1.000    1.434   [+1.124, +2.035]     n/a
    n/a: at pi 0 and 1 the observed rate is the same in every population, so the
    estimate falls on one side of the target and coverage says nothing there
+   mean est: the mean of the estimate over the Jeffreys draws; sections 2, 3 and 5 print
+   the estimate at the measured rates (column renamed 2026-12-29)
 
 5. documents as the resampling unit (added 2026-12-03; separate seed)
    calibration documents 07-09 and evaluation documents drawn with replacement, then trials

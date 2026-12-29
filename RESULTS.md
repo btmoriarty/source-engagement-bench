@@ -34,6 +34,8 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 
 The known-states runs build populations at engaged shares from 0 to 1 by mixing the two arms. On the 7B, with error rates measured from the pure arms of the same run, the estimate covered the true share at every level (0.254, 0.497, 0.751 and 1.000 at 0.25, 0.5, 0.75 and 1). The first 32B run did not hold its construction under the first assenting instruction; a second instruction fixed it, and the 32B analysis uses that run (`known_states/analyze_32b_v2.sh`).
 
+**Limit (added 2026-12-29).** The error rates in this section come from the same two arms the populations are mixed from, so the estimate centres on the true share by construction. Its coverage here checks the construction and not the estimator, and section 2 is the test with separate calibration documents.
+
 Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model. Their thresholds were committed on 2026-07-02 for an earlier time-pressure study, before the first run here, and are reused unchanged with the mixture in place of the time-pressure condition. They were sized for a full effect: a population in which a share of reviewers never sees the source dilutes a full effect by about that share, so SV3's 40% narrowing cannot be reached at a quarter.
 
 - On the 7B neither accept-rate criterion fired at any share, including a population where no reviewer saw the source. On the 32B one of them, SV2, caught that case in 4 of 5 seeds.
@@ -214,6 +216,8 @@ understates the uncertainty by about 40% of its width. Where an arm flagged ever
 or none, the document bootstrap has no width, because there is no between-document variation
 left to find. The Wilson interval keeps its width there: at 45 of 45 it is [0.921, 1.000]
 against [1.000, 1.000] by document.
+
+**Limits (added 2026-12-29).** The document interval is itself too narrow. A percentile bootstrap over six documents covered a true rate of 0.588 in 85.7% of 3,000 simulated runs at a nominal 95% (`audits/stats_fixes_item3_item5.py`), so the gap between the two units is larger than the figures above show. Newcombe's interval treats its two proportions as independent, and trial index i draws the same document in the plain and probe variants, so the interval on the probe lift does not use that pairing.
 
 **Correction (2026-12-28).** Three statements in this section were wrong and are fixed above. It
 said an arm's trials are 8 on each of 12 documents. The draw puts 6, 7, 9, 6, 7, 16, 7, 12, 7, 6,
