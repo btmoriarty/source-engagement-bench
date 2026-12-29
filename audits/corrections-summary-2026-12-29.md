@@ -60,7 +60,7 @@ Questions 2, 5, 6, 7 and 10 come from Part B, and `audits/stats-fixes-2026-12-29
 | 16 | `corpus_hard/corpus_hard_v3_key.md` 14 to 15 and the generator; `manifest_32b_known_states_v3.yaml` 5 | The 32B was not run on v3. | Recount from the archives: 41 of 41, 45 of 45 and 54 of 54. The edited generator still writes the 12 documents and the key byte for byte. | Key and generator corrected, 94b3101; the manifest is left, question 9 |
 | 17 | `manifest_qwen3_27b_known_states_v3_t8192.yaml` 5 | 37 of 96 engaged trials without an answer. | The archives give 37 empty responses and 38 trials with no decision. | Left, question 9 |
 | 18 | Line 3 of four `run_h100_arm` scripts | 768 serial calls. | Each manifest sets 16 parallel trials. | Corrected, f5d1b8a |
-| 19 | `manifest_7b_known_states.yaml` and `manifest_32b_known_states.yaml` 11 | `run_date: 2026-09-29`. | The archived trials ran on 2026-10-01. | Left, question 11 |
+| 19 | `manifest_7b_known_states.yaml` and `manifest_32b_known_states.yaml` 11 | `run_date: 2026-09-29`. | The archived trials ran on 2026-10-01. | Corrected to 2026-10-01 on 2026-12-29 after question 11, with a sentence in the README known gaps |
 
 ## The push record, as confirmed
 
