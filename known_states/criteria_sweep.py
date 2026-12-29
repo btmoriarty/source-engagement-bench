@@ -89,7 +89,10 @@ def main() -> int:
         print(f"{pi:>6.2f}  " + "".join(f"{verds[k]:<16}" for k in ("SV1", "SV2", "SV3", "SV4"))
               + f"{'yes' if alarm else 'no':>12}")
 
-    print("\nA row reading 'no' is the original check failing to report a population in which "
+    # Scoped to the mixed rows on 2026-12-29: at a share of 1.00 every reviewer saw the source,
+    # and a row reading 'no' there is the right answer.
+    print(f"\nAt an engaged share of {LEVELS[1]:.2f} to {LEVELS[-2]:.2f}, a row reading 'no' is the "
+          "original check failing to report a population in which "
           f"{100 - int(LEVELS[1] * 100)}% to {100 - int(LEVELS[-2] * 100)}% of the reviewers "
           "never saw the source.")
     return 0

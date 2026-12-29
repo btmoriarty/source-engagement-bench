@@ -24,7 +24,7 @@ known-states-v3-gptoss
   pooled lift: engaged +0.804, assenting +0.000, separation +0.804
   in-sample mean and 2.5-97.5 percentile: 0.25: 0.250 [+0.13, +0.36]; 0.50: 0.499 [+0.35, +0.65]; 0.75: 0.750 [+0.61, +0.88]
 
-transfer over 20 clean-document splits: splits with |error| > 0.10, median |error|, largest error
+transfer over the clean-document splits with a calibration lift, 20 at most: splits with |error| > 0.10, median |error|, largest error
     model    pi splits |err|>0.10  median  largest
        7b  0.25     20         14   0.141   +0.857
        7b  0.50     20         20   0.282   +1.714

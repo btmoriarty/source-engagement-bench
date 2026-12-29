@@ -32,7 +32,7 @@ evaluation validation-v1-32b: 96 engaged, 96 assenting; 0 trials without capture
 4. boundary-aware intervals (added 2026-12-03; separate seed)
    calibration alpha 0/19, Wilson 95% [0.000, 0.168]; beta 0/19, Wilson 95% [0.000, 0.168]
    alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2
-      pi  target   pi_hat      Jeffreys 2.5-97.5  covers
+      pi  target mean est      Jeffreys 2.5-97.5  covers
     0.00   0.000   -0.028   [-0.140, -0.000]     n/a
     0.25   0.264    0.251   [+0.114, +0.386]     yes
     0.50   0.521    0.522   [+0.374, +0.668]     yes
@@ -40,13 +40,20 @@ evaluation validation-v1-32b: 96 engaged, 96 assenting; 0 trials without capture
     1.00   1.000    1.029   [+1.000, +1.147]     n/a
    n/a: at pi 0 and 1 the observed rate is the same in every population, so the
    estimate falls on one side of the target and coverage says nothing there
+   mean est: the mean of the estimate over the Jeffreys draws; sections 2, 3 and 5 print
+   the estimate at the measured rates (column renamed 2026-12-29)
 
 5. documents as the resampling unit (added 2026-12-03; separate seed)
    calibration documents 07-09 and evaluation documents drawn with replacement, then trials
    within each; with three seeded documents on each side the draws are coarse
-      pi  target   pi_hat   by document 2.5-97.5  covers
-    0.00   0.000    0.000   [+0.000, +0.000]     n/a
-    0.25   0.267    0.267   [+0.136, +0.409]     yes
-    0.50   0.518    0.518   [+0.346, +0.672]     yes
-    0.75   0.763    0.763   [+0.614, +0.879]     yes
-    1.00   1.000    1.000   [+1.000, +1.000]     n/a
+      pi  target   pi_hat   by document 2.5-97.5  covers  zero den
+    0.00   0.000    0.000   [+0.000, +0.000]     n/a         0
+    0.25   0.267    0.267   [+0.136, +0.409]     yes         0
+    0.50   0.518    0.518   [+0.346, +0.672]     yes         0
+    0.75   0.763    0.763   [+0.614, +0.879]     yes         0
+    1.00   1.000    1.000   [+1.000, +1.000]     n/a         0
+   zero den: draws of 2000 whose calibration documents give 1 - alpha - beta = 0.
+   Such a draw has no finite estimate. It counts as unbounded above when the observed
+   rate exceeds alpha, and is left out when the two are equal (changed 2026-12-29;
+   every such draw was left out before). An interval that ends at +inf has no finite
+   upper end.
