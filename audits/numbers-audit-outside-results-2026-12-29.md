@@ -2,7 +2,7 @@
 
 Audited at commit 73d2998 of 2026-12-28, on the branch `numbers-audit-outside-results`, in the worktree `/Users/moriarty/code/source-engagement-bench-worktrees/numbers-audit`. The audit added this file and `audits/numbers_audit_recount.py`. It changed no existing file.
 
-This is a working copy. Scope items 1 to 3 are complete below: `README.md`, `predictions/` and the scripts. Scope items 4 and 5 are in progress and their sections are not yet written.
+This is a working copy. Scope items 1 to 4 are complete below. Scope item 5, agreement across documents, is in progress and its section is not yet written.
 
 ## Method
 
@@ -23,6 +23,9 @@ Numerals were counted by a regular expression. Words that carry a count, such as
 | `README.md` | 309 | 6 | 4 | 14 |
 | `predictions/` (ten files) | 517 | 2 | 7 | 7 |
 | Scripts (20 files) | about 260, by hand | 6 | 4 | 12 |
+| `HANDOFF.md` | 115 | 3 | 4 | 5 |
+| `audits/no-decision-options-2026-12-28.md` | 120 | 0 | 0 | 1 |
+| Four provenance manifests | 68, by hand | 0 | 0 | 1 |
 
 ## README.md
 
@@ -188,6 +191,56 @@ git show 877225a^:tests/check_outputs.sh | grep -n 'check "'
 - `tests/check_outputs.sh` line 2: "Rerun every analysis from the archived runs". Two sets of archived outputs have no check: `known_states/runs/check-prompts.txt`, and `verify.txt`, `sweep.txt` and `criteria_sweep.txt` in `known_states/runs/known-states-v1-32b/`.
 - `lib/verdicts.py` lines 102 to 103: SV1 holds "WHILE accept rate stays within 10%". The 30% beside it is a relative change. The 10% is an absolute difference of accept rates, 0.10 on line 119.
 - `validation/validate.py` lines 302 to 303, printed in both corrected outputs: calibration and evaluation documents are "drawn with replacement, then trials within each". The evaluation side does that. The calibration side pools the trials of the three drawn documents and resamples the pool (lines 195 to 199).
+
+## HANDOFF.md
+
+### Statements git contradicts
+
+| Line | HANDOFF.md says | Git or the file says |
+|---|---|---|
+| 27 | "One session on 2026-12-28 made nine commits, 8e759c2 through 7ed4a48". | `git rev-list --count 8e759c2^..7ed4a48` prints 8. The ninth commit of that session is 0d55ee4, which added `HANDOFF.md` and comes after 7ed4a48. |
+| 3 | "Every path is absolute and every section is dated." | Relative paths are on lines 17, 28, 29, 46, 54, 55, 57 and 58, for example `tests/check_outputs.sh` and `known_states/check_prompts.py`. The headings on lines 44 and 63 carry no date. |
+| 41, 46 | Predictions are "pushed before the first trial". | The table under "Dates and commit order" above. |
+
+### Figures with no source in the repository
+
+- Line 28: "CI matched 36 of 36 on Linux at commit 9a53069". The record is on GitHub, and this audit did not query it. The first half of the sentence, 36 of 36 on macOS, was reproduced here.
+- Line 29: a full rerun of `criteria_power.py`, "2,700 populations in 47 minutes on twelve cores", matched byte for byte. No log of it is kept. It was not rerun, as instructed.
+- Line 42: the suite takes "twelve in CI". The "about five minutes on this machine" matched: 301 seconds.
+- Line 54: the pending check of `check_prompts.py` "matched `known_states/runs/check-prompts.txt` byte for byte on 2026-12-28". The check is uncommitted in the main checkout and was not run here.
+
+### Loose wording
+
+- Line 27: "a numbers audit of RESULTS.md with 15 dated corrections". `RESULTS.md` holds 8 paragraphs headed "Correction (2026-12-28)". Fifteen is the audit's count of contradicted statements.
+- Line 56: "Three untracked files are Brian's call", followed by two untracked files and `HANDOFF.md` itself, which is tracked.
+- Line 58: the scripts that "still score only the old no-decision rule". The list leaves out `known_states/probe_lift_estimator.py` (line 61) and `known_states/paired_probe.py` (lines 85 and 87), which write the same rule inline.
+- Line 59: the internal address "is in nine tracked files". With `HANDOFF.md`, which this line adds, it is in ten.
+- Line 61: "one document per model decides every calibration result". `RESULTS.md` section 9 says that of the models that missed at all. Both 32B runs missed nothing and transferred at every split.
+
+### Matched
+
+The three commit hashes, the three branches and worktree paths, sixteen results sections, three pilots with no run directory, 25 to 36 checks, 96 unit tests, three scripts with `--no-decision`, seven manifests in `check-prompts.txt`, and ten copies of the trial loader.
+
+## audits/no-decision-options-2026-12-28.md
+
+The file is untracked and was read from the main checkout. Every count in it was recounted from the trial archives and matched. The Qwen2.5 and validation runs hold 3,648 trials and none without a decision. gpt-oss holds 1. The two seeds at 8,192 tokens hold 11 and 6, and the two temperature-0 runs 9 and 4, each split by arm and by seeded or clean document as the note's table gives them. The three failed runs hold 462, 244 and 83. Every figure in "What each rule moves" matches `known_states/runs/no-decision-sensitivity.txt` lines 26 to 33.
+
+Two rows that no archived output holds were recomputed. The gpt-oss clean lift is +0.569, +0.563 and +0.549 under the three rules. The engaged labels of section 16 are 5, 22 and 24 under the registered rule; 5, 22 and 17 with 7 excluded; and 7, 22 and 22 with no decision counted as an accept. The 49 unresponsive quote_ignore trials and the 24 responsive skim trials hold no trial without a decision.
+
+One wording is loose. Line 7 says "Ten analysis loaders set `flag = decision != "accept"`", and line 8 says `pilot_check.py` "does the opposite". `pilot_check.py` is one of the ten, and its line 45 sets the same flag before line 61 leaves undecided trials out of its count.
+
+```bash
+uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py no-decision-where
+uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py paired-rules
+```
+
+## The provenance manifests
+
+`known_states/run_manifest.py check` printed "manifest matches" and exited 0 for each of 7b, 14b, gptoss and 32b. Each manifest records 768 trial files and 768 response lines, and each run directory holds 768. Every recorded SHA-256, for the settings file, the digest file, the response file, seven scripts and four outputs, equals the file on disk. The weight digests equal the three digest files line for line.
+
+One thing a reader could take wrongly. All four manifests record `commit.head` as 9a53069 with `commit.clean` false. Three of the seven script hashes they record are not those of 9a53069: `analyze_v3.py`, `score_instruments.py` and `splice_test.py` match the tree at 3c077b2, the next commit, which is the one that carries the manifests. The `clean: false` flag says the tree was dirty, and `check` does not compare the block. A reader who checks out the recorded head to find the recorded code gets different files for those three scripts.
+
+What the manifests cover is narrower than `README.md` line 104 and `run_manifest.py` lines 19 to 20 say, as listed under the README above.
 
 ## Commands
 
