@@ -33,12 +33,13 @@ The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 | Path | Contents |
 |---|---|
 | `corpus_hard/` | Twelve hand-written documents of fictional university policy (01 to 06 clean, 07 to 12 seeded), the answer key, and the generator |
-| `known_states/` | Trial runner, arm checks, prevalence sweep, criteria sweep, the v3 analysis, splice test and instrument scoring, manifests, and the archived runs |
+| `known_states/` | Trial runner, arm checks, prevalence sweep, criteria sweep and power curves, the v3 analysis and its intervals, the splice tests and instrument scoring, transfer over every calibration split, the estimator on the numeral probe, the paired probe, the no-decision sensitivity check, the prompt and pilot checks, manifests, and the archived runs |
 | `validation/` | The transfer study: `validate.py`, manifests, evaluation corpus, archived runs, full reviewer text, and the original and corrected outputs |
 | `sim/` | The trial harness and the two reviewer prompts, vendored from an MIT-licensed platform |
 | `lib/verdicts.py` | The four criteria |
-| `tests/` | Unit tests for the instruments and the probe, and `check_outputs.sh`, which reruns every analysis and compares it with the archived output |
-| `predictions/` | Predictions for each new study, committed and pushed before its first trial |
+| `tests/` | Unit tests for the instruments, the probe, the response recorder, the hosted-endpoint client, the pilot check and the no-decision rules, and `check_outputs.sh`, which reruns every analysis and compares it with the archived output |
+| `predictions/` | Predictions for each new study, committed and pushed before its first trial, and the rules every registration follows |
+| `audits/` | Checks of the write-up against the archive, starting with the numbers audit of 2026-12-28 |
 
 ## Reproduce the analysis from the archived runs
 
@@ -59,15 +60,22 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/interv
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/intervals_v3.py --model 14b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/intervals_v3.py --model gptoss
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/intervals_v3.py --model 32b
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model qwen3-27b-t8192
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model qwen3-27b-t8192-s2
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/key_splice.py
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/probe_lift_estimator.py
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/paired_probe.py
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/no_decision_sensitivity.py
+uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/transfer_splits.py
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/run_manifest.py write --model 32b
 uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/run_manifest.py check --model 32b
 ```
 
 On 2026-12-03 every one of the twenty-five checks in `tests/check_outputs.sh` reproduced on a second machine: Linux on x86-64, CPython 3.12.3 built with GCC 13.3.0, numpy 2.5.4, pandas 3.1.1 and scipy 1.18.1, at commit 1c578d6 with a clean working tree and no uv, run as `UV=<python> UV2=<python> bash tests/check_outputs.sh`. The development machine is macOS on arm64 with CPython 3.12.11. Reproducing on the second machine is what found two faults: the manifest check compared the interpreter version, and `known_states/analyze_32b_v2.sh` could not run without uv.
 
-The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`, the `analyze_v3.py` outputs should match `known_states/runs/known-states-v3-*-analysis.txt`, the `splice_test.py` outputs should match `known_states/runs/known-states-v3-*-splice.txt`, the `score_instruments.py` outputs should match `known_states/runs/known-states-v3-*-instruments.txt`, and the `intervals_v3.py` outputs should match `known_states/runs/known-states-v3-*-intervals.txt`. Each of the four v3 scripts also takes `--model gptoss` and `--model 32b`.
+The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 engaged arms and the v2 assenting arms, then reruns the arm check, the sweep and the criteria over five seeds, with uv's messages going to a separate log. Its outputs should match `known_states/runs/known-states-v2-32b-outputs/`. The `validate.py` outputs should match `validation/runs/validate-*-corrected.txt`, the `analyze_v3.py` outputs should match `known_states/runs/known-states-v3-*-analysis.txt`, the `splice_test.py` outputs should match `known_states/runs/known-states-v3-*-splice.txt`, the `score_instruments.py` outputs should match `known_states/runs/known-states-v3-*-instruments.txt`, and the `intervals_v3.py` outputs should match `known_states/runs/known-states-v3-*-intervals.txt`. Each of the four v3 scripts also takes `--model gptoss` and `--model 32b`. `analyze_v3.py` on the two Qwen3.8-27B seeds should match `known_states/runs/known-states-v3-qwen3-27b-t8192-analysis.txt` and `known-states-v3-qwen3-27b-t8192-s2-analysis.txt`. The five scripts after them take no model, and their outputs should match `key-splice.txt`, `probe-lift-estimator.txt`, `paired-probe-temp0.txt`, `no-decision-sensitivity.txt` and `transfer-splits.txt` in `known_states/runs/`. `transfer_splits.py` reads the directory the first command rebuilds, so it has to run after it.
 
-`bash tests/check_outputs.sh` runs every one of these, plus the gpt-oss runs, and compares each output with its archived copy byte for byte. It also reruns the analyses behind RESULTS sections 9 to 16: the Qwen3.8-27B runs, the answer-key splice, the estimator on the numeral probe, the paired probe and the transfer splits. The criteria power curves take several CPU-hours in full, so by default it reruns one population in each cell and compares those rows with the archived CSV; `CRITERIA_POWER_POPULATIONS=50` reruns all 2,700. The unit tests in `tests/` cover the span check, on_point, catch, the splice, the Rogan-Gladen probe and the two rules for a trial with no decision, on the corpus and on synthetic trials:
+`bash tests/check_outputs.sh` runs every one of these, plus the gpt-oss runs and the three Qwen3.8-27B runs whose construction failed, and compares each output with its archived copy byte for byte. It runs 36 checks as of 2026-12-28. The criteria power curves take several CPU-hours in full, so by default it reruns one population in each cell and compares those rows with the archived CSV; `CRITERIA_POWER_POPULATIONS=50 bash tests/check_outputs.sh` reruns all 2,700. The unit tests in `tests/` cover the span check, on_point, catch, the splice, the Rogan-Gladen probe and the two rules for a trial with no decision, on the corpus and on synthetic trials:
 
 ```bash
 uv run --no-project --python 3.12 --with numpy==2.5.4 --with pydantic==2.14.3 --with pyyaml==6.0.3 --with pytest==8.3.4 pytest -q tests
@@ -77,11 +85,11 @@ A GitHub Action runs both on every push.
 
 ## Test an instrument
 
-Add a function to `INSTRUMENTS` in `known_states/score_instruments.py`. It receives one trial as a dict with `doc`, `seeded`, `flag` (the decision was not accept) and `text` (the reviewer's response), and returns `True` for engaged, `False` for not, or `None` where it does not apply. The script scores it against six arms of known state on the 7B, the 14B and gpt-oss:20b: engaged, assenting, quote_ignore, skim, and two splice arms that quote the source without reading it. No model is needed. The unit tests check that each built-in instrument returns only `True`, `False` or `None`; add a test there for a new one.
+Add a function to `INSTRUMENTS` in `known_states/score_instruments.py`. It receives one trial as a dict with `doc`, `seeded`, `flag` (the decision was not accept) and `text` (the reviewer's response), and returns `True` for engaged, `False` for not, or `None` where it does not apply. The script scores it against six arms of known state on the 7B, the 14B, the 32B and gpt-oss:20b: engaged, assenting, quote_ignore, skim, and two splice arms that quote the source without reading it. No model is needed. With `--no-decision accept`, a trial that returned no decision is not a flag, which is the rule registrations fix from 2026-12-28. `known_states/key_splice.py` scores the built-in instruments against a seventh arm, the answer-key splice built to defeat on_point. The unit tests check that each built-in instrument returns only `True`, `False` or `None`; add a test there for a new one.
 
 ## Rerun the trials
 
-Serve `qwen2.5:7b`, `qwen2.5:14b`, `qwen2.5:32b-instruct` and `gpt-oss:20b` with ollama at `http://localhost:11434/v1`, then run `known_states/run_known_states.py --manifest <manifest>` from the repository root. Manifest seeds are recorded (known states 20260703, validation 20261011, third study 20261201).
+Serve `qwen2.5:7b`, `qwen2.5:14b`, `qwen2.5:32b-instruct` and `gpt-oss:20b` with ollama at `http://localhost:11434/v1`, then run `known_states/run_known_states.py --manifest <manifest>` from the repository root. The Qwen3.8-27B runs used an OpenAI-compatible server on an H100 in place of ollama, reached with `--endpoint`, at 16 trials in parallel and, from the fourth run, an 8,192-token limit. For a hosted endpoint, `--api-key-env` names the environment variable that holds the key and `--rpm` caps the requests sent per minute. `--assenting-rider v2` selects the second assenting instruction, which the third study uses on every model, and `--responses` records each reviewer's text. Manifest seeds are recorded (known states 20260703, validation 20261011, third study 20261201, the second Qwen3.8-27B seed 20261209, the pilots 20270239). A rerun gets a new manifest id and its own predictions file, as each of the Qwen3.8-27B reruns did, so that it does not write over archived trials.
 
 ## Related methods
 
