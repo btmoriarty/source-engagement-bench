@@ -412,6 +412,15 @@ At the level of single trials, on this model, the span rule's verdict and the pr
 
 **Correction (2026-12-28).** The last bullet said the engaged arm flagged 22 of its clean documents without the probe. The 22 are trials, not documents, and they are the flagged trials that were also stable between runs. In run a the engaged arm flagged 38 of its 51 clean-document trials without the probe, and in run b 36. The label table is unchanged.
 
+**Sensitivity check (added 2026-12-29, after the run).** The registered rule calls a trial unstable when either of its decisions differs between the two runs, and the labels ask only whether a decision is accept. Twelve of the 43 unstable engaged and skim trials changed between revise, reject and no decision, and neither of their decisions crossed accept. Counting a trial as unstable only when a decision crosses accept moves those twelve and leaves quote_ignore and assenting as they are:
+
+| Arm | responsive | unresponsive | uninformative | unstable |
+|---|---|---|---|---|
+| engaged | 5 | 0 | 28 | 18 |
+| skim | 27 | 0 | 11 | 13 |
+
+On these labels the span rule passes 5 of the 5 responsive engaged trials and none of the 27 responsive skim trials, so it credits 5 of 32 responsive trials where the registered labels give 5 of 29. The registered labels above are the result, and no statement in this section changes. `audits/stats_fixes_item6_accept_or_not.py` reproduces both sets of labels.
+
 ## Limits
 
 - The reviewers are language models, not people. The benchmark says nothing about whether a model's constructed assent resembles a person's.
