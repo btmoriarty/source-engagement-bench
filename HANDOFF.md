@@ -17,7 +17,7 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 | `main` is ahead of `origin/main` | Give Brian the push command: `git -C /Users/moriarty/code/source-engagement-bench push origin main`. He pushes; a session never does. |
 | The newest CI run is queued or in progress | Wait for it yourself: run `gh run watch <id> -R btmoriarty/source-engagement-bench --exit-status` in the background and carry on when it ends. Tell Brian only this: "CI is still running on <commit>. I am waiting on it and will go on when it ends." |
 | The newest CI run failed | Read `gh run view <id> -R btmoriarty/source-engagement-bench --log-failed`, find the cause, and show Brian the fix as a diff before any commit. |
-| Branches other than `main` exist | Five branches hold work that is not merged. "Where things stand" says what each holds and "Open, to pick up here" item 2 gives the merge steps. Compare each tip with the table below; a tip that differs means work happened after this file was written, so read `git -C /Users/moriarty/code/source-engagement-bench log main..<branch> --oneline` before saying anything about it. Merge nothing and remove no worktree until Brian says so. |
+| Branches other than `main` exist | Five branches hold work that is not merged into `main`, and a sixth, `trial-merge-2026-12-29`, holds all five merged together for Brian to look at. "Where things stand" says what each holds and "Open, to pick up here" item 2 gives the merge steps. Compare each tip with the table below; a tip that differs means work happened after this file was written, so read `git -C /Users/moriarty/code/source-engagement-bench log main..<branch> --oneline` before saying anything about it. Merge nothing and remove no worktree until Brian says so. |
 | None of the above | Go to "Open, to pick up here" and start on item 1. |
 
 ## Where things stand (2026-12-29)
@@ -27,7 +27,8 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 - On `main` the unit tests number 96 and pass. `tests/check_outputs.sh` holds 37 checks from commit af2e870 and matched 37 of 37 archived outputs on macOS on 2026-12-29. The newest CI run, at the pushed tip 7ed4a48, shows 96 unit tests passed and 36 `ok` lines with no `DIFF` on Linux, from before the 37th check. The run at 9a53069 shows the same suite count.
 - A full rerun of `known_states/criteria_power.py`, 2,700 populations in 47 minutes on twelve cores, matched the archived CSV and table byte for byte. The suite reruns one population per cell by default.
 - Three sessions ran on the night of 2026-12-28 and each added files only: a statistics review, a numbers audit of everything outside RESULTS.md, and a landscape scan. A fourth session on 2026-12-29 drafted corrections for their confirmed findings on two branches and left fourteen questions for Brian.
-- Brian answered all fourteen questions on 2026-12-29, and each answer is committed to one of the two correction branches or recorded below. Nothing is merged and no branch is pushed.
+- Brian answered all fourteen questions on 2026-12-29, and each answer is committed to one of the two correction branches or recorded below. Nothing is merged into `main` and no branch is pushed.
+- A trial merge of all five branches sits on `trial-merge-2026-12-29`, tip 000a9c9, cut from `main` at 5c916c2, in the worktree `/Users/moriarty/code/source-engagement-bench-worktrees/trial-merge`. On 2026-12-29 its unit tests read 350 passed and 4 strict xfail, the suite matched 37 of 37, and `run_manifest.py check` passed on the four v3 manifests. `main` is untouched by it.
 
 The five branches, each in its own worktree under `/Users/moriarty/code/source-engagement-bench-worktrees/`:
 
@@ -91,15 +92,14 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 ## Open, to pick up here (2026-12-29)
 
 1. Brian pushes `main`, which holds the 37th suite check in commit af2e870. CI has not yet run that check on Linux. Done means the push is made and the CI run shows 37 `ok` lines.
-2. Brian decides which of the five branches to merge. He has answered every question, so what is left is the merge itself. The steps, in order:
-   1. Merge `corrections-2026-12-29` into `main`. A trial merge on 2026-12-29 showed no conflict.
-   2. Merge `stats-fixes-2026-12-29`. It is cut from `stats-review-tests`, so it brings the review's tests with it. It conflicts with the corrections branch in `RESULTS.md` and in the four v3 manifests.
-   3. Resolve `RESULTS.md` by hand. Each branch added dated paragraphs, and every one of them is kept.
-   4. Rewrite the four v3 manifests with `known_states/run_manifest.py write --model` for 7b, 14b, 32b and gptoss, then run `check` on each.
-   5. Regenerate `known_states/runs/known-states-v1-32b/criteria_sweep.txt`, because c687fc5 on the fixes branch changes the footer that file prints.
-   6. Run the unit tests and `tests/check_outputs.sh`, and show Brian the result before any commit.
-   `numbers-audit-outside-results` and `landscape-scan` add files only and merge without conflict.
-   Done means Brian has said which branches to merge, the merge passes the tests and the suite, and he has pushed.
+2. Brian decides whether the trial merge goes into `main`. The trial branch already holds the work of these steps, so none of them needs repeating:
+   1. `corrections-2026-12-29` merged without conflict.
+   2. `stats-fixes-2026-12-29` conflicted in `RESULTS.md` and the four v3 manifests. In `RESULTS.md` every dated paragraph from both branches is kept, sixteen in all, and section 3 keeps the corrections branch's wording that SV3's narrowing "is seldom reached" at a quarter.
+   3. The four v3 manifests were rewritten with `known_states/run_manifest.py write`.
+   4. `known_states/runs/known-states-v1-32b/criteria_sweep.txt` was regenerated, and only its footer line changed.
+   5. `numbers-audit-outside-results` and `landscape-scan` merged without conflict, and `stats-review-tests` was already contained in the fixes branch.
+   To merge it once Brian says so, run `git -C /Users/moriarty/code/source-engagement-bench merge trial-merge-2026-12-29`. Only `HANDOFF.md` has changed on `main` since the trial branch was cut, and the trial branch does not touch that file, so the merge has no conflict. Rerun the unit tests and the suite on `main` after it.
+   Done means Brian has seen the trial branch, has said whether it goes into `main`, and has pushed.
 3. Brian may want the three regenerated outputs of the first 32B run added to the reproduction suite. They are `verify.txt`, `sweep.txt` and `criteria_sweep.txt` under `known_states/runs/known-states-v1-32b/`.
 4. Nine of the figures with no source can only be settled by Brian: the second-machine log, the 16-trial smoke test, the 4,000-pilot script, the private screen of 2026-12-24, the mention of Qwen2.5-72B-Instruct, the VPN drops of 2026-12-04, his requests of 2026-12-08, the v2 counts and the positive control of 2026-09-29. The 72B mention is in a frozen registration, and no manifest or run exists for that model, so it may want a dated addendum.
 5. Line 104 of `/Users/moriarty/code/source-engagement-bench/README.md` holds a phrase his voice checker flags as an error. It is his sentence, so it was flagged to him and left.
