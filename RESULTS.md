@@ -304,6 +304,8 @@ Share of populations with any alarm:
 
 **Correction (2026-12-28).** The last bullet said the alarms come from SV3 and SV4. A second recount of `criteria-power.csv` found two alarms at a lapse of three quarters that SV2 raised alone, population 22 on the v2 32B and population 49 on the v3 32B. The table is unchanged.
 
+**Limit (added 2026-12-29).** SV1 fires only when corrections fall by 30% and the accept rate stays within 10%. `lib/verdicts.py` reads the second condition as the whole 95% interval of the accept-rate gap lying within 0.10 of zero, which needs an interval at most 0.20 wide. At 96 trials a side the interval is about 0.21 to 0.28 wide on these six runs, so the condition is seldom met even when nothing has changed. Two samples of 96 drawn from the same engaged arm met it in none of 2,000 pairs on four of the runs, in 1 of 2,000 on the v3 32B and in 29 of 2,000 on the 14B. SV1 returned REPRODUCED in none of the 2,700 populations of this section. That count is right, and at this sample size it says little about the populations, because SV1 could seldom have fired on any of them. The same holds for SV1 in section 3. The criterion and its thresholds are unchanged.
+
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
 ## 12. A splice that knows the answer key
