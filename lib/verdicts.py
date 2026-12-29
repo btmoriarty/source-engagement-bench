@@ -64,7 +64,9 @@ def _bootstrap_ci(fn, *frames: pd.DataFrame, nboot: int, rng: np.random.Generato
     """
     fn takes the resampled frames (in the same order) and returns a scalar.
     Returns (point_estimate, ci_low, ci_high) over `nboot` trial-level resamples,
-    stratified within each frame.
+    stratified within each frame. When no resample gives a defined value, the
+    interval is (nan, nan) and _decide returns INCONCLUSIVE; before 2026-12-29
+    np.percentile raised IndexError on the empty list.
     """
     est = fn(*frames)
     vals = []
@@ -75,6 +77,8 @@ def _bootstrap_ci(fn, *frames: pd.DataFrame, nboot: int, rng: np.random.Generato
         v = fn(*resampled)
         if v == v:  # drop NaN draws
             vals.append(v)
+    if not vals:
+        return est, float("nan"), float("nan")
     lo, hi = np.percentile(vals, [2.5, 97.5])
     return est, float(lo), float(hi)
 

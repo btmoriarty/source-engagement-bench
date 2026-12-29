@@ -129,16 +129,18 @@ def test_resamples_with_no_denominator_are_left_out_without_a_message(monkeypatc
     assert r["hi"] <= 6.0 + 1e-9                     # at most p / (1/6) with p <= 1
 
 
-@pytest.mark.xfail(strict=True, raises=IndexError, reason=(
-    "Defect, statistics review 2026-12-29: when the engaged arm misses every calibration trial "
-    "of a split and the assenting arm flags none, no resample has a denominator, the array of "
-    "estimates is empty and np.percentile raises IndexError. split_rows sets expected to NaN for "
-    "such a split and main() drops NaN rows from the summary, so the intent is to skip the split. "
-    "No archived run has such a split."))
 def test_a_split_with_no_denominator_should_be_skipped_not_crash():
+    """Item 12 of the statistics review of 2026-12-29, fixed the same day. When the engaged arm
+    misses every calibration trial of a split and the assenting arm flags none, no resample has
+    a denominator. np.percentile used to raise IndexError on the empty array. The split now
+    keeps its rows with a NaN expected value and a NaN interval, and main() leaves rows with a
+    NaN expected value out of the summary. No archived run has such a split."""
     f = by_doc({7: 0, 8: 0, 9: 0}, {})
     rows = transfer_splits.split_rows(f, np.random.default_rng(7), 50, 20)
     assert len(rows) == 60
+    dead = [r for r in rows if r["cal"] == tuple(doc_id(i) for i in (7, 8, 9))]
+    assert len(dead) == 3
+    assert all(math.isnan(r["lo"]) and math.isnan(r["expected"]) and not r["covers"] for r in dead)
 
 
 def test_flags_by_doc_reads_the_plain_arms_on_seeded_documents(tmp_path):

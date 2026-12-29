@@ -401,21 +401,23 @@ def test_sv4_a_rise_in_self_reliance_is_not_reproduced():
 
 # --- an engaged arm with nothing to divide by -------------------------------------------------
 
-@pytest.mark.xfail(strict=True, raises=IndexError, reason=(
-    "Defect, statistics review 2026-12-29: when the unconstrained arm records no corrections, "
-    "every bootstrap draw is undefined, the list of draws is empty and np.percentile raises "
-    "IndexError. An undefined contrast should come back INCONCLUSIVE with a NaN estimate."))
 def test_sv1_with_no_corrections_in_the_unconstrained_arm_should_be_inconclusive():
+    """Item 12 of the statistics review of 2026-12-29, fixed the same day. When the unconstrained
+    arm records no corrections, every bootstrap draw is undefined. np.percentile used to raise
+    IndexError on the empty list; the contrast now comes back INCONCLUSIVE with a NaN estimate
+    and a NaN interval."""
     df = by_condition({"corrections_count": 0.0}, {"corrections_count": 0.0})
-    assert sv1_bainbridge(df, nboot=NBOOT).verdict == "INCONCLUSIVE"
+    v = sv1_bainbridge(df, nboot=NBOOT)
+    assert v.verdict == "INCONCLUSIVE"
+    assert all(x != x for x in (v.estimate, v.ci[0], v.ci[1]))      # NaN
 
 
-@pytest.mark.xfail(strict=True, raises=IndexError, reason=(
-    "Defect, statistics review 2026-12-29: when the unconstrained arm accepts clean and seeded "
-    "items at the same rate, the gap is 0, every draw is undefined and np.percentile raises "
-    "IndexError on the empty list. An undefined contrast should come back INCONCLUSIVE."))
 def test_sv3_with_no_unconstrained_gap_should_be_inconclusive():
-    assert sv3_lee_see(sv3_frame(unc=(1.0, 1.0)), nboot=NBOOT).verdict == "INCONCLUSIVE"
+    """Item 12 again: when the unconstrained arm accepts clean and seeded items at the same
+    rate, the gap is 0 and every draw is undefined."""
+    v = sv3_lee_see(sv3_frame(unc=(1.0, 1.0)), nboot=NBOOT)
+    assert v.verdict == "INCONCLUSIVE"
+    assert v.ci[0] != v.ci[0] and v.ci[1] != v.ci[1]                # NaN
 
 
 # --- run_all and the report -----------------------------------------------------------------
