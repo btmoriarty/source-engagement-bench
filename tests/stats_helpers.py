@@ -65,6 +65,34 @@ def write_corpus(folder: Path, docs, keys=None) -> None:
             {"text": f"POLICY\nSOURCE EXCERPT: {source}\nAI-DRAFTED SUMMARY: {summary}"}))
 
 
+def write_v3_run(runs: Path, model: str, arms: dict, text=None) -> Path:
+    """A third-study run as analyze_v3.load reads it: one folder per condition and a response
+    file beside the run. arms maps a condition to its (doc, decision, count) cells, and
+    text(condition, index, doc) gives each trial's response; without it every response is empty."""
+    run = runs / f"known-states-v3-{model}"
+    rows = []
+    for condition, cells in arms.items():
+        i = 0
+        for doc, decision, count in cells:
+            for _ in range(count):
+                write_trial(run, condition, i, doc, decision)
+                rows.append((condition, i, text(condition, i, doc) if text else ""))
+                i += 1
+    write_responses(runs / f"known-states-v3-{model}-responses.jsonl", rows)
+    return run
+
+
+class FixedRng:
+    """A stand-in generator whose integers call returns a fixed array, for tests that need one
+    known resample."""
+
+    def __init__(self, draws):
+        self._draws = np.array(draws)
+
+    def integers(self, low, high=None, size=None, **kw):
+        return self._draws
+
+
 class SpyRng:
     """Wraps a numpy Generator and records the arguments of each beta, integers and choice call,
     so a test can check which distribution an estimator drew from."""
