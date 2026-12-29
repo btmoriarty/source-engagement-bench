@@ -7,8 +7,8 @@ against mixtures at five engaged shares, five seeds per model, and the 7B seeds 
 recorded. This script measures how often the criteria raise an alarm as the lapse grows, over
 many independent populations, and writes the seeds for every population so each row reruns.
 
-A lapse of L means a share L of the mixture's trials come from the assenting arm and 1 - L from
-the engaged arm. As in criteria_sweep.py, the mixture takes the scorer's `tight` slot and a fully
+A lapse of L means each of the mixture's trials comes from the assenting arm with probability L
+and from the engaged arm otherwise, so the share a population draws varies around L. As in criteria_sweep.py, the mixture takes the scorer's `tight` slot and a fully
 engaged population of the same size takes `unconstrained`; both are resampled from the pure arms
 with replacement, n trials each, and verdicts.run_all scores them unchanged, at its default 5,000
 bootstrap resamples. An alarm is any criterion returning REPRODUCED. At L = 0 the alarm rate is

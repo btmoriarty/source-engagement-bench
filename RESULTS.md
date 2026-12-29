@@ -284,7 +284,7 @@ Trials whose response carried no answer, and so no decision, counted from the pe
 
 ## 11. Power curves for the four criteria
 
-Section 3 scored the criteria at five shares with five seeds per model, and the 7B seeds were lost. `known_states/criteria_power.py`, added 2026-12-08 and committed before its output, scores 50 independent populations at each of nine lapse levels on the six runs with both pure arms, using `lib/verdicts.py` unchanged at 5,000 bootstrap resamples. A lapse of L means a share L of the mixture's trials come from the assenting arm. Every population's seed sequence and scorer seed are in `known_states/runs/criteria-power.csv`, so each row reruns. No predictions were registered. With 50 populations a level, an alarm rate carries a standard error of up to 0.07.
+Section 3 scored the criteria at five shares with five seeds per model, and the 7B seeds were lost. `known_states/criteria_power.py`, added 2026-12-08 and committed before its output, scores 50 independent populations at each of nine lapse levels on the six runs with both pure arms, using `lib/verdicts.py` unchanged at 5,000 bootstrap resamples. A lapse of L means each of the mixture's trials comes from the assenting arm with probability L, so the share a population draws varies around L. Every population's seed sequence and scorer seed are in `known_states/runs/criteria-power.csv`, so each row reruns. No predictions were registered. With 50 populations a level, an alarm rate carries a standard error of up to 0.07.
 
 Share of populations with any alarm:
 
@@ -305,6 +305,8 @@ Share of populations with any alarm:
 **Correction (2026-12-08).** The first version of this section said that five of the six runs caught fewer than half of the populations at a lapse of three quarters, and that SV2 fired only at full lapse. The Codex review of the SysCon rewrite recounted `criteria-power.csv` and found both wrong; the bullets above give the recounted figures.
 
 **Correction (2026-12-28).** The last bullet said the alarms come from SV3 and SV4. A second recount of `criteria-power.csv` found two alarms at a lapse of three quarters that SV2 raised alone, population 22 on the v2 32B and population 49 on the v3 32B. The table is unchanged.
+
+**Correction (2026-12-29).** The first paragraph said a lapse of L means a share L of the mixture's trials come from the assenting arm. `criteria_power.py` draws each trial from the assenting arm with probability L, so the share varies from one population to the next. At a lapse of one quarter the 300 populations hold between 10 and 36 assenting trials of 96, and the count for every population is in the `assenting_trials` column of `criteria-power.csv`. The sentence now says so. The table is unchanged.
 
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
