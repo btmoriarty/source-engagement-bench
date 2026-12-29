@@ -205,7 +205,14 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
 
     Corrected 2026-12-29: the point estimate is the estimate at the measured alpha and beta,
     averaged over the populations drawn, as in sweep. It was the mean of the resampled estimates
-    that had a usable denominator."""
+    that had a usable denominator.
+
+    Changed 2026-12-29: a draw whose calibration documents give 1 - alpha - beta = 0 has no
+    finite estimate. It was left out, and on the 7B that was about 4% of the draws, more than the
+    2.5% tail the upper end is read from. Such a draw now counts as an estimate unbounded above
+    when the observed rate exceeds alpha, unbounded below when it is under alpha, and is left out
+    only when the two are equal. Each row ends with the number of zero-denominator draws. The
+    target is averaged over the draws with a finite estimate, as before."""
     alpha0 = rate([t["flag"] for t in cal_a])
     den0 = 1 - alpha0 - (1 - rate([t["flag"] for t in cal_e]))
     cal_seeded = sorted({t["doc"] for t in cal_a + cal_e})
@@ -214,7 +221,7 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
     ca, ce, b1, b0 = _by_doc(cal_a), _by_doc(cal_e), _by_doc(s1), _by_doc(s0)
     rows = []
     for pi in LEVELS:
-        est, tgt, obs = [], [], []
+        est, tgt, obs, zero_den = [], [], [], 0
         for _ in range(boot):
             docs = list(rng.choice(cal_seeded, size=len(cal_seeded), replace=True))
             # Trials are resampled within each drawn document, as on the evaluation side. Before
@@ -232,18 +239,45 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
             pop = _mix(p1, p0, pi, rng, n)
             p = rate([tr["flag"] for tr in pop if tr["seeded"]])
             den = 1 - alpha - beta
-            if not np.isnan(p):
-                obs.append(p)
-            if np.isnan(p) or abs(den) < 1e-9:
+            if np.isnan(p):
+                continue
+            obs.append(p)
+            if abs(den) < 1e-9:
+                zero_den += 1
+                if abs(p - alpha) >= 1e-9:
+                    est.append(np.inf if p > alpha else -np.inf)
                 continue
             est.append((p - alpha) / den)
             tgt.append(rate([bool(tr.get("verified")) for tr in pop if tr["seeded"]]))
-        est = np.array(est)
-        lo, hi = np.percentile(est, [2.5, 97.5])
+        lo, hi = _percentiles_with_unbounded(est, (2.5, 97.5))
         target = float(np.nanmean(tgt))
-        rows.append((pi, _at_measured_rates(obs, alpha0, den0), float(lo), float(hi),
-                     lo <= target <= hi, target))
+        rows.append((pi, _at_measured_rates(obs, alpha0, den0), lo, hi,
+                     lo <= target <= hi, target, zero_den))
     return rows
+
+
+def _percentiles_with_unbounded(values, levels) -> list[float]:
+    """Percentiles by linear interpolation between order statistics, as np.percentile computes
+    them, for a sample that may hold infinite values. np.percentile returns nan when it
+    interpolates between two infinities. Here a percentile that falls on an infinite value, or
+    between a finite value and an infinite one, is that infinity."""
+    v = np.sort(np.asarray(values, dtype=float))
+    out = []
+    for q in levels:
+        h = (len(v) - 1) * (q / 100)
+        i = int(np.floor(h))
+        j = min(i + 1, len(v) - 1)
+        t = h - i
+        a, b = float(v[i]), float(v[j])
+        if t == 0 or a == b:
+            out.append(a)
+        elif np.isinf(a):
+            out.append(a)
+        elif np.isinf(b):
+            out.append(b)
+        else:
+            out.append(b - (b - a) * (1 - t) if t >= 0.5 else a + (b - a) * t)
+    return out
 
 
 def main() -> int:
@@ -335,10 +369,17 @@ def main() -> int:
     print("   calibration documents 07-09 and evaluation documents drawn with replacement, then trials")
     print("   within each; with three seeded documents on each side the draws are coarse")
     docs = doc_sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 2), args.boot, args.n)
-    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'by document 2.5-97.5':>22} {'covers':>7}")
-    for pi, m, lo, hi, c, tg in docs:
+    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'by document 2.5-97.5':>22} {'covers':>7}"
+          f" {'zero den':>9}")
+    for pi, m, lo, hi, c, tg, zero_den in docs:
         cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
-        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
+        interval = f"[{lo:+.3f}, {hi:+.3f}]"
+        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   {interval:<16} {cov:>7} {zero_den:>9}")
+    print(f"   zero den: draws of {args.boot} whose calibration documents give 1 - alpha - beta = 0.")
+    print("   Such a draw has no finite estimate. It counts as unbounded above when the observed")
+    print("   rate exceeds alpha, and is left out when the two are equal (changed 2026-12-29;")
+    print("   every such draw was left out before). An interval that ends at +inf has no finite")
+    print("   upper end.")
     return 0
 
 

@@ -65,6 +65,8 @@ Figures that move in an archived output and are not printed in `RESULTS.md` or `
 
 ### Item 2, the dropped draws
 
+Decided by Brian on 2026-12-29: count a dropped draw as an unbounded estimate and print the count beside each interval. The commit after d890244 that carries this decision changes section 5 of both validation outputs. In `RESULTS.md` section 2 the 7B document interval has no finite upper end at any share from 0.25 to 1, and its lower ends read 0.18, 0.43 and 0.69. The figures given for item 2 under "Published figures that move" are those of d890244 and are superseded by that commit. The options as first written follow.
+
 A draw that takes document 07 three times has a miss rate of 1 and no estimate. The script leaves it out, 70 to 87 of 2,000 draws at each level, and prints the 97.5th percentile of the rest. The correction paragraph of commit d890244 states that.
 
 | Option | Effect on `RESULTS.md` section 2 |

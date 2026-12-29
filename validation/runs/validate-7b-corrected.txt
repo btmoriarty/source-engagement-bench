@@ -44,9 +44,14 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
 5. documents as the resampling unit (added 2026-12-03; separate seed)
    calibration documents 07-09 and evaluation documents drawn with replacement, then trials
    within each; with three seeded documents on each side the draws are coarse
-      pi  target   pi_hat   by document 2.5-97.5  covers
-    0.00   0.000    0.000   [+0.000, +0.000]     n/a
-    0.25   0.275    0.372   [+0.181, +1.163]     yes
-    0.50   0.531    0.721   [+0.431, +2.100]     yes
-    0.75   0.772    1.048   [+0.688, +2.854]     yes
-    1.00   1.000    1.357   [+1.000, +3.500]     n/a
+      pi  target   pi_hat   by document 2.5-97.5  covers  zero den
+    0.00   0.000    0.000   [+0.000, +0.000]     n/a        74
+    0.25   0.275    0.372   [+0.182, +inf]       yes        70
+    0.50   0.531    0.721   [+0.433, +inf]       yes        79
+    0.75   0.772    1.048   [+0.688, +inf]       yes        74
+    1.00   1.000    1.357   [+1.000, +inf]       n/a        87
+   zero den: draws of 2000 whose calibration documents give 1 - alpha - beta = 0.
+   Such a draw has no finite estimate. It counts as unbounded above when the observed
+   rate exceeds alpha, and is left out when the two are equal (changed 2026-12-29;
+   every such draw was left out before). An interval that ends at +inf has no finite
+   upper end.

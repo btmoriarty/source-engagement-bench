@@ -15,8 +15,7 @@ import pytest
 import validate
 from validate import _by_doc, _draw, _mix, archives, attach_text, doc_sweep, rate, sweep, wilson
 
-from stats_helpers import (PercentileSpy, SpyRng, doc_id, source_sentence, write_arm, write_corpus,
-                           write_responses)
+from stats_helpers import SpyRng, doc_id, source_sentence, write_arm, write_corpus, write_responses
 
 Z = 1.96
 
@@ -381,11 +380,12 @@ def test_doc_sweep_with_a_perfect_test_returns_the_built_in_share():
     cal_a, cal_e = flagged(0, 4, doc="c1"), flagged(4, 4, doc="c1")
     rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(22), 200, 50)
     assert [r[0] for r in rows] == [0.0, 0.25, 0.5, 0.75, 1.0]
-    assert all(len(r) == 6 for r in rows)
-    for pi, mean, lo, hi, covers, target in rows:
+    assert all(len(r) == 7 for r in rows)
+    for pi, mean, lo, hi, covers, target, zero_den in rows:
         assert mean == pytest.approx(target, abs=1e-12)
         assert mean == pytest.approx(pi, abs=0.02)
         assert covers
+        assert zero_den == 0
 
 
 def test_doc_sweep_interval_is_the_2_5_and_97_5_percentiles(monkeypatch):
@@ -412,9 +412,11 @@ def test_doc_sweep_is_wider_than_the_trial_level_sweep_when_misses_sit_on_one_do
     trial_width = trial[-1][3] - trial[-1][2]
     doc_width = docs[-1][3] - docs[-1][2]
     # With trials resampled within each drawn document (item 2 of the statistics review of
-    # 2026-12-29), beta is 0, 1/3 or 2/3 in a kept draw, so the estimate is 1, 1.5 or 3. Two
-    # draws of the all-miss document have probability 6/27, which is more than the 2.5% tail.
-    assert docs[-1][2:4] == pytest.approx((1.0, 3.0), abs=1e-12)
+    # 2026-12-29), beta is 0, 1/3, 2/3 or 1, so the estimate is 1, 1.5, 3 or unbounded. Three
+    # draws of the all-miss document have probability 1/27, which is more than the 2.5% tail,
+    # so the interval has no finite upper end.
+    assert docs[-1][2] == pytest.approx(1.0, abs=1e-12)
+    assert docs[-1][3] == math.inf
     assert doc_width > 1.4 * trial_width
 
 
@@ -449,43 +451,85 @@ def test_doc_sweep_should_resample_calibration_trials_within_each_drawn_document
     pooled the trials of the drawn calibration documents and resampled across the pool, where
     its output says trials are drawn within each document, as _draw does on the evaluation side.
     With one document all misses and one all catches, within-document resampling leaves beta at
-    0, 0.5 or 1, so a resampled estimate can only be 1 or 2; the pooled resample spread beta
-    between those values. The point estimate is the one at the measured rates (item 1)."""
+    0, 0.5 or 1, so a resampled estimate can only be 1, 2 or unbounded; the pooled resample
+    spread beta between those values. The point estimate is the one at the measured rates
+    (item 1)."""
     monkeypatch.setattr(validate, "LEVELS", (1.0,))
     cal_e = flagged(0, 6, doc="c1") + flagged(6, 6, doc="c2")
     cal_a = flagged(0, 6, doc="c1") + flagged(0, 6, doc="c2")
     s1 = s0 = flagged(1, 1, verified=True, doc="e1")
+    seen = []
+    real = validate._percentiles_with_unbounded
+    monkeypatch.setattr(validate, "_percentiles_with_unbounded",
+                        lambda values, levels: seen.append(list(values)) or real(values, levels))
     rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(26), 400, 5)
-    _, mean, lo, hi, _, _ = rows[0]
-    assert (lo, hi) == (1.0, 2.0)
+    _, mean, lo, hi, _, _, _ = rows[0]
+    assert set(seen[0]) == {1.0, 2.0, math.inf}
+    assert (lo, hi) == (1.0, math.inf)               # a quarter of the draws are unbounded
     assert mean == pytest.approx(2.0, abs=1e-12)     # beta is 6 of 12 at the measured rates
 
 
-def test_doc_sweep_skips_a_draw_whose_calibration_gives_no_denominator():
-    """Drawing the all-miss document twice gives beta = 1 and no estimate. The draw is left out
-    without a message, so no estimate goes to infinity."""
+def test_doc_sweep_counts_a_draw_with_no_denominator_as_unbounded_above():
+    """Drawing the all-miss document twice gives beta = 1 and no finite estimate. Since
+    2026-12-29 the draw counts as an estimate unbounded above, because the observed rate is
+    above alpha, and the row reports how many such draws there were. Two documents make that a
+    quarter of the draws, so the interval has no finite upper end. The point estimate at the
+    measured rates stays finite."""
     cal_e = flagged(0, 6, doc="c1") + flagged(6, 6, doc="c2")
     cal_a = flagged(0, 6, doc="c1") + flagged(0, 6, doc="c2")
     s1 = s0 = flagged(1, 1, verified=True, doc="e1")
     rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(27), 300, 5)
-    assert all(math.isfinite(r[1]) and math.isfinite(r[3]) for r in rows)
+    assert all(math.isfinite(r[1]) for r in rows)
+    assert all(r[3] == math.inf for r in rows)
+    assert all(300 * 0.17 < r[6] < 300 * 0.33 for r in rows)
     assert rows[-1][2] == 1.0                        # both draws of the all-catch document
 
 
-def test_doc_sweep_leaves_out_one_draw_in_27_when_one_of_three_documents_is_all_misses(monkeypatch):
+def test_doc_sweep_leaves_out_a_draw_with_no_denominator_when_the_rate_equals_alpha():
+    """With no flag anywhere in the population the observed rate equals alpha, the estimate is
+    0 / 0, and the draw is left out and still counted. The interval over the other draws stays
+    finite."""
+    cal_e = flagged(0, 6, doc="c1") + flagged(6, 6, doc="c2")
+    cal_a = flagged(0, 6, doc="c1") + flagged(0, 6, doc="c2")
+    s1 = s0 = flagged(0, 1, doc="e1")
+    rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(29), 300, 5)
+    assert all(math.isfinite(r[2]) and math.isfinite(r[3]) for r in rows)
+    assert all(300 * 0.17 < r[6] < 300 * 0.33 for r in rows)
+
+
+def test_percentiles_with_unbounded_match_numpy_on_finite_values():
+    rng = np.random.default_rng(30)
+    for size in (1, 2, 7, 40, 1999, 2000):
+        values = rng.normal(size=size)
+        got = validate._percentiles_with_unbounded(values, (2.5, 50, 97.5))
+        assert got == pytest.approx(list(np.percentile(values, [2.5, 50, 97.5])), abs=1e-12)
+
+
+def test_percentiles_with_unbounded_end_at_infinity_only_past_the_tail():
+    """Forty values put the 97.5th percentile at position 38.025, between the two largest. One
+    infinite value among them makes the upper end infinite. Among 400 values the position is
+    389.025, between the 390th and 391st in order, so 9 infinite values leave it finite and 10,
+    which is exactly 2.5%, do not."""
+    f = validate._percentiles_with_unbounded
+    assert f(list(range(39)) + [math.inf], (2.5, 97.5)) == [pytest.approx(0.975), math.inf]
+    assert math.isfinite(f(list(range(391)) + [math.inf] * 9, (97.5,))[0])
+    assert f(list(range(390)) + [math.inf] * 10, (97.5,)) == [math.inf]
+    assert f([-math.inf] * 10 + list(range(390)), (2.5,)) == [-math.inf]
+
+
+def test_doc_sweep_has_no_finite_upper_end_when_one_of_three_documents_is_all_misses(monkeypatch):
     """RESULTS section 2, the 7B pattern. Drawing the all-miss document three times has
-    probability 1/27 = 3.7%, and such a draw has beta = 1 and no estimate. The draws are dropped
-    and the interval is taken over the rest, so the upper end printed is finite although more
-    than 2.5% of the document draws have no finite estimate. The pooled trial resample drops a
-    few more. Nothing in the output says how many draws were left out."""
+    probability 1/27 = 3.7%, and such a draw has beta = 1 and no finite estimate. Before
+    2026-12-29 those draws were dropped and the upper end printed was the 97.5th percentile of
+    the rest. They now count as unbounded, 3.7% is more than the 2.5% tail, and the interval has
+    no finite upper end. The row reports the count."""
     monkeypatch.setattr(validate, "LEVELS", (1.0,))
     cal_a, cal_e = three_document_calibration()
     s1 = s0 = flagged(1, 1, verified=True, doc="e1")
-    spy = PercentileSpy(monkeypatch)
-    doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(28), 2700, 5)
-    kept = spy.sizes[0]
-    assert 2700 * 0.94 < kept < 2700 * (26 / 27) + 25     # 26/27 kept, less the pooled-resample drops
-    assert spy.levels == {2.5, 97.5}
+    rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(28), 2700, 5)
+    _, _, lo, hi, _, _, zero_den = rows[0]
+    assert 75 < zero_den < 125                             # 2700 / 27 = 100
+    assert (lo, hi) == (1.0, math.inf)
 
 
 def test_doc_sweep_covers_is_judged_against_the_target_not_the_mixing_share():
@@ -495,7 +539,7 @@ def test_doc_sweep_covers_is_judged_against_the_target_not_the_mixing_share():
     s0 = flagged(0, 2, doc="s1") + flagged(0, 2, seeded=False, doc="k1")
     cal_a, cal_e = flagged(0, 4, doc="c1"), flagged(4, 4, doc="c1")
     rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(29), 300, 2000)
-    pi, mean, lo, hi, covers, target = rows[2]
+    pi, mean, lo, hi, covers, target, _ = rows[2]
     assert pi == 0.5
     assert target == pytest.approx(2 / 3, abs=0.02)
     assert covers
@@ -658,7 +702,7 @@ def scripted_sweeps(monkeypatch, prop, fixed):
         return 0.0, 0.25, (fixed if propagate is False else prop)
 
     monkeypatch.setattr(validate, "sweep", fake_sweep)
-    monkeypatch.setattr(validate, "doc_sweep", lambda *a, **k: [r[:6] for r in prop])
+    monkeypatch.setattr(validate, "doc_sweep", lambda *a, **k: [r[:6] + (0,) for r in prop])
     return calls
 
 
