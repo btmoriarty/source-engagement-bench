@@ -164,7 +164,7 @@ of seeded documents, which over 45 seeded trials means at least three misses.
   true share within 0.01 at every level while the span estimate fell from 1.000 to 0.806 as the
   true share rose.
 - O1 to O4 all held, as on the 14B. O4 held because the 32B's skim reviewers
-  quoted the source in 7 of 45 seeded trials while catching every seeded error, a gap of 0.844
+  quoted the key sentence in 7 of 45 seeded trials while catching every seeded error, a gap of 0.844
   between on_point and catch.
 - The 32B's assenting arm flagged one of 45 seeded documents, where the 7B's and the 14B's
   flagged none. One assenting trial decided against the summary without the source, so the
@@ -179,10 +179,12 @@ arms. The 52 of 52 on the two earlier corpora comes from runs that are not archi
 repository, so it cannot be checked from here. A dated addendum to the registration records
 the same correction.
 
+**Correction (2026-12-29).** The bullet on O1 to O4 said the 32B's skim reviewers quoted the source in 7 of 45 seeded trials. The 7 counts the trials that quoted the key sentence, which is what on_point scores and what O4 compares with the catch rate. The bullet now says so, and the gap of 0.844 is unchanged.
+
 ## 8. Intervals on the third study
 
 Sections 4 to 7 report proportions without intervals. `known_states/intervals_v3.py`, added
-2026-12-03 after every v3 run, reports intervals on the same proportions for all four models and
+2026-12-03 after the four v3 runs archived by then, reports intervals on the same proportions for all four models and
 scores no prediction; the verdicts above are unchanged, and they stay `analyze_v3.py`'s. It
 separates four sources of uncertainty rather than combining them, since they are different sizes.
 
@@ -220,6 +222,8 @@ moves; the script's docstring still carries the old wording. It gave the lower b
 by-document interval as 0.417, where the archived output has 0.415. It also said the two
 intervals agree where an arm flagged every seeded document or none. They do not agree there,
 because the bootstrap collapses to a point.
+
+**Correction (2026-12-29).** The first paragraph said `intervals_v3.py` was added after every v3 run. It was added after the four runs archived by 2026-12-03, on the 7B, the 14B, gpt-oss and the 32B. Seven Qwen3.8-27B runs followed between 2026-12-06 and 2026-12-08, and the script does not take them. No figure changes.
 
 ## 9. Transfer over every calibration split
 
