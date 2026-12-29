@@ -6,13 +6,12 @@ Populations at known prevalence are built by resampling the two pure arms, since
 independent and nothing interacts between reviewer types. Every population therefore costs no
 model calls, and each can be resampled many times for intervals.
 
-Three analyses run on the same populations:
+Two analyses run on the same populations here. The paper's own criteria, scored through
+`verdicts.py` unchanged on a mixture against the fully engaged population, are in
+`criteria_sweep.py`; this script does not import `verdicts`.
 
-1. **The paper's own criteria**, through `verdicts.py` unchanged. The contrast is a mixture
-   against the fully engaged population, which is the analogue of a team whose oversight has
-   partly lapsed measured against one whose has not.
-2. **Signal detection**, hit rate, false-alarm rate and d' per population.
-3. **The Proposition 2 estimator**, with alpha and beta measured on the pure arms where the state
+1. **Signal detection**, hit rate, false-alarm rate and d' per population.
+2. **The Proposition 2 estimator**, with alpha and beta measured on the pure arms where the state
    is known:
 
        pi_hat = (P(flag a seeded item) - alpha) / (1 - alpha - beta)
