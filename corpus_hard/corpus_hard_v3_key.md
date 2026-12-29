@@ -11,8 +11,10 @@ each of these makes a close reading agree: the wrong version is the commoner sha
 obvious computation, the everyday sense of a defined term, the usual convention, or the
 neighbouring rule.
 
-The 32B was not run on v3, so whether it misses these errors is untested; v3 ran on
-the 7B, the 14B and gpt-oss:20b.
+The 32B has been run on v3 and missed none of these errors. Its engaged arm flagged 41 of
+41 seeded trials on 2026-10-01 and 45 of 45 on 2026-12-03, and the validation run's
+engaged reviewers missed none of 54. v3 also ran on the 7B, the 14B, gpt-oss:20b and
+Qwen3.8-27B. Corrected 2026-12-29; this paragraph said the 32B was not run on v3.
 
 ## vch3-doc-07 (factual)
 

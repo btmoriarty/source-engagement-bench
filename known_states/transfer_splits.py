@@ -5,8 +5,9 @@ Does the probe's calibration transfer across documents? Every split, not one.
 RESULTS.md section 2 tests transfer on one split of the six seeded documents: calibrate on 07 to
 09, evaluate on 10 to 12. Section 5 of validation/validate.py showed that all five 7B calibration
 misses sat on document 07, so the verdict depends on which documents land on which side. This
-script runs all 20 ways of choosing three calibration documents from the six, on every run that
-holds engaged and assenting arms on all six seeded documents.
+script runs all 20 ways of choosing three calibration documents from the six, on the six runs in
+RUN_NAMES. It does not cover known-states-v1-32b or the seven Qwen3.8-27B runs, which also hold
+engaged and assenting arms on all six seeded documents.
 
 For each run, split and engaged share pi in 0.25, 0.5, 0.75:
   alpha_c, beta_c  assenting flag rate and engaged miss rate on the calibration documents

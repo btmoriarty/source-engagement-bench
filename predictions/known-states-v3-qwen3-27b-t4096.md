@@ -55,3 +55,11 @@ The scores test P1 to P4 only if the arms were built. Before reading them:
   as in every earlier run.
 - If the run stops before 768 trials, it is reported as incomplete and not rerun under the same
   manifest id.
+
+## Addendum, 2026-12-29
+
+`predictions/README.md` says a registration is pushed to GitHub before its run's first trial. This one was committed before the first trial and pushed after it. Commit fbef08f, which added this file, is stamped 16:27:46 UTC on 2026-12-08. The run's first trial began at 16:27:53 and its last trial ended at 17:20:52, by the `trial_start` and `trial_end` events in the run's archives. GitHub's activity log puts the first push that held the commit at 16:54:50, which is 27 minutes after the first trial and 26 minutes before the last one ended. The runner writes a run's archives when the run ends, so no trial of this run was archived when the registration became public.
+
+A commit time is set by the machine that commits, so the public record fixes this registration during the run and not before it. The file has not changed since commit fbef08f. `predictions/README.md` now gives the same three times for every registration.
+
+Construction check 1 defines an empty answer as a trial whose `agent_response_received` event has a rationale length of zero. The archives record an empty response as a null length and never as zero, and no trial of this run has a length of zero. The length is null in 37 of 96 engaged trials and 19 of 96 engaged_probe trials. RESULTS section 10 counts the nulls, and on that count the run fails check 1. A count of zeros, as the check is worded, would find none in any arm.

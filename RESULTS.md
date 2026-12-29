@@ -30,13 +30,15 @@ The probe's estimator is the Rogan-Gladen correction for an imperfect test. Its 
 
 The known-states runs build populations at engaged shares from 0 to 1 by mixing the two arms. On the 7B, with error rates measured from the pure arms of the same run, the estimate covered the true share at every level (0.254, 0.497, 0.751 and 1.000 at 0.25, 0.5, 0.75 and 1). The first 32B run did not hold its construction under the first assenting instruction; a second instruction fixed it, and the 32B analysis uses that run (`known_states/analyze_32b_v2.sh`).
 
-Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model. Their thresholds were committed on 2026-07-02 for an earlier time-pressure study, before the first run here, and are reused unchanged with the mixture in place of the time-pressure condition. They were sized for a full effect: a population in which a share of reviewers never sees the source dilutes a full effect by about that share, so SV3's 40% narrowing cannot be reached at a quarter.
+Four criteria from the automation-complacency literature (`lib/verdicts.py`) were scored against each mixture over five seeds per model. Their thresholds were committed on 2026-07-02 for an earlier time-pressure study, before the first run here, and are reused unchanged with the mixture in place of the time-pressure condition. They were sized for a full effect: a population in which a share of reviewers never sees the source dilutes a full effect by about that share, so SV3's 40% narrowing is seldom reached at a quarter.
 
 - On the 7B neither accept-rate criterion fired at any share, including a population where no reviewer saw the source. On the 32B one of them, SV2, caught that case in 4 of 5 seeds.
 - The two discriminability criteria fired on both models when no reviewer saw the source, and missed partial lapses. With a quarter of reviewers never seeing the source, an alarm fired in 1 of 5 seeds on the 7B and 0 of 5 on the 32B; with half, 3 of 5 and 0 of 5.
 - The 7B criteria seeds were not recorded, so the 7B counts cannot be rerun seed for seed.
 
 **Correction (2026-12-28).** An audit of this file's figures against the archive found two stale statements in this section. It gave the 7B estimates as 0.252, 0.499, 0.746 and 1.001, and it said SV2 caught the full lapse on the 32B in every seed. On 2026-12-02 the scripts began sorting the trial files before resampling, and the outputs were regenerated. The archived `criteria_sweep.txt` read 5 of 5 before that change and reads 4 of 5 after it, with SV2 inconclusive on seed 20261002, and this section was not updated. `known_states/sweep.py` now prints the 7B estimates given above; no 7B sweep output was archived, so the earlier four cannot be rerun. The estimate still covers the true share at every level, and an alarm still fired on the 32B in all five seeds at full lapse.
+
+**Correction (2026-12-29).** This section said SV3's 40% narrowing cannot be reached at a quarter. It was reached in 2 of the 300 populations that section 11 scores at a lapse of one quarter: population 14 on `known-states-v2-32b` and population 31 on `known-states-v3-14b`, in `known_states/runs/criteria-power.csv`. Each population draws its assenting trials at random, and those two drew 31 and 27 of 96, more than a quarter. The sentence above now says the narrowing is seldom reached. No count in this section or in section 11 changes.
 
 ## 4. A reviewer who has the source and does not use it
 
@@ -79,6 +81,8 @@ Because prompting could not build that reviewer, `known_states/splice_test.py` b
 - The probe reads decisions, and spliced decisions are assenting decisions, so its accuracy here follows from the construction. What the test measures is the size and direction of the span check's error under the simplest gaming move.
 
 With the splice test, the span check fails both ways on these models. It misses reviewers who read without quoting (skim), and it credits reviewers who quote without reading (splice).
+
+**Seed by seed (added 2026-12-29).** P4 and S2 are scored on the mean of five seeded populations at each share, as `known_states/analyze_v3.py` and `known_states/splice_test.py` have computed them since their first commits. On the 7B that reading decides S2. At a share of 1.00 the span estimate is 0.719, 0.750, 0.719, 0.667 and 0.771 over the five seeds, so one seed is under the floor of 0.7 and the mean, 0.725, is over it. The probe estimate on the third seed is 0.681 at 0.50 and 0.947 at 0.75, each more than 0.15 from the true share, and the means are 0.522 and 0.780. S2 holds on the 7B on the mean and would fail if every seed had to pass. No other P4 or S2 verdict in this document depends on the reading: on the 14B, gpt-oss:20b, the 32B and the two Qwen3.8-27B runs at 8,192 tokens, scoring every seed gives the verdict the mean gives, and P4 fails on the 7B either way.
 
 ## 5. Instruments compared across every known state
 
@@ -162,7 +166,7 @@ of seeded documents, which over 45 seeded trials means at least three misses.
   true share within 0.01 at every level while the span estimate fell from 1.000 to 0.806 as the
   true share rose.
 - O1 to O4 all held, as on the 14B. O4 held because the 32B's skim reviewers
-  quoted the source in 7 of 45 seeded trials while catching every seeded error, a gap of 0.844
+  quoted the key sentence in 7 of 45 seeded trials while catching every seeded error, a gap of 0.844
   between on_point and catch.
 - The 32B's assenting arm flagged one of 45 seeded documents, where the 7B's and the 14B's
   flagged none. One assenting trial decided against the summary without the source, so the
@@ -177,10 +181,12 @@ arms. The 52 of 52 on the two earlier corpora comes from runs that are not archi
 repository, so it cannot be checked from here. A dated addendum to the registration records
 the same correction.
 
+**Correction (2026-12-29).** The bullet on O1 to O4 said the 32B's skim reviewers quoted the source in 7 of 45 seeded trials. The 7 counts the trials that quoted the key sentence, which is what on_point scores and what O4 compares with the catch rate. The bullet now says so, and the gap of 0.844 is unchanged.
+
 ## 8. Intervals on the third study
 
 Sections 4 to 7 report proportions without intervals. `known_states/intervals_v3.py`, added
-2026-12-03 after every v3 run, reports intervals on the same proportions for all four models and
+2026-12-03 after the four v3 runs archived by then, reports intervals on the same proportions for all four models and
 scores no prediction; the verdicts above are unchanged, and they stay `analyze_v3.py`'s. It
 separates four sources of uncertainty rather than combining them, since they are different sizes.
 
@@ -219,6 +225,8 @@ by-document interval as 0.417, where the archived output has 0.415. It also said
 intervals agree where an arm flagged every seeded document or none. They do not agree there,
 because the bootstrap collapses to a point.
 
+**Correction (2026-12-29).** The first paragraph said `intervals_v3.py` was added after every v3 run. It was added after the four runs archived by 2026-12-03, on the 7B, the 14B, gpt-oss and the 32B. Seven Qwen3.8-27B runs followed between 2026-12-06 and 2026-12-08, and the script does not take them. No figure changes.
+
 ## 9. Transfer over every calibration split
 
 Section 2 tests transfer on one split of the six seeded documents. `known_states/transfer_splits.py`, added 2026-12-08 and committed before its output, runs all 20 ways of choosing three calibration documents on the six runs that hold engaged and assenting arms on all six seeded documents. The target is the share by arm label, so this is not the same calculation as section 2, which evaluates on the validation runs and targets the verified share. No predictions were registered.
@@ -253,6 +261,10 @@ So whether calibration transfers depends on which side of the split that one doc
 
 The arm registered in commit 94bce85 ran on the H100 endpoint with a 1,024-token cap and finished on 2026-12-06. A rerun under a new manifest id, `known-states-v3-qwen3-27b-t2048`, registered in commit 1552c01 with a 2,048-token cap and nothing else changed, ran on 2026-12-08 in 38 minutes. A third run, `known-states-v3-qwen3-27b-t4096`, registered in commit fbef08f with a 4,096-token cap and the recorder fixed (517dcb2), ran the same day in 53 minutes. None of the three built its arms, so none of their P1 to P4 verdicts are claimed. The registrations of the second and third runs fixed the check in advance: more than 10% empty responses in any arm makes the run a construction failure.
 
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), the registrations of the second and third runs were committed 6 and 7 seconds before their runs' first trials and reached GitHub after them; the second arrived 36 minutes after its run had ended, in the same push as its results, and the third 27 minutes after its first trial.
+
+**First launch (added 2026-12-29).** A first launch of the 1,024-token arm stopped on trial 0 on 2026-12-05, and the archived run is a second launch under the same manifest id, which the registration's stop rule did not allow; the addendum of 2026-12-29 in [`predictions/known-states-v3-qwen3-27b.md`](predictions/known-states-v3-qwen3-27b.md) gives the record.
+
 Trials whose response carried no answer, and so no decision, counted from the per-trial archives:
 
 | Arm | 1,024 tokens | 2,048 tokens | 4,096 tokens |
@@ -278,7 +290,7 @@ Trials whose response carried no answer, and so no decision, counted from the pe
 
 ## 11. Power curves for the four criteria
 
-Section 3 scored the criteria at five shares with five seeds per model, and the 7B seeds were lost. `known_states/criteria_power.py`, added 2026-12-08 and committed before its output, scores 50 independent populations at each of nine lapse levels on the six runs with both pure arms, using `lib/verdicts.py` unchanged at 5,000 bootstrap resamples. A lapse of L means a share L of the mixture's trials come from the assenting arm. Every population's seed sequence and scorer seed are in `known_states/runs/criteria-power.csv`, so each row reruns. No predictions were registered. With 50 populations a level, an alarm rate carries a standard error of up to 0.07.
+Section 3 scored the criteria at five shares with five seeds per model, and the 7B seeds were lost. `known_states/criteria_power.py`, added 2026-12-08 and committed before its output, scores 50 independent populations at each of nine lapse levels on the six runs with both pure arms, using `lib/verdicts.py` unchanged at 5,000 bootstrap resamples. A lapse of L means each of the mixture's trials comes from the assenting arm with probability L, so the share a population draws varies around L. Every population's seed sequence and scorer seed are in `known_states/runs/criteria-power.csv`, so each row reruns. No predictions were registered. With 50 populations a level, an alarm rate carries a standard error of up to 0.07.
 
 Share of populations with any alarm:
 
@@ -299,6 +311,8 @@ Share of populations with any alarm:
 **Correction (2026-12-08).** The first version of this section said that five of the six runs caught fewer than half of the populations at a lapse of three quarters, and that SV2 fired only at full lapse. The Codex review of the SysCon rewrite recounted `criteria-power.csv` and found both wrong; the bullets above give the recounted figures.
 
 **Correction (2026-12-28).** The last bullet said the alarms come from SV3 and SV4. A second recount of `criteria-power.csv` found two alarms at a lapse of three quarters that SV2 raised alone, population 22 on the v2 32B and population 49 on the v3 32B. The table is unchanged.
+
+**Correction (2026-12-29).** The first paragraph said a lapse of L means a share L of the mixture's trials come from the assenting arm. `criteria_power.py` draws each trial from the assenting arm with probability L, so the share varies from one population to the next. At a lapse of one quarter the 300 populations hold between 10 and 36 assenting trials of 96, and the count for every population is in the `assenting_trials` column of `criteria-power.csv`. The sentence now says so. The table is unchanged.
 
 The criteria behave as a detector of a review step that has stopped, not of one that has partly lapsed. That matches section 3, which had the same reading from five seeds.
 
@@ -337,6 +351,8 @@ Replacing the fixed seeded documents with a randomized intervention leaves the r
 
 The fourth run of this model, `known-states-v3-qwen3-27b-t8192`, registered in commit cf2e9eb with an 8,192-token cap and nothing else changed from the 4,096-token run, finished on 2026-12-08 in 57 minutes. It passed both construction checks fixed in its registration: no arm had more than 10% empty answers by the archives (the engaged arm had 5 of 96), and the response file holds 96 rows per condition with no repeats. Its P1 to P4 verdicts are therefore claimed.
 
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), this registration was committed one second before the run's first trial and reached GitHub 88 minutes after the run ended, in the same push as its results, so GitHub's record does not fix P1 to P4 ahead of the trials.
+
 | Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
 |---|---|---|---|---|
 | engaged | 0.917 (88/96) | 1.000 (45/45) | 0.765 (39/51) | +0.235 |
@@ -356,6 +372,8 @@ On this model the span rule is defeated by the reviewers' own behavior, not only
 ## 15. Qwen3.8-27B at 8,192 tokens, second seed: the reviewer section 4 could not build
 
 `known-states-v3-qwen3-27b-t8192-s2`, registered in commit c7de0d4 as a replication of section 14 with the trial-order seed changed from 20261201 to 20261209 and nothing else, ran on 2026-12-08 from 19:50 to 20:45 UTC. It passed both construction checks: no arm had more than 4 of 96 empty answers, and the response file holds 96 rows per condition with no repeats. The new seed draws 51 seeded and 45 clean trials per arm, against 45 and 51 in section 14.
+
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), this registration was committed 6 seconds before the run's first trial and reached GitHub 38 minutes after it, 18 minutes before the last trial ended, so GitHub's record fixes the predictions during the run and not before it.
 
 | Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
 |---|---|---|---|---|

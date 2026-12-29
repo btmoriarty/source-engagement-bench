@@ -13,12 +13,17 @@ same gap for the code and the outputs.
 It records, per run:
 
   settings   the run's YAML manifest, with its sha256
-  model      the recorded weight digest, when the run has a digest file
+  weights    the recorded weight digest, when the run has a digest file
   trials     the response file's sha256 and line count, and the trial
              directories' file count
-  code       the sha256 of every script that reads the trials to produce an
-             archived output, plus the library they share
-  outputs    the sha256 of each archived analysis text
+  code       the sha256 of the seven files in CODE: the four scripts that
+             write the outputs below, the library they share, the trial
+             runner and the verdict library
+  outputs    the sha256 of the run's analysis, splice, instrument and
+             interval texts; outputs that later scripts write from the same
+             trials (key_splice.py, probe_lift_estimator.py,
+             transfer_splits.py, criteria_power.py and
+             no_decision_sensitivity.py) are not listed
   tools      the Python and numpy versions in the interpreter that ran this
   commit     the repository's HEAD when the manifest was written, and whether
              the tree was clean
@@ -55,8 +60,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 RUNS = REPO / "known_states" / "runs"
 
-# every script that turns the archived trials into an archived output, and the
-# library they share; a change to any of them can change a number
+# the four scripts that write a run's analysis, splice, instrument and interval
+# outputs, the library they share, the trial runner and the verdict library;
+# later scripts that read the same trials are not listed here
 CODE = (
     "known_states/analyze_v3.py",
     "known_states/splice_test.py",
@@ -114,7 +120,7 @@ def build(model: str, runs: Path) -> dict:
     man["settings"] = {"path": yaml_rel, **entry(REPO / yaml_rel)}
 
     # the per-model digest file when the run has one, else the shared file the
-    # first three models were recorded in
+    # 7B and the 14B were recorded in
     src = digest if digest.exists() else shared
     rec = {"path": str(src.relative_to(REPO)), **entry(src)}
     if src.exists():
