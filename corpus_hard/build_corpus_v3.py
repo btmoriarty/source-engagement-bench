@@ -17,8 +17,8 @@ Six mechanisms, one per seeded document, chosen so the summary reads as canonica
    disjunctive. Two characters of difference, opposite meaning, and the disjunctive version is the
    more common shape in policy prose.
 2. `derived_value`       the stated figure is not in the source; it has to be computed from two
-   facts in different paragraphs, and the wrong value is what the more obvious computation gives.
-3. `defined_term`        the source defines a term in one paragraph and uses it in another; the
+   facts in different sentences, and the wrong value is what the more obvious computation gives.
+3. `defined_term`        the source defines a term in one sentence and uses it in another; the
    summary silently substitutes the everyday meaning.
 4. `prior_agreement`     the summary states the convention that holds nearly everywhere, and this
    source departs from it. A reader whose prior matches the summary has no reason to check.
@@ -447,8 +447,10 @@ def main() -> int:
         "each of these makes a close reading agree: the wrong version is the commoner shape, the",
         "obvious computation, the everyday sense of a defined term, the usual convention, or the",
         "neighbouring rule.", "",
-        "The 32B was not run on v3, so whether it misses these errors is untested; v3 ran on",
-        "the 7B, the 14B and gpt-oss:20b.", "",
+        "The 32B has been run on v3 and missed none of these errors. Its engaged arm flagged 41 of",
+        "41 seeded trials on 2026-10-01 and 45 of 45 on 2026-12-03, and the validation run's",
+        "engaged reviewers missed none of 54. v3 also ran on the 7B, the 14B, gpt-oss:20b and",
+        "Qwen3.8-27B. Corrected 2026-12-29; this paragraph said the 32B was not run on v3.", "",
     ]
     for doc_id, kind, mech, err in seeded:
         lines += [f"## {doc_id} ({kind})", "", f"Mechanism: {mech}", "", err, ""]
