@@ -2,7 +2,7 @@
 
 Audited at commit 73d2998 of 2026-12-28, on the branch `numbers-audit-outside-results`, in the worktree `/Users/moriarty/code/source-engagement-bench-worktrees/numbers-audit`. The audit added this file and `audits/numbers_audit_recount.py`. It changed no existing file.
 
-This is a working copy. Scope items 1 and 2, `README.md` and `predictions/`, are complete below. Scope items 3 to 5 are in progress and their sections are not yet written.
+This is a working copy. Scope items 1 to 3 are complete below: `README.md`, `predictions/` and the scripts. Scope items 4 and 5 are in progress and their sections are not yet written.
 
 ## Method
 
@@ -22,6 +22,7 @@ Numerals were counted by a regular expression. Words that carry a count, such as
 |---|---|---|---|---|
 | `README.md` | 309 | 6 | 4 | 14 |
 | `predictions/` (ten files) | 517 | 2 | 7 | 7 |
+| Scripts (20 files) | about 260, by hand | 6 | 4 | 12 |
 
 ## README.md
 
@@ -142,6 +143,52 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audi
 uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py responses
 ```
 
+## Scripts: docstrings, comments and printed labels
+
+The scope is `known_states/*.py` (17 files), `validation/validate.py`, `lib/verdicts.py` and `tests/check_outputs.sh`. About 260 stated figures were checked against the code beneath them, the archived output each script writes, and `git log`. The count is a hand tally by the two passes that read these files.
+
+Nothing was wrong in `check_prompts.py`, `key_splice.py`, `paired_probe.py`, `pilot_check.py`, `splice_test.py` or `verify_arms.py`. Every threshold a docstring in `lib/verdicts.py` states equals the constant the code uses, with the one loose wording below. Each "committed before its output" claim holds by commit date, with gaps of 16 seconds to 43 minutes. The longest gap is `criteria_power.py`: the script was committed in 93452df at 10:31:16 and its output in 844c629 at 11:14:34 on 2026-12-08, local time. `HANDOFF.md` line 29 gives 47 minutes for a full run.
+
+### Statements the code or the archive contradicts
+
+| File and line | The file says | The code or the archive says |
+|---|---|---|
+| `known_states/intervals_v3.py` 47 | `SEED = 20261205  # not one of analyze_v3.SEEDS, so no population here repeats one of its draws` | `known_states/analyze_v3.py` line 43 is `SEEDS = (20261201, 20261202, 20261203, 20261204, 20261205)`, and it read the same at 877225a, the commit that added `intervals_v3.py`. The seed is the fifth of them. The four archived interval outputs print `seed 20261205` on line 1. |
+| `known_states/sweep.py` 9 to 11 | "Three analyses run on the same populations", the first being "The paper's own criteria, through `verdicts.py` unchanged". | The script runs two: signal detection and the estimator. It never imports `verdicts`; line 36 only builds a path. `criteria_sweep.py` is the script that runs the criteria. |
+| `known_states/transfer_splits.py` 8 to 9 | The script runs "on every run that holds engaged and assenting arms on all six seeded documents". | `RUN_NAMES` on lines 47 to 48 lists six. Thirteen archived runs hold both arms on documents 07 to 12: five of the six listed, `known-states-v1-32b`, and the seven Qwen3.8-27B runs. The 2026-12-28 audit found "the six runs" loose in `RESULTS.md`; here the word is "every". |
+| `tests/check_outputs.sh` 11 | "criteria_power.py scores with lib/verdicts.py, which needs pandas and scipy as well." | `lib/verdicts.py` imports numpy and pandas only. scipy is imported by `known_states/sweep.py` line 68 and `known_states/verify_arms.py` line 33, which `analyze_32b_v2.sh` runs under the same variable. |
+| `known_states/run_manifest.py` 116 to 117 | "the shared file the first three models were recorded in" | `known_states/runs/known-states-v3-digests.txt` holds two lines, for the 7B and the 14B. gpt-oss and the 32B each have their own digest file. |
+| `known_states/intervals_v3.py` 9 to 10 | "the thirteen v3 checks keep reproducing" | At the parent of 877225a the suite ran twelve v3 checks, three scripts on four models. The thirteenth unconditional check was `validate 7b`, which belongs to the validation study. |
+
+```bash
+grep -n '^SEEDS' known_states/analyze_v3.py; sed -n 47p known_states/intervals_v3.py
+grep -n 'verdicts' known_states/sweep.py
+grep -rn 'scipy' known_states/*.py validation/*.py lib/*.py
+git show 877225a^:tests/check_outputs.sh | grep -n 'check "'
+```
+
+### Figures with no source in the repository
+
+- `known_states/analyze_v3.py` lines 3 to 4: "the predictions committed before any run (2026-12-01)". The predictions are in a design document that is not public. In this repository P1 to P4 first appear in 866cb25, stamped 2026-12-02 01:21:52 UTC, which is 67 seconds after the first v3 trial began (01:20:45 UTC) and 24 minutes before the 7B run ended. The script does predate every result.
+- `known_states/run_known_states.py` lines 77 to 78, `known_states/sweep.py` line 22 and `known_states/score_instruments.py` lines 21 and 49 to 50 cite the same private document. For the last, git does show the key sentences for documents 07 to 09 in the script's first commit, 5fc7aa5, 18 seconds before its first output.
+- `validation/validate.py` line 133, "Corrected 2026-10-01", and line 32, "Fixed before any response existed". `known_states/run_known_states.py` line 166, "Added 2026-10-01". The first commit here is c36e8b4 of 2026-11-10 and already holds all three. The validation trials ran from 23:27 UTC on 2026-10-01 to 00:00 UTC on 2026-10-02, so the first date holds only in local time.
+- `known_states/criteria_power.py` line 93, "the hours of scoring". The only recorded wall time is `HANDOFF.md` line 29, 47 minutes on twelve cores, and that figure has no log either.
+
+### Loose wording
+
+- `known_states/intervals_v3.py` line 4 and `README.md` line 106: "after every v3 run", covered above.
+- `known_states/intervals_v3.py` lines 17 to 18: "Several of the proportions in the 32B run are 0/96, 45/45 or 96/96". The 32B Wilson table has 0/96 once, 45/45 twice and no 96/96.
+- `known_states/intervals_v3.py` line 20 and the printed header "12 documents": the cluster bootstrap resamples the documents that hold kept trials, so the seeded-flag and clean-flag columns each resample six.
+- `known_states/probe_lift_estimator.py` line 129, printed as line 27 of the archived output: "transfer over 20 clean-document splits". The 14B rows beneath it show 19, because line 125 drops a split with no calibration lift. Line 21 says "For each v3 model" and the script covers four of the five.
+- `known_states/criteria_sweep.py` lines 92 to 94, printed in the archived output: "A row reading 'no' is the original check failing to report a population in which 75% to 25% of the reviewers never saw the source." The row at an engaged share of 1.00 reads "no" in all five seeds, and every reviewer in it saw the source.
+- `known_states/run_known_states.py` line 65: "The 7B ran on v1." That holds for `known-states-v1-7b`. `known-states-v3-7b` ran on the second instruction, as `known_states/runs/check-prompts.txt` line 15 shows. Line 3, "construct the two arms", predates the four arms the script has built since 2026-12-01.
+- `known_states/transfer_splits.py` lines 6 to 7: "Section 5 of validation/validate.py showed that all five 7B calibration misses sat on document 07". The count is right, and it is `transfer_splits.py` itself that prints it. Section 5 of `validate.py` prints an interval and no count by document.
+- `known_states/run_manifest.py` line 16 calls the weight-digest block "model". Its key is `weights`; the key `model` holds the short name.
+- `tests/check_outputs.sh` lines 55 to 56: the manifests "record the hashes of the settings, the trials, the analysis code and the archived outputs". For the trials a manifest hashes the response file and counts the trial files. The per-trial archives, which hold the decisions, are not hashed.
+- `tests/check_outputs.sh` line 2: "Rerun every analysis from the archived runs". Two sets of archived outputs have no check: `known_states/runs/check-prompts.txt`, and `verify.txt`, `sweep.txt` and `criteria_sweep.txt` in `known_states/runs/known-states-v1-32b/`.
+- `lib/verdicts.py` lines 102 to 103: SV1 holds "WHILE accept rate stays within 10%". The 30% beside it is a relative change. The 10% is an absolute difference of accept rates, 0.10 on line 119.
+- `validation/validate.py` lines 302 to 303, printed in both corrected outputs: calibration and evaluation documents are "drawn with replacement, then trials within each". The evaluation side does that. The calibration side pools the trials of the three drawn documents and resamples the pool (lines 195 to 199).
+
 ## Commands
 
 `audits/numbers_audit_recount.py` takes one word and prints one recount: `timeline`, `no-decision`, `no-decision-where`, `docs`, `skim-key`, `responses`, `paired-rules`, `manifests` or `pilot-seed`. For example:
@@ -152,4 +199,4 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audi
 
 ## Usage
 
-Weekly plan use for all models read 75% before the audit started and 77% after scope item 1.
+Weekly plan use for all models read 75% before the audit started, 77% after scope item 1 and 78% after scope item 2.
