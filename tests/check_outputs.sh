@@ -8,16 +8,23 @@ cd "$REPO"
 # set UV to another interpreter that has them to reproduce on a machine without uv,
 # for example UV=/path/to/venv/bin/python.
 UV="${UV:-uv run --no-project --python 3.12 --with numpy==2.5.4 python}"
+# criteria_power.py scores with lib/verdicts.py, which needs pandas and scipy as well.
+# known_states/analyze_32b_v2.sh reads the same variable.
+UV2="${UV2:-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --with scipy==1.18.1 python}"
 FAIL=0
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 
 check() {
   # check <label> <archived file> <command...>
   local name="$1" want="$2"
   shift 2
-  if "$@" 2>/dev/null | diff -q - "$want" >/dev/null; then
+  if "$@" 2>"$TMP/stderr" | diff -q - "$want" >/dev/null; then
     echo "ok    $name"
   else
     echo "DIFF  $name (against $want)"
+    # A crash and a changed number both show as DIFF. The command's stderr tells them apart.
+    tail -n 20 "$TMP/stderr" | sed 's/^/      /'
     FAIL=1
   fi
 }
@@ -30,6 +37,17 @@ for m in 7b 14b gptoss 32b; do
   check "score_instruments $m" "known_states/runs/known-states-v3-$m-instruments.txt" $UV known_states/score_instruments.py --model "$m"
   check "intervals_v3 $m" "known_states/runs/known-states-v3-$m-intervals.txt" $UV known_states/intervals_v3.py --model "$m"
 done
+
+# The Qwen3.8-27B runs of RESULTS sections 10, 14 and 15: three whose construction did not
+# hold, then the two seeds at 8,192 tokens.
+for m in qwen3-27b qwen3-27b-t2048 qwen3-27b-t4096 qwen3-27b-t8192 qwen3-27b-t8192-s2; do
+  check "analyze_v3 $m" "known_states/runs/known-states-v3-$m-analysis.txt" $UV known_states/analyze_v3.py --model "$m"
+done
+
+# RESULTS sections 12, 13 and 16.
+check "key_splice" "known_states/runs/key-splice.txt" $UV known_states/key_splice.py
+check "probe_lift_estimator" "known_states/runs/probe-lift-estimator.txt" $UV known_states/probe_lift_estimator.py
+check "paired_probe" "known_states/runs/paired-probe-temp0.txt" $UV known_states/paired_probe.py
 
 # Provenance, not reproduction: the manifests record the hashes of the settings,
 # the trials, the analysis code and the archived outputs. A failure here means
@@ -59,12 +77,39 @@ if [ "${SKIP_32B_V2:-0}" != "1" ]; then
   done
 fi
 
-# validate 32b reads known_states/runs/known-states-v2-32b/, which the block above rebuilds
-# (it is not in git), so it runs last.
+# validate 32b, transfer_splits and criteria_power read known_states/runs/known-states-v2-32b/,
+# which the block above rebuilds (it is not in git), so they run last. transfer_splits skips a
+# missing run without an error, so it must not run before the rebuild.
 if [ -d known_states/runs/known-states-v2-32b ]; then
   check "validate 32b" "validation/runs/validate-32b-corrected.txt" $UV validation/validate.py --model 32b
+  check "transfer_splits" "known_states/runs/transfer-splits.txt" $UV known_states/transfer_splits.py
+
+  # criteria_power scores 2,700 populations at 5,000 bootstrap resamples each, which is several
+  # CPU-hours. Each population's seeds depend only on its run, lapse level and index, so by
+  # default the suite reruns one population in every cell, 54 rows, and compares them with the
+  # same rows of the archived CSV. Set CRITERIA_POWER_POPULATIONS to rerun more per cell. At 50
+  # it reruns all 2,700 and compares the table as well. At 0 the check is left out.
+  CP="${CRITERIA_POWER_POPULATIONS:-1}"
+  if [ "$CP" = "0" ]; then
+    echo "skip  criteria_power (CRITERIA_POWER_POPULATIONS=0)"
+  else
+    if [ "$CP" = "50" ]; then
+      check "criteria_power table" "known_states/runs/criteria-power.txt" $UV2 known_states/criteria_power.py --csv "$TMP/criteria-power.csv"
+    else
+      $UV2 known_states/criteria_power.py --populations "$CP" --csv "$TMP/criteria-power.csv" >/dev/null 2>"$TMP/stderr"
+    fi
+    awk -F, -v n="$CP" 'NR == 1 || $3 < n' known_states/runs/criteria-power.csv > "$TMP/criteria-power-want.csv"
+    if diff -q "$TMP/criteria-power.csv" "$TMP/criteria-power-want.csv" >/dev/null 2>&1; then
+      echo "ok    criteria_power rows ($CP of 50 populations per cell)"
+    else
+      echo "DIFF  criteria_power rows (against known_states/runs/criteria-power.csv)"
+      tail -n 20 "$TMP/stderr" | sed 's/^/      /'
+      FAIL=1
+    fi
+  fi
 else
   echo "skip  validate 32b (known_states/runs/known-states-v2-32b/ is not built; unset SKIP_32B_V2)"
+  echo "skip  transfer_splits and criteria_power (the same directory)"
 fi
 
 exit $FAIL
