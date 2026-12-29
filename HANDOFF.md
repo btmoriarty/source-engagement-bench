@@ -1,6 +1,6 @@
 # source-engagement-bench: Handoff, start here
 
-Read this before doing anything in this repo. It is the file a fresh session resumes from. Every path is absolute and every section is dated.
+Read this before doing anything in this repo. It is the file a fresh session resumes from.
 
 ## First step: find the state (2026-12-28)
 
@@ -24,7 +24,7 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 ## Where things stand (2026-12-28)
 
 - `/Users/moriarty/code/source-engagement-bench/RESULTS.md` holds sixteen results sections on Qwen2.5 7B, 14B and 32B, gpt-oss:20b and Qwen3.8-27B. Three pilots are registered and have not run: Llama-3.3-70B, gpt-oss-120b and Nemotron 3.5 Super VL 120B.
-- One session on 2026-12-28 made nine commits, 8e759c2 through 7ed4a48, all pushed by Brian. They hold a numbers audit of RESULTS.md with 15 dated corrections, the README brought up to section 16, the reproduction suite extended from 25 to 36 checks, a rule and an option for trials with no decision, and two scripts that now stop with an error.
+- One session on 2026-12-28 made eight commits, 8e759c2 through 7ed4a48, all pushed by Brian. They hold a numbers audit of RESULTS.md with 15 dated corrections, the README brought up to section 16, the reproduction suite extended from 25 to 36 checks, a rule and an option for trials with no decision, and two scripts that now stop with an error.
 - The unit tests number 96 and pass. `tests/check_outputs.sh` matched 36 of 36 archived outputs on macOS, and CI matched 36 of 36 on Linux at commit 9a53069.
 - A full rerun of `known_states/criteria_power.py`, 2,700 populations in 47 minutes on twelve cores, matched the archived CSV and table byte for byte. The suite reruns one population per cell by default.
 
@@ -52,7 +52,11 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 ## Open, to pick up here (2026-12-28)
 
 1. Commit the 37th suite check once Brian approves it. It reruns `known_states/check_prompts.py` on seven manifests and matched `known_states/runs/check-prompts.txt` byte for byte on 2026-12-28. Done means it is committed, pushed by Brian, and green in CI.
-2. Report on the overnight sessions if Brian started them. One reviews the statistics code line by line and adds unit tests, with its report at `audits/statistics-review-2026-12-29.md` on the branch `stats-review-tests`. The second runs the late landscape scan and writes `LANDSCAPE.md`, `audits/related-work-2026-12-29.md` and `audits/closest-comparables-2026-12-29.md` on the branch `landscape-scan`. The third audits every figure outside `RESULTS.md` and writes `audits/numbers-audit-outside-results-2026-12-29.md` on the branch `numbers-audit-outside-results`. Each stops if weekly plan use reaches 96%, the stop Brian set for that night on 2026-12-28, and at the weekly reset of 2026-12-29 14:00 UTC; his standing ceiling for unattended work is still 80%. Each adds files only and edits nothing that exists, so a report may list defects that nobody has fixed. Done means Brian has seen each branch's diff and test result and has said which to merge.
+2. Brian decides what to do with the three overnight branches. All three sessions ran on the night of 2026-12-28 and finished at 82% weekly use. Each added files only, and no defect any of them found has been fixed. Nothing is merged or pushed.
+   - `stats-review-tests`, tip 3b1ea28, ten added files. The unit suite there reads 340 passed and 10 strict xfail, rerun from this checkout on 2026-12-28. The report is `audits/statistics-review-2026-12-29.md`, with 15 ranked defects and doubts. The first two would move figures in section 2 of `RESULTS.md`: `validation/validate.py` line 162 prints the mean of the resampled estimates as the point estimate, and lines 196 to 209 drop document draws and pool calibration trials across documents.
+   - `numbers-audit-outside-results`, tip f53c072, two added files. The report is `audits/numbers-audit-outside-results-2026-12-29.md`: 19 contradicted statements, 18 untraceable figures and about 50 loose wordings in about 1,840 figures. Its first finding is that four registrations of 2026-12-08 (t2048, t4096, t8192 and t8192-s2) reached GitHub after their first trial, although each was committed before it. GitHub's own activity log, read on 2026-12-28 with `gh api repos/btmoriarty/source-engagement-bench/activity`, gives the same push times as the local record: 16:54:50, 18:02:03 and 20:27:56 UTC. `README.md` and `predictions/README.md` say each registration is pushed before its run.
+   - `landscape-scan`, tip 819a7c5, three added files: `LANDSCAPE.md`, `audits/related-work-2026-12-29.md` with 357 works, and `audits/closest-comparables-2026-12-29.md`. The decision is build distinct, recorded late, with two findings to be written as repeats of known results: the span check failing both ways, and calibration that does not transfer across documents.
+   Done means Brian has seen each branch's diff and has said which to merge and which findings to correct.
 3. Three untracked files are Brian's call: `/Users/moriarty/code/source-engagement-bench/audits/no-decision-options-2026-12-28.md`, `/Users/moriarty/code/source-engagement-bench/uv.lock`, and whether this file stays tracked in a public repo.
 4. Two wording calls are Brian's: RESULTS.md line 3 still says every figure can be recomputed and names three models, and the docstring of `known_states/intervals_v3.py` says 8 trials per document. Changing the docstring means rewriting the four v3 manifests.
 5. `known_states/intervals_v3.py` and the older loaders (`validation/validate.py`, `known_states/sweep.py`, `verify_arms.py`, `criteria_sweep.py`) still score only the old no-decision rule.
