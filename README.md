@@ -78,7 +78,7 @@ The first command rebuilds `known_states/runs/known-states-v2-32b/` from the v1 
 `bash tests/check_outputs.sh` runs every one of these, plus the gpt-oss runs and the three Qwen3.8-27B runs whose construction failed, and compares each output with its archived copy byte for byte. It runs 36 checks as of 2026-12-28. The criteria power curves take several CPU-hours in full, so by default it reruns one population in each cell and compares those rows with the archived CSV; `CRITERIA_POWER_POPULATIONS=50 bash tests/check_outputs.sh` reruns all 2,700. The unit tests in `tests/` cover the span check, on_point, catch, the splice, the Rogan-Gladen probe and the two rules for a trial with no decision, on the corpus and on synthetic trials:
 
 ```bash
-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pydantic==2.14.3 --with pyyaml==6.0.3 --with pytest==8.3.4 pytest -q tests
+uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --with pydantic==2.14.3 --with pyyaml==6.0.3 --with pytest==8.3.4 pytest -q tests
 ```
 
 A GitHub Action runs both on every push.

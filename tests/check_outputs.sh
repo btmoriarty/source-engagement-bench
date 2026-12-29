@@ -81,8 +81,8 @@ if [ "${SKIP_32B_V2:-0}" != "1" ]; then
 fi
 
 # validate 32b, transfer_splits and criteria_power read known_states/runs/known-states-v2-32b/,
-# which the block above rebuilds (it is not in git), so they run last. transfer_splits skips a
-# missing run without an error, so it must not run before the rebuild.
+# which the block above rebuilds (it is not in git), so they run last. transfer_splits stops
+# with an error if a run is missing.
 if [ -d known_states/runs/known-states-v2-32b ]; then
   check "validate 32b" "validation/runs/validate-32b-corrected.txt" $UV validation/validate.py --model 32b
   check "transfer_splits" "known_states/runs/transfer-splits.txt" $UV known_states/transfer_splits.py

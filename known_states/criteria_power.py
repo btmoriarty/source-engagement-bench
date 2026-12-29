@@ -23,7 +23,10 @@ its output.
 
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas python \
-    known_states/criteria_power.py --workers 12
+    known_states/criteria_power.py --workers 12 --overwrite
+
+Without --overwrite the script stops if the CSV it would write already exists, which the archived
+one does. Pass --csv to write somewhere else.
 """
 from __future__ import annotations
 
@@ -85,7 +88,13 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--csv", type=Path, default=HERE / "runs" / "criteria-power.csv")
     ap.add_argument("--runs", nargs="*", default=list(RUN_NAMES))
+    ap.add_argument("--overwrite", action="store_true", help="replace the CSV if it already exists")
     args = ap.parse_args()
+    # The default path is the archived CSV. Check before the hours of scoring, not after them.
+    if args.csv.exists() and not args.overwrite:
+        print(f"{args.csv} already exists. Pass --csv to write elsewhere, or --overwrite to replace it.",
+              file=sys.stderr)
+        return 2
     tasks = [(args.seed, RUN_NAMES.index(r), j, i, args.n)
              for r in args.runs for j in range(len(LAPSES)) for i in range(args.populations)]
     with Pool(args.workers) as p:

@@ -96,17 +96,21 @@ def main() -> int:
     ap.add_argument("--boot", type=int, default=4000)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--seed", type=int, default=20261208)
+    ap.add_argument("--runs", type=Path, default=RUNS)
     args = ap.parse_args()
+    # One generator is shared across the runs, so a run left out would also move every number
+    # printed after it. Stop before printing anything.
+    missing = [name for name in RUN_NAMES if not (args.runs / name).is_dir()]
+    if missing:
+        print(f"missing in {args.runs}: {', '.join(missing)}. known-states-v2-32b is not in git; "
+              "bash known_states/analyze_32b_v2.sh rebuilds it.", file=sys.stderr)
+        return 2
     rng = np.random.default_rng(args.seed)
     print(f"transfer over all 20 calibration splits; boot {args.boot}, population n {args.n}, "
           f"seed {args.seed}\n")
     summary = []
     for name in RUN_NAMES:
-        run = RUNS / name
-        if not run.is_dir():
-            print(f"{name}: missing, skipped\n")
-            continue
-        f = flags_by_doc(run)
+        f = flags_by_doc(args.runs / name)
         miss = {d: f"{int((~f['engaged'][d]).sum())}/{len(f['engaged'][d])}" for d in SEEDED_DOCS}
         fa = {d: f"{int(f['assenting'][d].sum())}/{len(f['assenting'][d])}" for d in SEEDED_DOCS}
         print(f"{name}")
