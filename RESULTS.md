@@ -351,6 +351,8 @@ The fourth run of this model, `known-states-v3-qwen3-27b-t8192`, registered in c
 
 On this model the span rule is defeated by the reviewers' own behavior, not only by a splice: reviewers told to quote and decide without the source did both, and the rule credited them.
 
+**Sensitivity check (added 2026-12-28, after the run).** The registration counts a trial with no decision as a flag, and the verdicts above follow it. Two of quote_ignore's five flags on seeded documents are trials that returned no decision. `known_states/no_decision_sensitivity.py` rescores P1 to P4 with such trials left out of every rate, and again with them kept and not counted as flags. Under either rule P2 holds, at 3 of 43 and 3 of 45, and P4 holds, with a probe estimate of 0.377 and 0.351 at an engaged share of 0.25 against the registered 0.403. P1 and P3 do not move. The registered verdicts stand. P2 and P4 on this seed turn on how two trials are counted, and under either other rule this seed matches the second (section 15): P1, P2 and P4 held on both. On the second seed and on the Qwen2.5 models and gpt-oss, no verdict moves under any of the three rules. The output is in `known_states/runs/no-decision-sensitivity.txt`.
+
 ## 15. Qwen3.8-27B at 8,192 tokens, second seed: the reviewer section 4 could not build
 
 `known-states-v3-qwen3-27b-t8192-s2`, registered in commit c7de0d4 as a replication of section 14 with the trial-order seed changed from 20261201 to 20261209 and nothing else, ran on 2026-12-08 from 19:50 to 20:45 UTC. It passed both construction checks: no arm had more than 4 of 96 empty answers, and the response file holds 96 rows per condition with no repeats. The new seed draws 51 seeded and 45 clean trials per arm, against 45 and 51 in section 14.

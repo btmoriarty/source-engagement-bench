@@ -49,6 +49,9 @@ check "key_splice" "known_states/runs/key-splice.txt" $UV known_states/key_splic
 check "probe_lift_estimator" "known_states/runs/probe-lift-estimator.txt" $UV known_states/probe_lift_estimator.py
 check "paired_probe" "known_states/runs/paired-probe-temp0.txt" $UV known_states/paired_probe.py
 
+# The sensitivity check of RESULTS section 14: P1 to P4 under three rules for a trial with no decision.
+check "no_decision_sensitivity" "known_states/runs/no-decision-sensitivity.txt" $UV known_states/no_decision_sensitivity.py
+
 # Provenance, not reproduction: the manifests record the hashes of the settings,
 # the trials, the analysis code and the archived outputs. A failure here means
 # something moved, and after a deliberate code change the fix is to rerun
