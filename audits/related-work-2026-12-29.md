@@ -26,10 +26,10 @@ Every entry was found by web search on 2026-12-28 or 2026-12-29 and a page for i
 - Hettiachchi, Schaekermann, McKinney, and Lease (2021). The challenge of variable effort crowdsourcing and how visible gold can help. *Proceedings of the ACM on Human-Computer Interaction*, 5(CSCW2). https://arxiv.org/abs/2105.09457
   Does: It shows that accuracy falls on items that take more effort and that showing workers which items are gold helps.
   Benchmark: The effort an item demands is a confound for the benchmark's catch rates, as its one always-missed document on each model shows.
-- Prolific (undated). Prolific's attention and comprehension check policy. Help centre. https://researcher-help.prolific.com/en/articles/445153-prolific-s-attention-and-comprehension-check-policy
+- Prolific (2025). Prolific's attention and comprehension check policy. Help centre. https://researcher-help.prolific.com/en/articles/445153-prolific-s-attention-and-comprehension-check-policy
   Does: It states which attention and comprehension checks researchers may use and when a failed check justifies rejecting a submission.
   Benchmark: Platform practice checks attention to the task and does not check whether a source was consulted.
-- Toloka (undated). Control tasks. Documentation. https://github.com/Toloka/docs/blob/main/en/guide/concepts/project-qa.md
+- Toloka (undated). Control tasks. Documentation. https://github.com/Toloka/docs/blob/main/en/guide/concepts/goldenset.md
   Does: It describes control tasks with known answers and the rules that score and ban workers on them.
   Benchmark: It is deployed practice for the rate at which known items are mixed into real work.
 - Appen (undated). Guide to test questions in Quality Flow. Documentation. https://success.appen.com/appen-success-center/settings/guide-to-test-questions-in-quality-flow
@@ -53,7 +53,7 @@ Every entry was found by web search on 2026-12-28 or 2026-12-29 and a page for i
 - Ipeirotis, Provost, and Wang (2010). Quality management on Amazon Mechanical Turk. *KDD Workshop on Human Computation 2010*, 64-67. https://doi.org/10.1145/1837885.1837906
   Does: It separates a worker's systematic bias from random error when scoring worker quality.
   Benchmark: A strict reviewer who flags clean documents is biased and engaged, and the benchmark's clean-document flag rates show such reviewers.
-- Karger, Oh, and Shah (2011). Budget-optimal task allocation for reliable crowdsourcing systems. arXiv:1110.3564. https://arxiv.org/abs/1110.3564
+- Karger, Oh, and Shah (2014). Budget-optimal task allocation for reliable crowdsourcing systems. *Operations Research*, 62(1), 1-24. https://arxiv.org/abs/1110.3564
   Does: It gives a task-assignment and inference algorithm with guarantees on the redundancy needed for a target error.
   Benchmark: It is the reference for how many reviews per item a given reliability needs.
 - Raykar and Yu (2012). Eliminating spammers and ranking annotators for crowdsourced labeling tasks. *Journal of Machine Learning Research*, 13, 491-518. https://jmlr.org/papers/v13/raykar12a.html
@@ -86,7 +86,7 @@ Every entry was found by web search on 2026-12-28 or 2026-12-29 and a page for i
 - Gadiraju, Kawase, Dietze, and Demartini (2015). Understanding malicious behavior in crowdsourcing platforms: The case of online surveys. *CHI 2015*, 1631-1640. https://eprints.whiterose.ac.uk/id/eprint/95877/
   Does: It classifies untrustworthy workers into types by their behavior and proposes a measure of malicious activity.
   Benchmark: Its types name more states than the benchmark builds, among them workers who answer fast and workers who tailor answers to pass checks.
-- Veselovsky, Ribeiro, Cozzolino, Gordon, Rothschild, and West (2023). Prevalence and prevention of large language model use in crowd work. arXiv:2310.15683. https://arxiv.org/abs/2310.15683
+- Veselovsky, Horta Ribeiro, Cozzolino, Gordon, Rothschild, and West (2025). Prevalence and prevention of large language model use in crowd work. *Communications of the ACM*, 68(3), 42-47. https://arxiv.org/abs/2310.15683
   Does: It estimates how many crowd workers use language models and tests requests and copy-paste barriers as deterrents.
   Benchmark: It measures a prevalence and then an intervention on it, the second of which the benchmark does not attempt.
 - Xu and Malkin (2026). A penny for your prompts: Experiments detecting and mitigating LLM usage by survey respondents. *SOUPS 2026*. https://arxiv.org/abs/2607.00403
@@ -128,13 +128,13 @@ Every entry was found by web search on 2026-12-28 or 2026-12-29 and a page for i
 - Shnayder, Agarwal, Frongillo, and Parkes (2016). Informed truthfulness in multi-task peer prediction. *EC 2016*. https://arxiv.org/abs/1603.03151
   Does: It gives the correlated agreement mechanism, under which uninformed strategies earn less than truthful reporting.
   Benchmark: It is the standard mechanism of this kind and a second agreement-based instrument to score.
-- Gao, Wright, and Leyton-Brown (2016). Incentivizing evaluation via limited access to ground truth: Peer-prediction makes things worse. arXiv:1606.07042. https://arxiv.org/abs/1606.07042
+- Gao, Wright, and Leyton-Brown (2019). Incentivizing evaluation with peer prediction and limited access to ground truth. *Artificial Intelligence*, 275, 618-638. Preprint, under an earlier title, at https://arxiv.org/abs/1606.07042
   Does: It shows that evaluators can coordinate on a cheap signal under peer prediction and that spot-checking against ground truth holds up better.
   Benchmark: It is the theoretical case for seeded items over agreement, which is the benchmark's choice.
 - Zarkoob, Fu, and Leyton-Brown (2020). Report-sensitive spot-checking in peer-grading systems. *AAMAS 2020*. https://arxiv.org/abs/1906.05884
   Does: It makes the chance of a spot check depend on the grade reported, which lowers the checking needed.
   Benchmark: It bears on where to place seeded items when they are scarce.
-- Zarkoob, d'Eon, Podina, and Leyton-Brown (2022). Better peer grading through Bayesian inference. arXiv:2209.01242. https://arxiv.org/abs/2209.01242
+- Zarkoob, d'Eon, Podina, and Leyton-Brown (2023). Better peer grading through Bayesian inference. *AAAI 2023*, 37(5), 6137-6144. https://arxiv.org/abs/2209.01242
   Does: It models graders who submit uninformative grades and estimates how likely each grader is to be one.
   Benchmark: It estimates disengagement from a latent model and is a comparator for the benchmark's corrected estimate.
 - Lu, Xu, Zhang, Kong, and Schoenebeck (2024). Eliciting informative text evaluations with large language models. *EC 2024*. https://arxiv.org/abs/2405.15077
@@ -185,14 +185,14 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It reviews the available detection methods and recommends applying several in sequence.
   Benchmark: It is the standard catalog of indices, several of which have a direct analogue for review text.
 - Niessen, Meijer, and Tendeiro (2016). Detecting careless respondents in web-based questionnaires: Which method to use? *Journal of Research in Personality*, 63, 1-11. https://doi.org/10.1016/j.jrp.2016.04.010
-  Does: It compares detection methods on simulated data and on data from respondents who were instructed to answer carelessly.
+  Does: It compares detection methods on simulated data and on web-questionnaire data in which some respondents were instructed to answer quickly.
   Benchmark: It scores detectors on both simulated and instructed states, and its lower sensitivity on people than in simulation is the objection a benchmark of simulated reviewers should expect.
 - Goldammer, Annen, Stöckli, and Jonas (2020). Careless responding in questionnaire measures: Detection, impact, and remedies. *The Leadership Quarterly*, 31(4), 101384. https://doi.org/10.1016/j.leaqua.2020.101384
   Does: It induces careless responding by instruction and tests which of seven indices detect it.
-  Benchmark: It scores detectors against induced states as the benchmark does, and the comparison is in the closest-comparables file.
+  Benchmark: It scores detectors against induced states as the benchmark does, and the 2024 paper that follows it is compared in the closest-comparables file.
 - Goldammer, Stöckli, Escher, Annen, Jonas, and Antonakis (2024). Careless responding detection revisited: Accuracy of direct and indirect measures. *Behavior Research Methods*, 56(8), 8422-8449. https://doi.org/10.3758/s13428-024-02484-3
   Does: It runs five experiments that vary how severe the induced carelessness is and compares planted items with fourteen statistical indices.
-  Benchmark: It shows detector accuracy falling with the severity of the lapse, which is the survey field's version of the benchmark's power curves.
+  Benchmark: It shows detector accuracy falling with the severity of the lapse, which is the survey field's version of the benchmark's power curves, and the comparison is in the closest-comparables file.
 - Ward and Meade (2023). Dealing with careless responding in survey data: Prevention, identification, and recommended best practices. *Annual Review of Psychology*, 74, 577-596. https://doi.org/10.1146/annurev-psych-040422-045007
   Does: It reviews how to prevent, detect and report careless responding.
   Benchmark: It is the current review to cite for the strand.
@@ -239,7 +239,7 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It reviews complacency and automation bias and explains both as failures of attention allocation.
   Benchmark: It is the review the benchmark's four criteria should be traced to.
 - Goddard, Roudsari, and Wyatt (2012). Automation bias: A systematic review of frequency, effect mediators, and mitigators. *Journal of the American Medical Informatics Association*, 19(1), 121-127. https://doi.org/10.1136/amiajnl-2011-000089
-  Does: It reviews studies of automation bias, mostly in health care, for how often it occurs and what changes it.
+  Does: It reviews studies of automation bias from several fields, with a focus on health care, for how often it occurs and what changes it.
   Benchmark: It is the standard systematic review for the strand.
 - Manzey, Reichenbach, and Onnasch (2012). Human performance consequences of automated decision aids: The impact of degree of automation and system experience. *Journal of Cognitive Engineering and Decision Making*, 6(1), 57-87. https://doi.org/10.1177/1555343411433844
   Does: It tests how the degree of automation and an operator's experience of its failures change reliance on it.
@@ -310,7 +310,7 @@ This is the field that has done the most to score detectors of low effort agains
 - van Esch, Cui, and Nirjar (2026). When the gate is a rubber stamp: How to tell whether human oversight changes AI decisions. *Business Horizons*. https://doi.org/10.1016/j.bushor.2026.11.003
   Does: It defines a test for a review step that changes no decision and proposes an audit that includes seeded-error tests.
   Benchmark: It proposes instruments of the kind the benchmark scores and reports no validation of them.
-- Yu, Liu, Jiang, et al. (2026). Habituation at the gate: Rising approval and declining scrutiny in human review of AI agent code. arXiv:2606.22721. https://arxiv.org/abs/2606.22721
+- Yu, Liu, Jiang, et al. (2026). Habituation at the gate: Rising approval and declining scrutiny in human review of AI agent code. arXiv:2606.22721, workshop at KDD 2026. https://arxiv.org/abs/2606.22721
   Does: It tracks repeat reviewers of pull requests written by coding agents and reports how approval rates and inline comments change over time.
   Benchmark: It infers a lapse from telemetry with no known state, which is the inference the benchmark exists to test.
 - Dissanayake, Samaradivakara, Lee, Weerasinghe, Saha, Maes, and Nanayakkara (2026). Looks fine to me: Understanding oversight in agentic interactions. arXiv:2610.27801. https://arxiv.org/abs/2610.27801
@@ -328,7 +328,7 @@ This is the field that has done the most to score detectors of low effort agains
 - Gan and Gan (2026). Maintaining human verification capacity under automation. arXiv:2609.38459. https://arxiv.org/abs/2609.38459
   Does: It models how reliance on an automated checker lowers the incentive to keep human checking skill.
   Benchmark: It is an economic account of why partial lapses arise, and it proposes detection tests of the kind the benchmark runs.
-- Kasneci and Kasneci (2026). The safety failures we are not instrumenting: A perspective on hidden safety-critical challenges in modern AI systems. arXiv:2607.19292. https://arxiv.org/abs/2607.19292
+- Kasneci and Kasneci (2026). The safety failures we are not instrumenting: A perspective on hidden safety-critical challenges in modern AI systems. *AI and Ethics*, 6, 295. https://arxiv.org/abs/2607.19292
   Does: It lists failures that current evaluation does not measure, among them what it calls fictional human oversight.
   Benchmark: It names the benchmark's subject as an uninstrumented failure.
 
@@ -374,21 +374,21 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It describes review practice at one company from interviews, a survey and review logs.
   Benchmark: It is the baseline description of approval behavior in industry.
 - Doğan and Tüzün (2022). Towards a taxonomy of code review smells. *Information and Software Technology*, 142, 106737. https://repository.bilkent.edu.tr/items/1211a6e6-4779-4f65-a4d0-2a8ccea35da1
-  Does: It defines code review smells, among them reviews that approve with no substantive comment, and measures how common they are in open-source projects.
-  Benchmark: Its smell detectors are heuristics over the review record, the kind of instrument the benchmark exists to score.
+  Does: It defines a taxonomy of code review smells, among them looks-good-to-me approvals, and measures the other smells in eight open-source projects, leaving that one out of the measurement.
+  Benchmark: It proposes detectors for every smell except the looks-good-to-me approval, which is the one the benchmark is built to test instruments for.
 - Chouchen, Ouni, Kula, Wang, Thongtanunam, Mkaouer, and Matsumoto (2021). Anti-patterns in modern code review: Symptoms and prevalence. *SANER 2021*, 531-535. https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/f5d82681-0fdc-5ebf-8f01-b339051c15f0/content
   Does: It catalogs poor review practices and the symptoms by which each can be recognized.
   Benchmark: It is a second symptom-based account with no controlled ground truth.
 - Fregnan, Braz, D'Ambros, Çalıklı, and Bacchelli (2022). First come first served: The impact of file position on code review. *ESEC/FSE 2022*, 483-494. https://arxiv.org/abs/2208.04259
-  Does: It shows from mined pull requests and an experiment that files shown later in a review receive less attention and fewer defect finds.
+  Does: It shows from mined pull requests that files shown later in a review receive fewer comments, and from an experiment that one of two seeded defect types was harder to find when its file came last.
   Benchmark: It shows partial attention within one approval, which a label on the whole review hides.
-- Uwano, Nakamura, Monden, and Matsumoto (2006). Analyzing individual performance of source code review using reviewers' eye movement. *ETRA 2006*, 133-140. https://doi.org/10.1145/1117309.1117357
+- Uwano, Nakamura, Monden, and Matsumoto (2006). Analyzing individual performance of source code review using reviewers' eye movement. *ETRA 2006*, 133. https://doi.org/10.1145/1117309.1117357
   Does: It records reviewers' eye movements and relates the pattern of reading to how fast defects are found.
   Benchmark: It is the founding attention measure for code review, a signal an approval record does not hold.
-- Tufano, Martin-Lopez, Tayeb, et al. (2024). Deep learning-based code reviews: A paradigm shift or a double-edged sword? arXiv:2411.11401. https://arxiv.org/abs/2411.11401 <!-- voicelint: ignore-line -->
+- Tufano, Martin-Lopez, Tayeb, et al. (2024). Deep learning-based code reviews: A paradigm shift or a double-edged sword? *ICSE 2025*, 1640-1652. https://arxiv.org/abs/2411.11401 <!-- voicelint: ignore-line -->
   Does: It runs a controlled experiment in which expert reviewers are given a review written by a language model, and finds that they anchor on the locations it names.
   Benchmark: It is controlled evidence that an automated first review changes where a human reviewer looks.
-- Duma, Wróblewski, Bobińska, et al. (2026). These aren't the reviews you're looking for: How humans review AI-generated pull requests. arXiv:2605.02273. https://arxiv.org/abs/2605.02273
+- Duma, Wróblewski, Bobińska, et al. (2026). These aren't the reviews you're looking for: How humans review AI-generated pull requests. arXiv:2605.02273, accepted at EASE 2026. https://arxiv.org/abs/2605.02273
   Does: It mines pull requests written by coding agents and reports how many receive human review.
   Benchmark: It warns that review metrics are weak signs of human oversight of agent code.
 - Li, Popescu, and Izadi (2026). Characterizing human-agent dynamics in agent-authored pull requests. arXiv:2612.33959. https://arxiv.org/abs/2612.33959
@@ -431,8 +431,8 @@ This is the field that has done the most to score detectors of low effort agains
 ## Seeded defects, fault injection and capture-recapture in software
 
 - Fagan (1976). Design and code inspections to reduce errors in program development. *IBM Systems Journal*, 15(3), 182-211. https://doi.org/10.1147/sj.153.0182
-  Does: It defines formal inspection, with roles, a set pace and recorded error data.
-  Benchmark: It is the origin of structured review with process evidence, and its recorded inspection rate is the earliest instrument for whether an inspection was done with care.
+  Does: It defines formal inspection of design and code and reports its effect on errors.
+  Benchmark: It is the origin of structured review with recorded process data.
 - Basili and Selby (1987). Comparing the effectiveness of software testing strategies. *IEEE Transactions on Software Engineering*, SE-13(12), 1278-1296. https://doi.org/10.1109/TSE.1987.232881
   Does: It compares code reading with functional and structural testing on programs with known faults.
   Benchmark: It is the early controlled comparison of human detection against faults known in advance.
@@ -467,7 +467,7 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It tests whether seeing an earlier reviewer's comment changes which seeded defects a later reviewer finds.
   Benchmark: It shows that a visible prior review changes what the next reviewer catches, which matters for any layered approval.
 - Baum, Schneider, and Bacchelli (2019). Associating working memory capacity and code change ordering with code review performance. *Empirical Software Engineering*, 24, 1762-1798. https://tobiasbaum.github.io/rp/memoryCodeOrderAndReview.pdf
-  Does: It has professional developers review changes with seeded defects and relates detection to working memory and the order of the changes.
+  Does: It has software developers, most of them professionals, review changes with seeded defects and relates detection to working memory and the order of the changes.
   Benchmark: It shows that detection depends on the reviewer's capacity and the size of the change, so a missed seed does not show the reviewer did not read.
 - Gonçalves, Fregnan, Baum, Schneider, and Bacchelli (2022). Do explicit review strategies improve code review performance? Towards understanding the role of cognitive load. *Empirical Software Engineering*, 27, 99. https://doi.org/10.1007/s10664-022-10123-8
   Does: It compares ad hoc, checklist and guided review by professionals on code with seeded defects.
@@ -482,7 +482,7 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It describes a program that submits samples with known answers into a laboratory's normal casework and tracks how many the examiners recognize as tests.
   Benchmark: It is operational known-state testing of examiners, and it measures how often the test items are detected, which the benchmark has not measured for its own.
 - President's Council of Advisors on Science and Technology (2016). Forensic science in criminal courts: Ensuring scientific validity of feature-comparison methods. https://obamawhitehouse.archives.gov/sites/default/files/microsites/ostp/PCAST/pcast_forensic_science_report_final.pdf
-  Does: It assesses the validity of forensic comparison methods and calls for error rates measured by proficiency tests on realistic samples.
+  Does: It assesses the validity of forensic comparison methods, calls for error rates estimated by empirical studies under realistic conditions, and calls for more rigorous proficiency testing of examiners.
   Benchmark: It is the policy basis for the claim that a method's validity rests on tests against known answers.
 - International Organization for Standardization (2023). ISO/IEC 17043:2023, Conformity assessment: General requirements for the competence of proficiency testing providers. https://webstore.iec.ch/publication/85273
   Does: It sets the requirements for organizations that run proficiency tests.
@@ -506,10 +506,10 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It describes honeypots and honeytokens, planted resources that no legitimate user has reason to touch.
   Benchmark: It is the security form of the canary, which detects an action that should not happen, where a seeded document detects a check that should.
 - Ramsay (1994). Senior/manager differences in audit workpaper review performance. *Journal of Accounting Research*, 32(1), 127-135. https://doi.org/10.2307/2491391
-  Does: It compares how well audit seniors and managers detect errors seeded in workpapers.
-  Benchmark: It is seeded-error testing of the reviewers whose sign-off is the control.
+  Does: It compares how well audit seniors and managers detect errors when they review workpapers.
+  Benchmark: It tests error detection by the reviewers whose sign-off is the control.
 - Owhoso, Messier, and Lynch (2002). Error detection by industry-specialized teams during sequential audit review. *Journal of Accounting Research*, 40(3), 883-900. https://doi.org/10.1111/1475-679X.00075
-  Does: It measures the detection of seeded mechanical and conceptual errors as workpapers pass up a chain of reviewers.
+  Does: It measures the detection of mechanical and conceptual errors as workpapers pass up a chain of reviewers.
   Benchmark: It is the closest audit analogue to layered approval.
 - Duflo, Greenstone, Pande, and Ryan (2013). Truth-telling by third-party auditors and the response of polluting firms: Experimental evidence from India. *Quarterly Journal of Economics*, 128(4), 1499-1545. https://doi.org/10.1093/qje/qjt024
   Does: It changes how environmental auditors are assigned and paid and compares their reports with independent backchecks.
@@ -524,8 +524,8 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It analyzes the bias that misclassification introduces into comparisons of proportions.
   Benchmark: It is the early statement of the problem the correction solves.
 - Gart and Buck (1966). Comparison of a screening test and a reference test in epidemiologic studies. II. A probabilistic model for the comparison of diagnostic tests. *American Journal of Epidemiology*, 83(3), 593-602. https://pubmed.ncbi.nlm.nih.gov/5932703/
-  Does: It gives a probabilistic model for comparing a screening test with a reference test that is itself imperfect.
-  Benchmark: It is the early treatment of error rates measured against an imperfect reference, which the benchmark's seeded documents avoid by construction.
+  Does: It gives a probabilistic model for comparing a screening test with a reference test.
+  Benchmark: It is an early model of how a screening test's error rates are measured against a reference, which the benchmark's seeded documents supply by construction.
 - Tenenbein (1970). A double sampling scheme for estimating from binomial data with misclassifications. *Journal of the American Statistical Association*, 65(331), 1350-1361. https://doi.org/10.1080/01621459.1970.10481170
   Does: It estimates a proportion from a small sample scored by both a true and a fallible classifier and a large sample scored by the fallible one alone.
   Benchmark: It is the classic calibration-then-evaluation design, with the calibration sample drawn from the same population, which the benchmark's seeded documents are not.
@@ -560,9 +560,9 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It propagates uncertainty in a test's error rates with a hierarchical model that lets those rates vary across calibration studies.
   Benchmark: It is the model for error rates that vary by document, which is what the benchmark found, though six documents would leave the variance to the prior.
 - Sempos and Tian (2021). Adjusting coronavirus prevalence estimates for laboratory test kit error. *American Journal of Epidemiology*, 190(1), 109-115. https://pubmed.ncbi.nlm.nih.gov/32803245/
-  Does: It works through the correction for seroprevalence surveys and shows how test error dominates at low prevalence.
+  Does: It works through the correction for coronavirus prevalence surveys and shows how test error dominates at low prevalence.
   Benchmark: It is a plain worked account of the estimator for a reader outside epidemiology.
-- Cai, Ioannidis, Bendavid, and Tian (2022). Exact inference for disease prevalence based on a test with unknown specificity and sensitivity. *Journal of Applied Statistics*, 50(11-12), 2599-2623. https://arxiv.org/abs/2011.14423
+- Cai, Ioannidis, Bendavid, and Tian (2023). Exact inference for disease prevalence based on a test with unknown specificity and sensitivity. *Journal of Applied Statistics*, 50(11-12), 2599-2623. https://arxiv.org/abs/2011.14423
   Does: It builds intervals for corrected prevalence that hold at any sample size when the error rates are estimated.
   Benchmark: It addresses small calibration samples, and it does not address calibration items that are few and unlike the evaluation items.
 - Bayer, Fay, and Graubard (2023). Confidence intervals for prevalence estimates from complex surveys with imperfect assays. *Statistics in Medicine*, 42(11). https://arxiv.org/abs/2205.13494
@@ -602,13 +602,13 @@ This is the field that has done the most to score detectors of low effort agains
   Does: It shows that prediction-powered intervals undercover when observations are clustered and gives cluster-robust versions.
   Benchmark: It is the document-as-cluster problem inside the debiasing literature, with methods that need more clusters than the benchmark has.
 - Zeng, Arbour, Feller, et al. (2025). Handling missing responses under cluster dependence with applications to language model evaluation. arXiv:2510.20928. https://arxiv.org/abs/2510.20928
-  Does: It gives doubly robust estimators for human annotations that are missing and clustered.
+  Does: It analyzes the doubly robust estimator of average human-annotation scores when annotations are missing and clustered.
   Benchmark: It supports clustering in the variance and treats trials with no decision, which the benchmark handles by a fixed rule.
 
 ## The same correction in machine learning: quantification and debiased evaluation
 
 - Forman (2005). Counting positives accurately despite inaccurate classification. *ECML 2005*, 564-575. https://doi.org/10.1007/11564096_55
-  Does: It introduces adjusted classify-and-count, which corrects a classifier's positive rate with its true and false positive rates.
+  Does: It compares classify-and-count, an adjusted count that corrects with the classifier's true and false positive rates, and a mixture model when class shares change.
   Benchmark: Adjusted classify-and-count is the Rogan-Gladen correction under another name, and the quantification literature is where its failures under shift are studied.
 - Forman (2008). Quantifying counts and costs via classification. *Data Mining and Knowledge Discovery*, 17(2), 164-206. https://doi.org/10.1007/s10618-008-0097-y
   Does: It gives the journal treatment of quantification and compares methods under changing class shares.
@@ -646,10 +646,10 @@ This is the field that has done the most to score detectors of low effort agains
 - Egami, Hinck, Stewart, and Wei (2023). Using imperfect surrogates for downstream inference: Design-based supervised learning for social science applications of large language models. *NeurIPS 2023*. https://arxiv.org/abs/2306.04746
   Does: It corrects model-generated labels with expert labels sampled at known probabilities.
   Benchmark: Its validity comes from sampling the calibration items from the target, which is the design the benchmark's transfer study shows it lacks.
-- Boyeau, Angelopoulos, Yosef, Malik, and Jordan (2024). AutoEval done right: Using synthetic data for model evaluation. arXiv:2403.07008. https://arxiv.org/abs/2403.07008
+- Boyeau, Angelopoulos, Li, Yosef, Malik, and Jordan (2025). AutoEval done right: Using synthetic data for model evaluation. *ICML 2025*. https://proceedings.mlr.press/v267/boyeau25a.html
   Does: It applies prediction-powered inference to model evaluation with synthetic labels.
   Benchmark: It is the evaluation-specific form of the alternative.
-- Lee, Zeng, Jeong, Sohn, and Lee (2025). How to correctly report LLM-as-a-judge evaluations. arXiv:2511.21140. https://arxiv.org/abs/2511.21140
+- Lee, Zeng, Jeong, Sohn, and Lee (2026). How to correctly report LLM-as-a-judge evaluations. *ICML 2026*. https://arxiv.org/abs/2511.21140
   Does: It applies the plug-in misclassification correction to judge outputs with an interval that includes calibration uncertainty and a rule for allocating calibration samples.
   Benchmark: It is the same estimator applied to model judges, and the comparison is in the closest-comparables file.
 - Fiedler (2026). Bias and uncertainty in LLM-as-a-judge estimation. arXiv:2605.06939. https://arxiv.org/abs/2605.06939
@@ -658,16 +658,16 @@ This is the field that has done the most to score detectors of low effort agains
 - Li (2026). Frozen judges, moving agents: Version-dependent LLM-judge error and the limits of judge-assisted agent evaluation. arXiv:2609.34198. https://arxiv.org/abs/2609.34198
   Does: It finds that a judge's error varies with the version of the agent it scores and that carrying calibration across versions raises error.
   Benchmark: It is an empirical result that calibration does not transfer, on a different axis from the benchmark's.
-- Ameur, Bouzefrane, and Banerjee (2026). Transport-safe evaluation of LLM agents: Trajectory-dependent judge error and anytime-valid auditing. arXiv:2611.30742. https://arxiv.org/abs/2611.30742
-  Does: It derives the bias of a correction transported from one population to another and compares it with estimators that audit the target.
+- Ameur, Bouzefrane, and Banerjee (2026). Transport-safe evaluation of LLM agents: Trajectory-dependent judge error and anytime-valid auditing. arXiv:2611.30742, accepted at ICAART 2027. https://arxiv.org/abs/2611.30742
+  Does: It derives the bias of reusing one calibration of a judge across agents and compares it with estimators that audit the agents being evaluated.
   Benchmark: It formalizes the condition under which the benchmark's probe fails and recommends labels from the target.
-- Crayton (2026). Validating the comparison, not just the scorer. arXiv:2610.31678. https://arxiv.org/abs/2610.31678
+- Crayton (2026). Validating the comparison, not just the scorer: Why overall accuracy can mislead in interactive LLM evaluation. arXiv:2610.31678, workshop at NeurIPS 2026. https://arxiv.org/abs/2610.31678
   Does: It shows that a scorer's false positive rate differs widely between conditions even when its pooled accuracy is high.
   Benchmark: It makes the benchmark's point that pooled error rates hide variation by unit.
 - Zhang and Martinez (2025). Quantifying and correcting measurement error in LLM-generated classifications: A beta-binomial latent class model for correlated repeated judgments. arXiv:2510.23874. https://arxiv.org/abs/2510.23874
   Does: It shows that repeated model judgments of one item are correlated and that intervals that ignore this are too narrow.
   Benchmark: Many reviews of one document carry little independent information, which is the reason the benchmark resamples documents.
-- Veselovsky, Ribeiro, and West (2023). Artificial artificial artificial intelligence: Crowd workers widely use large language models for text production tasks. arXiv:2306.07899. https://arxiv.org/abs/2306.07899
+- Veselovsky, Horta Ribeiro, and West (2023). Artificial artificial artificial intelligence: Crowd workers widely use large language models for text production tasks. arXiv:2306.07899. https://arxiv.org/abs/2306.07899
   Does: It estimates the share of crowd workers who used a language model on a summarization task, using keystroke records and a trained classifier.
   Benchmark: It estimates the prevalence of a hidden behavior with a detector validated against direct traces, which is the benchmark's aim with model use as the behavior.
 
@@ -723,7 +723,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Li, Sun, Hu, et al. (2023). A survey of large language models attribution. arXiv:2311.03731. https://arxiv.org/abs/2311.03731
   Does: It surveys methods for producing attributed output and the ways attribution is evaluated.
   Benchmark: It is the standard survey to cite for the strand as a whole.
-- Ding, Nannapaneni, and De la Cruz Weinstein (2026). Do LLM attribution metrics transfer? Auditing RAG evaluation across datasets and constructs. arXiv:2606.23915, GroundLM workshop at EMNLP 2026. https://arxiv.org/abs/2606.23915
+- Ding, Nannapaneni, and De la Cruz Weinstein (2026). Do LLM attribution metrics transfer? Auditing retrieval-augmented generation evaluation across datasets and constructs. arXiv:2606.23915, GroundLM workshop at EMNLP 2026. https://arxiv.org/abs/2606.23915
   Does: It audits eight attribution scorers across datasets and reports that none keeps its accuracy when moved to a new one.
   Benchmark: The benchmark found the same failure of transfer across documents for its probe's error rates, and this audit shows the problem at the scale of datasets.
 - Bellibatlu, Singh, and Joshi (2026). Do LLM judges agree with experts? An LLM-as-a-judge audit of medical AI agent benchmarks. arXiv:2612.27710. https://arxiv.org/abs/2612.27710
@@ -735,7 +735,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 
 ## Whether a cited or quoted source was used
 
-- Wallat, Heuss, de Rijke, and Anand (2025). Correctness is not faithfulness in RAG attributions. *ICTIR 2025*. https://arxiv.org/abs/2412.18004
+- Wallat, Heuss, de Rijke, and Anand (2025). Correctness is not faithfulness in RAG attributions. *ICTIR 2025*, 22-32. https://arxiv.org/abs/2412.18004
   Does: It separates citation correctness from citation faithfulness and shows, by appending a cited statement to other documents, that a model then cites documents it had no reason to use.
   Benchmark: It is the closest published analogue of the splice test, and the comparison is in the closest-comparables file.
 - Cohen-Wang, Shah, Georgiev, and Madry (2024). ContextCite: Attributing model generation to context. *NeurIPS 2024*. https://proceedings.neurips.cc/paper_files/paper/2024/hash/adbea136219b64db96a9941e4249a857-Abstract-Conference.html
@@ -876,7 +876,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Bavaresco, Bernardi, Bertolazzi, et al. (2025). LLMs instead of human judges? A large scale empirical study across 20 NLP evaluation tasks. *ACL 2025*. https://aclanthology.org/2025.acl-short.20/
   Does: It tests language models as annotators on twenty datasets with human annotations and finds wide variation across tasks.
   Benchmark: It is evidence that a judge validated on one task cannot be assumed valid on another, which the benchmark found for documents.
-- Shankar, Zamfirescu-Pereira, Hartmann, Parameswaran, and Arawjo (2024). Who validates the validators? Aligning LLM-assisted evaluation of LLM outputs with human preferences. arXiv:2404.12272. https://arxiv.org/abs/2404.12272
+- Shankar, Zamfirescu-Pereira, Hartmann, Parameswaran, and Arawjo (2024). Who validates the validators? Aligning LLM-assisted evaluation of LLM outputs with human preferences. *UIST 2024*. https://arxiv.org/abs/2404.12272
   Does: It builds an interface for aligning model-written evaluators with human grades and describes how grading criteria drift during use.
   Benchmark: It validates the checker against human grades, and the benchmark validates it against states fixed before any grade is given.
 - Wang, Li, Chen, et al. (2024). Large language models are not fair evaluators. *ACL 2024*. https://aclanthology.org/2024.acl-long.511/
@@ -885,10 +885,10 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Koo, Lee, Raheja, Park, Kim, and Kang (2024). Benchmarking cognitive biases in large language models as evaluators. *Findings of ACL 2024*. https://arxiv.org/abs/2309.17012
   Does: It measures six cognitive biases across fifteen model evaluators.
   Benchmark: It is background on how readily a judge's behavior moves with features that have nothing to do with the evidence.
-- Chen, Chen, Liu, Jiang, and Wang (2024). Humans or LLMs as the judge? A study on judgement biases. *EMNLP 2024*. https://arxiv.org/abs/2402.10669
+- Chen, Chen, Liu, Jiang, and Wang (2024). Humans or LLMs as the judge? A study on judgement bias. *EMNLP 2024*. https://aclanthology.org/2024.emnlp-main.474/
   Does: It inserts factual errors, fake references, gender bias and rich formatting into answers and measures how often human and model judges are swayed.
   Benchmark: Its fake-reference attack is the nearest judge-side analogue of the splice: text that looks like evidence moves the verdict of a judge who did not check it.
-- Ye, Wang, Huang, et al. (2024). Justice or prejudice? Quantifying biases in LLM-as-a-judge. arXiv:2410.02736. https://arxiv.org/abs/2410.02736
+- Ye, Wang, Huang, et al. (2025). Justice or prejudice? Quantifying biases in LLM-as-a-judge. *ICLR 2025*. https://arxiv.org/abs/2410.02736
   Does: It quantifies twelve judge biases by making controlled modifications to the inputs.
   Benchmark: Its controlled-modification method is the general form of the numeral probe.
 - Raina, Liusie, and Gales (2024). Is LLM-as-a-judge robust? Investigating universal adversarial attacks on zero-shot LLM assessment. *EMNLP 2024*. https://aclanthology.org/2024.emnlp-main.427/
@@ -897,13 +897,13 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Shi, Yuan, Liu, et al. (2024). Optimization-based prompt injection attack to LLM-as-a-judge. *ACM CCS 2024*. https://arxiv.org/abs/2403.17710
   Does: It optimizes an injected sequence that makes a judge select the attacker's response.
   Benchmark: It is the optimized form of the appended-text attack, and the benchmark's answer-key splice is the same step from a random attack to an informed one.
-- Gu, Jiang, Shi, et al. (2024). A survey on LLM-as-a-judge. arXiv:2411.15594. https://arxiv.org/abs/2411.15594
+- Gu, Jiang, Shi, et al. (2026). A survey on LLM-as-a-judge. *The Innovation*, 7(6), 101253. https://arxiv.org/abs/2411.15594
   Does: It surveys how to build and evaluate reliable model judges.
   Benchmark: It is the standard survey for the strand.
 - Li, Dong, Chen, et al. (2024). LLMs-as-judges: A comprehensive survey on LLM-based evaluation methods. arXiv:2412.05579. https://arxiv.org/abs/2412.05579
   Does: It surveys model-based evaluation by function, method, application, meta-evaluation and limitation.
   Benchmark: It is the second standard survey, and its meta-evaluation chapter is where the benchmark belongs.
-- Krumdick, Lovering, Reddy, Ebner, and Tanner (2025). No free labels: Limitations of LLM-as-a-judge without human grounding. arXiv:2503.05061. https://arxiv.org/abs/2503.05061
+- Krumdick, Lovering, Reddy, Ebner, and Tanner (2026). No free labels: Limitations of LLM-as-a-judge without human grounding. *COLM 2026*. https://arxiv.org/abs/2503.05061
   Does: It finds that judges agree with experts mainly on questions the judges can answer themselves, and that supplying a reference closes much of the gap.
   Benchmark: It bears on what a reviewer can decide without the source, which is the benchmark's assenting arm.
 - Fox, Markham, Lail, and Karotsieris (2026). LLM judges verify presence, not absence: Omission blindness in AI clinical notes and what recovers it. arXiv:2608.31016. https://arxiv.org/abs/2608.31016
@@ -912,7 +912,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Kamoi, Das, Lou, et al. (2024). Evaluating LLMs at detecting errors in LLM responses. *COLM 2024*. https://arxiv.org/abs/2404.03602
   Does: It builds ReaLMistake, a benchmark of expert-labelled errors in model responses, and finds that model error detectors have low recall.
   Benchmark: It offers naturally occurring errors with expert labels, against which the benchmark's hand-planted errors could be checked for realism.
-- Xu, Bansal, Ming, Yavuz, and Joty (2025). Does context matter? ContextualJudgeBench for evaluating LLM-based judges in contextual settings. arXiv:2503.15620. https://arxiv.org/abs/2503.15620
+- Xu, Bansal, Ming, Yavuz, and Joty (2025). Does context matter? ContextualJudgeBench for evaluating LLM-based judges in contextual settings. *ACL 2025*. https://aclanthology.org/2025.acl-long.470/
   Does: It tests judges on response pairs that can only be ranked by using the supplied context.
   Benchmark: It measures whether judges can use context, and the benchmark measures whether an outside instrument can tell that they did.
 - Chen, Liu, Guo, et al. (2026). ASD: Auditing source dependence in LLM judges for scientific benchmarking. arXiv:2612.41116. https://arxiv.org/abs/2612.41116
@@ -964,7 +964,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
   Does: It sent papers with deliberately inserted major and minor errors to journal reviewers and counted the errors each review reported.
   Benchmark: It is the human precedent for the seeded document, and it shows how low the catch rate of engaged human reviewers is.
 - Godlee, Gale, and Martyn (1998). Effect on the quality of peer review of blinding reviewers and asking them to sign their reports: A randomized controlled trial. *JAMA*, 280(3), 237-240. https://pubmed.ncbi.nlm.nih.gov/9676667/
-  Does: It inserted eight weaknesses into a manuscript and measured how many each of several hundred reviewers detected under blinding and signing conditions.
+  Does: It inserted eight weaknesses into a manuscript, sent it to 420 reviewers, and measured how many the 221 who replied commented on under blinding and signing conditions.
   Benchmark: It is the founding planted-error trial of human reviewers, and its low detection rate means a missed seed cannot be read as a reviewer who did not read.
 - Kang, Ammar, Dalvi, et al. (2018). A dataset of peer reviews (PeerRead): Collection, insights and NLP applications. *NAACL 2018*. https://aclanthology.org/N18-1149/
   Does: It releases paper drafts with their reviews and decisions.
@@ -972,7 +972,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Kuznetsov, Afzal, Dercksen, et al. (2024). What can natural language processing do for peer review? arXiv:2405.06563. https://arxiv.org/abs/2405.06563
   Does: It surveys where language processing can help at each stage of peer review and what stands in the way.
   Benchmark: It is the standard survey for the strand.
-- Goldberg, Stelmakh, Cho, et al. (2023). Peer reviews of peer reviews: A randomized controlled trial and other experiments. arXiv:2311.09497. https://arxiv.org/abs/2311.09497
+- Goldberg, Stelmakh, Cho, et al. (2025). Peer reviews of peer reviews: A randomized controlled trial and other experiments. *PLOS ONE*, 20(4), e0320444. https://arxiv.org/abs/2311.09497
   Does: It lengthened reviews with uninformative content and found that evaluators at a major conference rated the padded reviews as higher in quality.
   Benchmark: It is human evidence for the splice finding: added text that looks like substance raises a quality judgment that it should not.
 
@@ -981,7 +981,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Liang, Izzo, Zhang, et al. (2024). Monitoring AI-modified content at scale: A case study on the impact of ChatGPT on AI conference peer reviews. *ICML 2024*. https://arxiv.org/abs/2403.07183
   Does: It estimates the share of review text at several conferences that was substantially modified by a language model, using a mixture model fitted to reference texts of known origin and validated on mixtures of known proportion.
   Benchmark: It estimates a population share without classifying any one review, as the benchmark's probe does, and it validates the estimator on built mixtures as the benchmark does.
-- Latona, Ribeiro, Davidson, Veselovsky, and West (2024). The AI review lottery: Widespread AI-assisted peer reviews boost paper scores and acceptance rates. arXiv:2405.02150. https://arxiv.org/abs/2405.02150
+- Russo Latona, Horta Ribeiro, Davidson, Veselovsky, and West (2025). The AI review lottery: Widespread AI-assisted peer reviews boost paper scores and acceptance rates. *Proceedings of the ACM on Human-Computer Interaction*, 9(7). https://arxiv.org/abs/2405.02150
   Does: It estimates the share of reviews at one conference that were written with model assistance and the effect of those reviews on scores.
   Benchmark: Its labels come from a detector, so its prevalence figure carries the detector's error, which the Rogan-Gladen correction exists to remove.
 - Yu, Luo, Madasu, Lal, and Howard (2026). Is your paper being reviewed by an LLM? Benchmarking AI text detection in peer review. *ICLR 2026*. https://arxiv.org/abs/2502.19614
@@ -990,7 +990,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Saha, Juneja, Chaudhuri, et al. (2026). Policies permitting LLM use for polishing peer reviews are currently not enforceable. *ICML 2026*. https://arxiv.org/abs/2603.20450
   Does: It tests detectors on reviews with known degrees of model involvement and finds that polished human reviews are mislabelled as generated.
   Benchmark: It builds graded states between human and machine, which the benchmark's partial-lapse mixtures build between engaged and assenting.
-- Duarte, Tufts, Oke, et al. (2026). Sem-Detect: Semantic level detection of AI generated peer-reviews. arXiv:2605.21713. https://arxiv.org/abs/2605.21713
+- Duarte, Tufts, Oke, et al. (2026). Sem-Detect: Semantic level detection of AI generated peer-reviews. *ICML 2026*. https://arxiv.org/abs/2605.21713
   Does: It detects generated reviews by comparing a review's claims with model-written reviews of the same paper.
   Benchmark: It is a detector that uses the manuscript, and the benchmark could score it against the splice arms.
 - Rao, Kumar, Lakkaraju, and Shah (2025). Detecting LLM-generated peer reviews. *PLOS ONE*, 20(9), e0331871. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0331871
@@ -1000,16 +1000,16 @@ This strand asks whether the text a model cites supports what the model wrote. A
   Does: It hides instructions in assignment prompts to catch answers pasted from a chatbot.
   Benchmark: It is the same canary in education, and it shares the limit that it marks delegation and not inattention.
 - Zhang, Zeng, Huang, et al. (2026). SemTrace: Source-grounded semantic signatures for tracing LLM exposure to protected documents. arXiv:2608.29575. https://arxiv.org/abs/2608.29575
-  Does: It encodes a signature in the facts of a document so that a review that states those facts shows the reviewer's model was exposed to the document.
+  Does: It hides in a PDF an instruction that asks a model reviewer to state particular facts from the document, and decodes from the review which protected copy the model was given.
   Benchmark: It tests exposure to a source through the content of the review, which is the span check's premise with a planted signal in place of a quote.
 - Lin (2026). Hidden prompts in manuscripts exploit AI-assisted peer review. *Communications of the ACM*, 69(7). https://arxiv.org/abs/2507.06185
   Does: It analyzes manuscripts on a preprint server that carried hidden instructions aimed at model reviewers.
   Benchmark: It documents the canary used by authors against reviewers, which is the misuse case for any planted-text method.
-- Collu, Salviati, Confalonieri, Conti, and Apruzzese (2025). Misleading LLMs used (or misused) in scientific peer-reviewing via hidden prompt-injection attacks. arXiv:2508.20863. https://arxiv.org/abs/2508.20863
+- Collu, Salviati, Confalonieri, Conti, and Apruzzese (2025). Misleading large language models used (or misused) in scientific peer-reviewing via hidden prompt-injection attacks. arXiv:2508.20863, accepted at ACM TAISAP. https://arxiv.org/abs/2508.20863
   Does: It shows that invisible prompts in a PDF steer the reviews language models write.
   Benchmark: It is background on attacks that reach a reviewer through the source.
-- Thakkar, Yuksekgonul, Silberg, et al. (2025). Can LLM feedback enhance review quality? A randomized study of 20K reviews at ICLR 2025. arXiv:2504.09737. https://arxiv.org/abs/2504.09737
-  Does: It reports a randomized trial at one conference in which a model agent gave reviewers feedback on vague or unsupported comments.
+- Thakkar, Yuksekgonul, Silberg, et al. (2026). A large-scale randomized study of large language model feedback in peer review. *Nature Machine Intelligence*, 8, 326-336. Preprint, under an earlier title, at https://arxiv.org/abs/2504.09737
+  Does: It reports a randomized trial at one conference in which a model agent gave reviewers feedback on vague comments, misunderstandings of the paper and unprofessional remarks.
   Benchmark: It is the official use of a model to check review quality, and it checks the review's text, which the benchmark shows can be made to pass.
 - Purkayastha, Li, Lauscher, Qu, and Gurevych (2025). LazyReview: A dataset for uncovering lazy thinking in NLP peer reviews. *ACL 2025*. https://aclanthology.org/2025.acl-long.165/
   Does: It labels review sentences that show stock heuristics in place of engagement and tests models at detecting them.
@@ -1029,7 +1029,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Greenblatt, Shlegeris, Sachan, and Roger (2024). AI control: Improving safety despite intentional subversion. *ICML 2024*. https://arxiv.org/abs/2312.06942
   Does: It tests protocols that combine a trusted weak model, an untrusted strong model and a small budget of trusted auditing against a red team that plants backdoors in code.
   Benchmark: Its untrusted-monitoring protocol validates the monitor on synthetic backdoors before trusting it, which is the benchmark's calibration step, and the comparison is in the closest-comparables file.
-- Griffin, Thomson, Shlegeris, and Abate (2024). Games for AI control: Models of safety evaluations of AI deployment protocols. arXiv:2409.07985. https://arxiv.org/abs/2409.07985
+- Griffin, Thomson, Shlegeris, and Abate (2026). Games for AI control: Models of safety evaluations of AI deployment protocols. *Proceedings of the IASEAI Conference*. https://arxiv.org/abs/2409.07985
   Does: It formalizes control evaluations as partially observable stochastic games and solves for protocols.
   Benchmark: It treats the auditor's reliability as a parameter of the model, and the benchmark asks how that parameter could be measured.
 - Wen, Hebbar, Larson, et al. (2025). Adaptive deployment of untrusted LLMs reduces distributed threats. *ICLR 2025*. https://proceedings.iclr.cc/paper_files/paper/2025/hash/699c5a2bb87a8aa32c4ad541d9997361-Abstract-Conference.html
@@ -1050,7 +1050,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Parikh and Wijk (2025). MALT: A dataset of natural and prompted behaviors that threaten eval integrity. METR. https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/
   Does: It releases labelled agent transcripts that contain reward hacking and sandbagging and reports how well monitors detect them.
   Benchmark: It is a public labelled set for scoring monitors, and the benchmark is the same resource for scoring instruments that audit reviewers.
-- Kale, Zhang, Zhu, et al. (2025). Reliable weak-to-strong monitoring of LLM agents. arXiv:2508.19461. https://arxiv.org/abs/2508.19461
+- Kale, Zhang, Zhu, et al. (2026). Reliable weak-to-strong monitoring of LLM agents. *ICLR 2026*. https://arxiv.org/abs/2508.19461
   Does: It red-teams agent monitors and measures what escalating flagged cases to human reviewers adds.
   Benchmark: It includes a human review step and measures its catch rate, and it does not measure whether the humans engaged.
 - Gardner-Challis, Bostock, Kozhevnikov, et al. (2026). When can we trust untrusted monitoring? A safety case sketch across collusion strategies. arXiv:2602.20628. https://arxiv.org/abs/2602.20628
@@ -1059,7 +1059,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Rivera, Spiesberger, Vazquez, et al. (2026). Model organisms of collusion: Corrective transfer in untrusted monitors. arXiv:2610.30582. https://arxiv.org/abs/2610.30582
   Does: It trains monitors that collude by construction and measures how far correcting one caught case transfers to others.
   Benchmark: It builds a monitor with a known unfaithful state, which is the benchmark's assenting arm made by training instead of by instruction.
-- Arike, Mehta Moreno, Subramani, et al. (2026). How does information access affect LLM monitors' ability to detect sabotage? arXiv:2601.21112. https://arxiv.org/abs/2601.21112
+- Arike, Mehta Moreno, Subramani, et al. (2026). How does information access affect LLM monitors' ability to detect sabotage? *ICML 2026*. https://arxiv.org/abs/2601.21112
   Does: It varies what a monitor is shown and finds that monitors can do better with less.
   Benchmark: It warns against equating more source with better review, which the benchmark's definition of engagement by quotation does not claim.
 - Martin and Roger (2026). Classifier context rot: Monitor performance degrades with context length. arXiv:2605.12366. https://arxiv.org/abs/2605.12366
@@ -1071,7 +1071,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Ye, Zou, Yu, and Shi (2026). Coding with the enemy: Can human developers detect AI agent sabotage? *NeurIPS 2026*. https://arxiv.org/abs/2606.05647
   Does: It has developers work with a coding agent that plants sabotage and counts how many notice.
   Benchmark: It is a human measurement of review failure against a planted ground truth, in the benchmark's motivating setting of code approval.
-- Phillippi et al. (2026). Auto mode is now the default in Claude Code. Anthropic, vendor article. https://claude.com/resources/articles/auto-mode-default-in-claude-code
+- Phillippi et al. (2026). Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans. Anthropic, vendor article. https://claude.com/resources/articles/auto-mode-default-in-claude-code
   Does: It reports a test in which one routine permission prompt in a coding session was replaced with a dangerous command and counts how often paid testers blocked it.
   Benchmark: It is a planted-item test of whether a human approval step was performed, published by the vendor and not peer reviewed, and its instrument is the planted item itself.
 - McAleese, Pokorny, Ceron Uribe, et al. (2024). LLM critics help catch LLM bugs. arXiv:2407.00215. https://arxiv.org/abs/2407.00215
@@ -1098,7 +1098,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Goldowsky-Dill, Chughtai, Heimersheim, and Hobbhahn (2025). Detecting strategic deception with linear probes. *ICML 2025*. https://proceedings.mlr.press/v267/goldowsky-dill25a.html
   Does: It trains linear probes on model activations to detect deceptive responses and tests them on realistic scenarios.
   Benchmark: It is a family of white-box instruments scored against instructed states, which the benchmark's open-weight reviewers would allow.
-- Kretschmar, Laurito, Maiya, and Marks (2025). Liars' Bench: Evaluating lie detectors for AI assistants. arXiv:2511.16035. https://arxiv.org/abs/2511.16035
+- Kretschmar, Laurito, Maiya, and Marks (2026). Liars' Bench: Evaluating lie detectors for language models. *NeurIPS 2026 Evaluations and Datasets Track*. https://arxiv.org/abs/2511.16035
   Does: It assembles a large testbed of lies and honest responses of several kinds and scores lie detectors against it.
   Benchmark: It finds that detectors fail where the transcript alone cannot show the state, which is the benchmark's finding about text-based checks.
 - Hubinger, Denison, Mu, et al. (2024). Sleeper agents: Training deceptive LLMs that persist through safety training. arXiv:2401.05566. https://arxiv.org/abs/2401.05566
@@ -1107,7 +1107,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - MacDiarmid, Maxwell, Schiefer, et al. (2024). Simple probes can catch sleeper agents. Anthropic. https://www.anthropic.com/research/probes-catch-sleeper-agents
   Does: It shows that linear probes on activations separate the backdoored models' defecting and non-defecting prompts.
   Benchmark: It scores a detector against a built hidden state and is a model for a short instrument report.
-- Cywiński, Ryd, Wang, et al. (2025). Eliciting secret knowledge from language models. arXiv:2510.01070. https://arxiv.org/abs/2510.01070
+- Cywiński, Ryd, Wang, et al. (2026). Eliciting secret knowledge from language models. *NeurIPS 2026*. https://arxiv.org/abs/2510.01070
   Does: It builds models that hide specific knowledge and benchmarks methods for eliciting it.
   Benchmark: It is a public benchmark of hidden states and detectors, with open models and code as the benchmark has.
 - Sheshadri, Ewart, Kempf, et al. (2026). AuditBench: Evaluating alignment auditing techniques on models with hidden behaviors. arXiv:2602.22755. https://arxiv.org/abs/2602.22755
@@ -1131,13 +1131,13 @@ This strand asks whether the text a model cites supports what the model wrote. A
 - Emmons, Jenner, Elson, et al. (2025). When chain of thought is necessary, language models struggle to evade monitors. arXiv:2507.05246. https://arxiv.org/abs/2507.05246
   Does: It finds that when a task needs written reasoning, models evade a reasoning monitor only with substantial help.
   Benchmark: It suggests a design in which the review cannot be completed without using the source, which would make the span check harder to game.
-- Guan, Wang, Carroll, et al. (2025). Monitoring monitorability. arXiv:2512.18311. https://arxiv.org/abs/2512.18311
+- Guan, Wang, Carroll, et al. (2026). Monitoring monitorability. *ICML 2026*. https://arxiv.org/abs/2512.18311
   Does: It proposes evaluations of how much a monitor can infer about a model's behavior from its reasoning.
   Benchmark: It measures what a monitor could learn, and the benchmark measures whether a reviewer did the work.
-- Terekhov, Panfilov, Dzenhaliou, et al. (2025). Adaptive attacks on trusted monitors subvert AI control protocols. arXiv:2510.09462. https://arxiv.org/abs/2510.09462
+- Terekhov, Panfilov, Dzenhaliou, et al. (2026). Adaptive attacks on trusted monitors subvert AI control protocols. *ICLR 2026*. https://arxiv.org/abs/2510.09462
   Does: It shows that prompt injections written by the monitored model defeat trusted monitors.
   Benchmark: It is the main precedent for attacking the oversight instrument itself.
-- Jotautaitė, Martinez, Matthews, and Tracy (2026). MonitoringBench. arXiv:2605.09684. https://arxiv.org/abs/2605.09684
+- Jotautaitė, Martinez, Matthews, and Tracy (2026). MonitoringBench: Semi-automated red-teaming for agent monitoring. arXiv:2605.09684. https://arxiv.org/abs/2605.09684
   Does: It benchmarks agent monitors against attacks refined to evade them.
   Benchmark: It is a robustness benchmark for monitors, and the benchmark is a robustness benchmark for the instruments that audit them.
 - Za, Bainiaksina, Ostrovsky, Chopra, and Krakovna (2026). Persuasion attacks can decrease effectiveness of CoT monitoring. arXiv:2607.08066. https://arxiv.org/abs/2607.08066
@@ -1168,9 +1168,26 @@ This strand asks whether the text a model cites supports what the model wrote. A
   Does: It compares debate, consultancy and direct answering across tasks with and without an information gap between judge and expert.
   Benchmark: It is background on judges with and without the source across more tasks than the benchmark's one.
 
+## The independent citation check
+
+On 2026-12-29, after the list was written, six checkers that had not seen it before each took a range of the file, opened the link for every entry, and compared authors, year, title, venue and the "Does" sentence with the source page. Where a publisher refused automated loading, a checker confirmed the same work through its Crossref, OpenAlex or PubMed record. A seventh checker did the same for `LANDSCAPE.md` and the closest-comparables file.
+
+The checkers covered all 357 entries. They flagged 47 and found none that could not be confirmed to exist as cited. With the smaller points they raised as optional, 53 entries were changed, and the changes are applied above:
+
+- Twenty-nine entries cited a preprint that has since been published or accepted, and now give the venue and, where it changed, the year, the author list and the published title.
+- Eight entries had a wrong or incomplete year, title or page range.
+- One entry linked to the wrong page of a vendor's documentation.
+- Seventeen "Does" sentences said more than the source page supports and were rewritten to what it says. Four of them had described errors as seeded, a reference test as imperfect, or the details of a procedure, where the page available did not say so. Two of the seventeen are also counted among the twenty-nine.
+
+One flagged point was not applied: a workshop named in a preprint's comment field, where the comment does not say the paper was accepted.
+
+A separate sweep requested every link in the three files. Of 369 links, 284 loaded directly, 28 returned a page to a browser and a partial status to a script, 43 are DOI links that the publisher refuses to serve to a script, 10 failed during an outage at one publisher, and 4 were DOI links that the sweep's own pattern cut short. All 75 DOIs in the three files are registered with the DOI handle service.
+
+For the works below, the citation was confirmed and the checker could not obtain an abstract, so the "Does" sentence rests on the bibliographic record, on search summaries and on general knowledge of the work: Warner (1965); Angrist, Imbens and Rubin (1996); Esuli and colleagues (2023); Forman (2008); Huang and colleagues (2012); Kittur, Chi and Suh (2008); Parasuraman, Molloy and Singh (1993); Bahner, Hüper and Manzey (2008); Gart and Buck (1966); Speybroeck and colleagues (2013); Fagan (1976); Basili and Selby (1987); Eick and colleagues (1992); Petersson and colleagues (2004); Clark (1973); Ramsay (1994); and Owhoso, Messier and Lynch (2002). A reader who relies on one of these should read the work.
+
 ## Not verified, and not cited above
 
-The entries below were leads that the scan could not confirm from a page it could open. They are listed so that a later pass can try again.
+No entry was dropped by the citation check. The entries below were leads that the scan could not confirm from a page it could open, and they were left out before the check. They are listed so that a later pass can try again.
 
 - Mills (1972), an IBM report on fault seeding, was found only as a reference in another paper's bibliography.
 - Pluralsight Flow's "Thoroughly reviewed PRs" metric was found only in search text, and the vendor's help page did not load.
