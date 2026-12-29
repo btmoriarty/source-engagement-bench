@@ -5,12 +5,9 @@ Recounts for the numbers audit of 2026-12-29 (audits/numbers-audit-outside-resul
 Read-only. It reads the per-trial archives and the response files and prints counts that no
 archived output states. It writes nothing and calls no model.
 
-Usage, from the repository root:
+Usage, from the repository root, with one of the words timeline, no-decision, no-decision-where,
+docs, skim-key, responses, paired-rules, manifests, pilot-seed or tally:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py timeline
-  uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py no-decision
-  uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py docs
-  uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py skim-key
-  uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py responses
 """
 from __future__ import annotations
 
@@ -207,7 +204,9 @@ def pilot_seed() -> None:
     def draws(seed: int, n: int = 8) -> list[int]:
         return [random.Random(f"{seed}:{i}").randrange(12) + 1 for i in range(n)]
 
-    for seed in (20260703, 20261011, 20261201, 20261209, 20270239):
+    # Seeds of runs on the twelve-document corpus only. The validation runs (seed 20261011) draw
+    # from a six-document corpus, so this function does not describe them.
+    for seed in (20260703, 20261201, 20261209, 20270239):
         print(f"seed {seed}: first eight documents {draws(seed)}")
     four_four = [s for s in range(20270101, 20270240)
                  if len(set(draws(s))) == 8 and sum(d <= 6 for d in draws(s)) == 4]
@@ -215,8 +214,32 @@ def pilot_seed() -> None:
     print(f"of those, without document 10: {[s for s in four_four if 10 not in draws(s)]}")
 
 
+def tally() -> None:
+    """The count of numerals per file that the report's table gives."""
+    import re
+
+    pat = re.compile(r"(?<![A-Za-z_\-/.])[+-]?\d[\d,]*(?:\.\d+)?(?:/\d+)?%?")
+
+    def count(path: Path, lo: int | None = None, hi: int | None = None) -> int:
+        lines = path.read_text().splitlines()
+        if lo:
+            lines = lines[lo - 1:hi]
+        return len(pat.findall("\n".join(lines)))
+
+    print(f"README.md lines 13 to 119: {count(REPO / 'README.md', 13, 119)}")
+    total = 0
+    for f in sorted((REPO / "predictions").glob("*.md")):
+        n = count(f)
+        total += n
+        print(f"predictions/{f.name}: {n}")
+    print(f"predictions/ in all: {total}")
+    print(f"HANDOFF.md: {count(REPO / 'HANDOFF.md')}")
+    note = REPO / "audits" / "no-decision-options-2026-12-28.md"
+    print(f"{note.name}: {count(note) if note.exists() else 'not in this checkout; it is untracked in the main one'}")
+
+
 if __name__ == "__main__":
-    cmds = {"pilot-seed": pilot_seed, "timeline": timeline, "no-decision": no_decision, "docs": docs, "skim-key": skim_key, "responses": responses,
+    cmds = {"tally": tally, "pilot-seed": pilot_seed, "timeline": timeline, "no-decision": no_decision, "docs": docs, "skim-key": skim_key, "responses": responses,
             "no-decision-where": no_decision_where, "paired-rules": paired_rules, "manifests": manifests}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit("usage: numbers_audit_recount.py " + "|".join(cmds))
