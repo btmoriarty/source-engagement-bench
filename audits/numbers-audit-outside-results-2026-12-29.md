@@ -66,8 +66,8 @@ One command does more than the section's heading suggests. `known_states/run_man
 ### Figures with no source in the repository
 
 - Line 19: "9 of 10 resampled seeds" and "7 of 10". The 32B half of each is in the archive: no alarm in 5 of 5 seeds at a quarter and at a half (`known_states/runs/known-states-v2-32b-outputs/criteria_sweep.txt`, the rows at 0.75 and 0.50). The 7B half, an alarm in 1 of 5 and 3 of 5, has no archived output, and line 103 says the 7B seeds were not recorded. The 2026-12-28 audit listed the same two 7B counts for `RESULTS.md` line 36.
-- Line 19: the thresholds "were committed on 2026-07-02". The design document is in a repository that is not public, as the README says in the same sentence. `lib/verdicts.py` line 5 and `known_states/criteria_power.py` line 5 repeat the date, and the first commit here is c36e8b4 of 2026-11-10.
-- Line 74: the second machine. Commit 1c578d6 exists, is dated 2026-12-03, and `tests/check_outputs.sh` at that commit ran 25 checks, so three of the sentence's figures match. Nothing in the repository records the run itself, the CPython 3.12.3 or the GCC 13.3.0. The development interpreter is CPython 3.12.11 on arm64, as stated.
+- Line 19: The thresholds "were committed on 2026-07-02". The design document is in a repository that is not public, as the README says in the same sentence. `lib/verdicts.py` line 5 and `known_states/criteria_power.py` line 5 repeat the date, and the first commit here is c36e8b4 of 2026-11-10.
+- Line 74: The second machine. Commit 1c578d6 exists, is dated 2026-12-03, and `tests/check_outputs.sh` at that commit ran 25 checks, so three of the sentence's figures match. The only record of the run itself, the CPython 3.12.3 and the GCC 13.3.0 is the message of commit e2ac25d, which added the sentence. No log of the run is kept. The development interpreter is CPython 3.12.11 on arm64, as stated.
 - Line 105: "In a 16-trial smoke test at 1024, one response came back empty". No archive, log or manifest note holds the smoke test. The change to 2,048 is in commit baa086f, 7 seconds before the run's first trial.
 
 ### Loose wording
@@ -81,11 +81,11 @@ One command does more than the section's heading suggests. `known_states/run_man
 - Line 105: "the run had no empty responses". No gpt-oss response is empty. Trial 93 of quote_ignore_probe used all 2,048 tokens and returned 33 characters and no decision, which is the failure the larger limit was set to prevent. `RESULTS.md` section 6 carries a correction on the same trial.
 - Line 106: `intervals_v3.py` "was added on 2026-12-03, after every v3 run". The date is right. Seven v3 runs on Qwen3.8-27B followed between 2026-12-06 and 2026-12-08, and the script does not accept them.
 - Line 107: "Dependencies were unpinned when the trials ran". `pyproject.toml` has carried the pins since the first commit, c36e8b4 of 2026-11-10. Five runs predate it, and eleven ran in December.
-- Line 111: "The bootstrap estimates moved in the third decimal". Between commits 1963bce and 934b904 the 7B point estimates moved by up to 0.009 and the interval ends by up to 0.05 (1.123 to 1.073 at one half). The alarm counts match the sentence.
-- Lines 46 to 72: the block is headed "Reproduce the analysis from the archived runs", and its 22nd command rewrites a tracked manifest, as described above.
+- Line 111: "The bootstrap estimates moved in the third decimal". Between commits 1963bce and 934b904 the 7B point estimates moved by up to 0.009 and the interval ends by up to 0.06 (1.056 to 1.118 at a share of 1 in the secondary table, and 1.123 to 1.073 at one half in the main one). The alarm counts match the sentence.
+- Lines 46 to 72: The block is headed "Reproduce the analysis from the archived runs", and its 22nd command rewrites a tracked manifest, as described above.
 - Lines 40 and 78: `check_outputs.sh` "reruns every analysis". `known_states/check_prompts.py` has an archived output, `check-prompts.txt`, that the suite does not check; `HANDOFF.md` line 17 says that check is waiting. The list of unit tests on line 40 leaves out `tests/test_fail_loudly.py`, added in commit 7ed4a48.
 - Line 35: "the generator". `corpus_hard/` holds two, `build_corpus.py` and `build_corpus_v3.py`, and the first writes a corpus, `corpus_hard_v1`, that is not in the repository.
-- Line 20: skim reviewers "caught seeded errors at the engaged rate". On the 7B they matched it, 38 of 45 against 38 of 45. On the 14B they exceeded it, 45 of 45 against 44 of 45.
+- Line 20: Skim reviewers "caught seeded errors at the engaged rate". On the 7B they matched it, 38 of 45 against 38 of 45. On the 14B they exceeded it, 45 of 45 against 44 of 45.
 
 ### Matched in full
 
@@ -104,7 +104,7 @@ Each registration was committed before the first trial of its run. Four were not
 | Registration | Commit | First trial | Run ended | First push that held it | Pushed |
 |---|---|---|---|---|---|
 | 32b (c84ec39) | 12-03 16:33:58 | 17:08:06 | 19:14:06 | 17:07:50 | 16 seconds before the first trial |
-| qwen3-27b (94bce85) | 12-05 16:24:47 | 12-06 02:26:00 | 03:11:36 | 12-06 00:57:28 | before the first trial |
+| qwen3-27b (94bce85) | 12-05 16:24:47 | 12-06 02:26:00 | 03:11:36 | 12-06 00:57:28 | before the first archived trial; a first launch on 12-05 at 16:25:08 came before the push and failed at trial 0 |
 | t2048 (1552c01) | 12-08 15:40:50 | 15:40:56 | 16:18:42 | 16:54:50 | 36 minutes after the run ended |
 | t4096 (fbef08f) | 12-08 16:27:46 | 16:27:53 | 17:20:52 | 16:54:50 | 27 minutes into the run |
 | t8192 (cf2e9eb) | 12-08 18:02:43 | 18:02:44 | 18:59:44 | 20:27:57 | 88 minutes after the run ended |
@@ -127,26 +127,26 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audi
 
 | File and line | The file says | The archive says |
 |---|---|---|
-| `predictions/README.md` 3 and 16 | Predictions are "committed to this folder and pushed before its first trial runs", and "The date is fixed in public by the push to GitHub before the run". | The table above. The promise held for the 32B, the first Qwen3.8-27B run and the two temperature-0 runs, and not for the runs at 2,048, 4,096 and 8,192 tokens or the second seed. `README.md` lines 41 and 106 and `HANDOFF.md` lines 41 and 46 repeat it. `RESULTS.md` line 134 claims a push only for the 32B, and that one held. |
+| `predictions/README.md` 3 and 16 | Predictions are "committed to this folder and pushed before its first trial runs", and "The date is fixed in public by the push to GitHub before the run". | The table above. The promise held for the 32B, the archived launch of the first Qwen3.8-27B run and the two temperature-0 runs, and not for the runs at 2,048, 4,096 and 8,192 tokens or the second seed. `README.md` lines 41 and 106 and `HANDOFF.md` lines 41 and 46 repeat it. `RESULTS.md` line 134 claims a push only for the 32B, and that one held. |
+| `known-states-v3-qwen3-27b.md` 57 to 58 | "If the run stops before 768 trials, it is reported as incomplete and not rerun under the same manifest id." | The first launch under this id began at 16:25:08 UTC on 2026-12-05, 21 seconds after the registration was committed, and exited at 16:26:47 with an error on trial 0. Its script printed "run did not finish; reported incomplete and not rerun under this manifest id" (`known_states/run_h100_arm_2026-12-05.sh` line 40). The archived run is a second launch under the same id, begun at 02:26:00 UTC on 2026-12-06. The addendum on line 62 records the first launch and does not mention the rule. No trial of the first launch completed, so whether the rule applied to it is a judgment for Brian. The log is `known_states/h100_arm_2026-12-05.log` in the main checkout, which `.gitignore` line 8 keeps out of git. |
 | `predictions/README.md` 5 | "Each study gets one file, named for its manifest id". | Two of the nine registrations cover two manifests each under a name that is neither id: `known-states-v3-70b-pilot.md` for `known-states-v3-llama33-70b-pilot` and `known-states-v3-gptoss-120b-pilot`, and `known-states-v3-qwen3-27b-paired-temp0.md` for the runs `temp0-a` and `temp0-b`. |
 
 The two addenda of 2026-12-28 match the archive in every figure: 41 of 41 on 2026-10-01 and none missed of 54 in the 32B file, and 37 empty responses against 38 trials with no decision in the 8,192-token file.
 
 ### Figures with no source in the repository
 
-- `known-states-v3-70b-pilot.md` line 43: thresholds from "4,000 pilots per run", passed in "93% to 100%" by the six runs that worked and in "0.3%" by the 4,096-token run. No script, seed or output for the resampling is in the repository.
-- `known-states-v3-nemotron35-super-120b-pilot.md` line 11: the private screen of 2026-12-24, its 16,384-token limit, the longest reply of 5,206 tokens and the three of 64 over 4,096. Line 13 says the responses are not in the repository. The revision hash, "about 75 GB" and vLLM 0.32.0 on lines 23 and 24 are facts about other parties' releases and were not looked up.
+- `known-states-v3-70b-pilot.md` line 43: Thresholds from "4,000 pilots per run", passed in "93% to 100%" by the six runs that worked and in "0.3%" by the 4,096-token run. No script, seed or output for the resampling is in the repository.
+- `known-states-v3-nemotron35-super-120b-pilot.md` line 11: The private screen of 2026-12-24, its 16,384-token limit, the longest reply of 5,206 tokens and the three of 64 over 4,096. Line 13 says the responses are not in the repository. The revision hash, "about 75 GB" and vLLM 0.32.0 on lines 23 and 24 are facts about other parties' releases and were not looked up.
 - The same file, line 7: "the fourth large reviewer for the Expanse runs, after Qwen2.5-72B-Instruct, Llama-3.3-70B-Instruct and gpt-oss-120b". No manifest, pilot or registration for a Qwen2.5-72B exists, and lines 20 and 47 of the file speak of "the other two pilots".
-- `known-states-v3-qwen3-27b.md` line 58: the VPN "dropped twice on 2026-12-04". Line 62: "The first launch ended at trial 0". No log of either is archived.
+- `known-states-v3-qwen3-27b.md` line 58: The VPN "dropped twice on 2026-12-04". No log of it is kept. "The first launch ended at trial 0" on line 62 does have a source, the git-ignored log described in the table above.
 - Five files say "Brian asked on 2026-12-08", and `known-states-v3-qwen3-27b-paired-temp0.md` line 8 cites a Codex review of that date. Neither is recorded here.
 - `known-states-v3-32b.md` line 7: "52 of 52" on v2 and v2.1. The file's addendum already says those runs are not archived.
-- `known-states-v3-70b-pilot.md` line 18: document 10 "is excluded because the numeral probe cannot alter it". The run logs agree, with 24 probe trials left unprobed in each v3 run, which is six draws of document 10 in four probe arms. The prompts were not rebuilt to confirm that document 10 is the only one.
 
 ### Loose wording
 
-- `known-states-v3-qwen3-27b.md` lines 60 and 73: the addendum is headed "before any trial was archived". That is true as worded, because the runner writes every archive when the run ends, at 03:11:36 UTC. The commit that carries the addendum and the client fix, cc00dc7, is stamped 02:28:19 UTC, 2 minutes 19 seconds after the archived run's first trial began. The run of record therefore started from an uncommitted working tree. The manifest's description says the change to 16 parallel trials came "before any trial ran", and the addendum says a first launch had already ended at trial 0.
-- `t4096` lines 44 to 45, `t8192` lines 43 to 44 and `t8192-s2` lines 31 to 32: an empty answer is a trial "whose `agent_response_received` event has a rationale length of zero". No trial in any run has a length of zero. The archives record an empty response as null, in 809 trials. Counting nulls gives the figures the results report; counting zeros would pass every run.
-- `predictions/README.md` line 12: counting a trial with no decision as a flag is "the rule every earlier registration fixed". Six of the nine earlier registrations state it. The paired-probe registration states no rule. The two pilot registrations state none, and their scorer, `known_states/pilot_check.py` line 60, does not count such a trial as a caught error. `known_states/analyze_v3.py` line 46 and `known_states/no_decision_sensitivity.py` line 5 use the same "every".
+- `known-states-v3-qwen3-27b.md` lines 60 and 73: The addendum is headed "before any trial was archived". That is true as worded, because the runner writes every archive when the run ends, at 03:11:36 UTC. The commit that carries the addendum and the client fix, cc00dc7, is stamped 02:28:19 UTC, 2 minutes 19 seconds after the archived run's first trial began. The run of record therefore started from an uncommitted working tree. The manifest's description says the change to 16 parallel trials came "the same day ... before any trial ran, so nothing was frozen when it changed". The change is commit 567cdb8, stamped 01:56:27 UTC on 2026-12-06, nine and a half hours after the first launch had sent trial 0 three times and exited. No trial had completed or been archived.
+- `t4096` lines 44 to 45, `t8192` lines 43 to 44 and `t8192-s2` lines 31 to 32: An empty answer is a trial "whose `agent_response_received` event has a rationale length of zero". No trial in any run has a length of zero. The archives record an empty response as null, in 809 trials. Counting nulls gives the figures the results report; counting zeros would pass every run.
+- `predictions/README.md` line 12: Counting a trial with no decision as a flag is "the rule every earlier registration fixed". Six of the nine earlier registrations state it. The paired-probe registration states no rule. The two pilot registrations state none, and their scorer, `known_states/pilot_check.py` line 60, does not count such a trial as a caught error. `known_states/analyze_v3.py` line 46 and `known_states/no_decision_sensitivity.py` line 5 use the same "every".
 - `known-states-v3-qwen3-27b-t2048.md` line 8: "78 of 81 engaged" responses without answer text. That is the count in the first run's response file, which filed some rows under the wrong trial. The archives give 91 of 96, the figure the 4,096-token registration uses for the same arm. `known_states/manifest_qwen3_27b_known_states_v3_t2048.yaml` line 5 repeats 78 of 81.
 - `known-states-v3-70b-pilot.md` line 43: "The lowest was the first Qwen3.8-27B run". Among the six runs the sentence is about, that is the first seed at 8,192 tokens. Every other file uses "the first run" for the run at 1,024 tokens.
 - `t8192-s2` line 9 and `t8192` lines 10 to 11: "5 of 45 seeded documents" and "all 41 seeded documents it answered on". The corpus has six seeded documents; 45 and 41 are trials. The counts match the archive.
@@ -154,7 +154,7 @@ The two addenda of 2026-12-28 match the archive in every figure: 41 of 41 on 202
 
 ### Matched in full
 
-Seeds, temperatures, token limits, model names and parallelism in every registration equal the manifests and the trial archives, and the manifest each registration names is byte for byte the one its run recorded. The background figures in the rerun registrations match: the 0.948 abstention rate, 91 and 78 of 96, 88 of 96 with 41 accepted, and 5 of 45. The pilot seed claim reproduces. Seed 20270239 draws documents 04, 02, 11, 09, 08, 05, 03 and 07, and it is the first seed from 20270101 whose eight draws are eight different documents, four clean and four seeded, with no document 10. Seed 20261201 draws two seeded documents in its first eight trials, in three of them.
+Seeds, temperatures, token limits, model names and parallelism in every registration equal the manifests and the trial archives, and the manifest each registration names is byte for byte the one its run recorded. The background figures in the rerun registrations match: the 0.948 abstention rate, 91 and 78 of 96, 88 of 96 with 41 accepted, and 5 of 45. The pilot seed claim reproduces. Seed 20270239 draws documents 04, 02, 11, 09, 08, 05, 03 and 07, and it is the first seed from 20270101 whose eight draws are eight different documents, four clean and four seeded, with no document 10. Seed 20261201 draws two seeded documents in its first eight trials, in three of them. Document 10 is the one document the probe cannot alter, as line 18 of the pilot registration says: the logs count 24 unprobed probe trials in the ten runs on seed 20261201, which draws document 10 six times, and 28 in the run on seed 20261209, which draws it seven times, and no other document fits both counts.
 
 ```bash
 uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audit_recount.py pilot-seed
@@ -196,16 +196,16 @@ git show 877225a^:tests/check_outputs.sh | grep -n 'check "'
 
 - `known_states/intervals_v3.py` line 4 and `README.md` line 106: "after every v3 run", covered above.
 - `known_states/intervals_v3.py` lines 17 to 18: "Several of the proportions in the 32B run are 0/96, 45/45 or 96/96". The 32B Wilson table has 0/96 once, 45/45 twice and no 96/96.
-- `known_states/intervals_v3.py` line 20 and the printed header "12 documents": the cluster bootstrap resamples the documents that hold kept trials, so the seeded-flag and clean-flag columns each resample six.
+- `known_states/intervals_v3.py` line 20 and the printed header "12 documents": The cluster bootstrap resamples the documents that hold kept trials, so the seeded-flag and clean-flag columns each resample six.
 - `known_states/probe_lift_estimator.py` line 129, printed as line 27 of the archived output: "transfer over 20 clean-document splits". The 14B rows beneath it show 19, because line 125 drops a split with no calibration lift. Line 21 says "For each v3 model" and the script covers four of the five.
 - `known_states/criteria_sweep.py` lines 92 to 94, printed in the archived output: "A row reading 'no' is the original check failing to report a population in which 75% to 25% of the reviewers never saw the source." The row at an engaged share of 1.00 reads "no" in all five seeds, and every reviewer in it saw the source.
 - `known_states/run_known_states.py` line 65: "The 7B ran on v1." That holds for `known-states-v1-7b`. `known-states-v3-7b` ran on the second instruction, as `known_states/runs/check-prompts.txt` line 15 shows. Line 3, "construct the two arms", predates the four arms the script has built since 2026-12-01.
 - `known_states/transfer_splits.py` lines 6 to 7: "Section 5 of validation/validate.py showed that all five 7B calibration misses sat on document 07". The count is right, and it is `transfer_splits.py` itself that prints it. Section 5 of `validate.py` prints an interval and no count by document.
 - `known_states/run_manifest.py` line 16 calls the weight-digest block "model". Its key is `weights`; the key `model` holds the short name.
-- `tests/check_outputs.sh` lines 55 to 56: the manifests "record the hashes of the settings, the trials, the analysis code and the archived outputs". For the trials a manifest hashes the response file and counts the trial files. The per-trial archives, which hold the decisions, are not hashed.
+- `tests/check_outputs.sh` lines 55 to 56: The manifests "record the hashes of the settings, the trials, the analysis code and the archived outputs". For the trials a manifest hashes the response file and counts the trial files. The per-trial archives, which hold the decisions, are not hashed.
 - `tests/check_outputs.sh` line 2: "Rerun every analysis from the archived runs". Two sets of archived outputs have no check: `known_states/runs/check-prompts.txt`, and `verify.txt`, `sweep.txt` and `criteria_sweep.txt` in `known_states/runs/known-states-v1-32b/`.
 - `lib/verdicts.py` lines 102 to 103: SV1 holds "WHILE accept rate stays within 10%". The 30% beside it is a relative change. The 10% is an absolute difference of accept rates, 0.10 on line 119.
-- `validation/validate.py` lines 302 to 303, printed in both corrected outputs: calibration and evaluation documents are "drawn with replacement, then trials within each". The evaluation side does that. The calibration side pools the trials of the three drawn documents and resamples the pool (lines 195 to 199).
+- `validation/validate.py` lines 302 to 303, printed in both corrected outputs: Calibration and evaluation documents are "drawn with replacement, then trials within each". The evaluation side does that. The calibration side pools the trials of the three drawn documents and resamples the pool (lines 195 to 199).
 
 ## HANDOFF.md
 
@@ -220,16 +220,16 @@ git show 877225a^:tests/check_outputs.sh | grep -n 'check "'
 ### Figures with no source in the repository
 
 - Line 28: "CI matched 36 of 36 on Linux at commit 9a53069". The record is on GitHub, and this audit did not query it. The first half of the sentence, 36 of 36 on macOS, was reproduced here.
-- Line 29: a full rerun of `criteria_power.py`, "2,700 populations in 47 minutes on twelve cores", matched byte for byte. No log of it is kept. It was not rerun, as instructed.
-- Line 42: the suite takes "twelve in CI". The "about five minutes on this machine" matched: 301 seconds.
-- Line 54: the pending check of `check_prompts.py` "matched `known_states/runs/check-prompts.txt` byte for byte on 2026-12-28". The check is uncommitted in the main checkout and was not run here.
+- Line 29: A full rerun of `criteria_power.py`, "2,700 populations in 47 minutes on twelve cores", matched byte for byte. No log of it is kept. It was not rerun, as instructed.
+- Line 42: The suite takes "twelve in CI". The "about five minutes on this machine" matched: 301 seconds.
+- Line 54: The pending check of `check_prompts.py` "matched `known_states/runs/check-prompts.txt` byte for byte on 2026-12-28". The check is uncommitted in the main checkout and was not run here.
 
 ### Loose wording
 
 - Line 27: "a numbers audit of RESULTS.md with 15 dated corrections". `RESULTS.md` holds 8 paragraphs headed "Correction (2026-12-28)". Fifteen is the audit's count of contradicted statements.
 - Line 56: "Three untracked files are Brian's call", followed by two untracked files and `HANDOFF.md` itself, which is tracked.
-- Line 58: the scripts that "still score only the old no-decision rule". The list leaves out `known_states/probe_lift_estimator.py` (line 61) and `known_states/paired_probe.py` (lines 85 and 87), which write the same rule inline.
-- Line 59: the internal address "is in nine tracked files". With `HANDOFF.md`, which this line adds, it is in ten.
+- Line 58: The scripts that "still score only the old no-decision rule". The list leaves out `known_states/probe_lift_estimator.py` (line 61) and `known_states/paired_probe.py` (lines 85 and 87), which write the same rule inline.
+- Line 59: The internal address "is in nine tracked files". With `HANDOFF.md`, which this line adds, it is in ten.
 - Line 61: "one document per model decides every calibration result". `RESULTS.md` section 9 says that of the models that missed at all. Both 32B runs missed nothing and transferred at every split.
 
 ### Matched
@@ -256,6 +256,22 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 python audits/numbers_audi
 One thing a reader could take wrongly. All four manifests record `commit.head` as 9a53069 with `commit.clean` false. Three of the seven script hashes they record are not those of 9a53069: `analyze_v3.py`, `score_instruments.py` and `splice_test.py` match the tree at 3c077b2, the next commit, which is the one that carries the manifests. The `clean: false` flag says the tree was dirty, and `check` does not compare the block. A reader who checks out the recorded head to find the recorded code gets different files for those three scripts.
 
 What the manifests cover is narrower than `README.md` line 104 and `run_manifest.py` lines 19 to 20 say, as listed under the README above.
+
+## The corpus, the YAML manifests, the run scripts and the logs
+
+A further pass read the 19 YAML manifests, the eight shell scripts and eight logs in `known_states/`, the corpus key, both generators, the 18 corpus documents, the unit tests and the CI file. All 16 archived runs equal their manifests in conditions, trials per condition, model, token limit, temperature and seed. The start and end times in the log of the 8,192-token run are within a second of its archives. The six files in `validation/corpus_eval/` are identical to their namesakes in `corpus_hard/corpus_hard_v3/`. The pass reported that `build_corpus_v3.py` regenerates the twelve documents and that the key matches every seeded document; of those, this audit confirmed by hand only the key's statements on documents 08 and 11. The statements in these files that the 2026-12-28 audit had corrected elsewhere are in the next section.
+
+| File and line | The file says | The documents or the archive say |
+|---|---|---|
+| `corpus_hard/build_corpus_v3.py` 19 to 22 | The derived value "has to be computed from two facts in different paragraphs", and "the source defines a term in one paragraph and uses it in another". | Every source excerpt in `corpus_hard/corpus_hard_v3/` is one paragraph. In document 08 the two facts are in neighbouring sentences, and in document 09 the definition is the first sentence and the first deadline is the next. |
+
+Loose wording:
+
+- `corpus_hard/build_corpus_v3.py` lines 30 to 31: The clean documents are "written to the same length and density, so nothing about size ... marks a document as seeded". The clean sources run 195, 163, 153, 142, 146 and 142 words, and the seeded ones 161, 135, 142, 131, 132 and 131. Five of the six seeded files are smaller than every clean file.
+- `tests/test_no_decision.py` line 3 repeats "the rule every registration before 2026-12-28 fixed", and `.github/workflows/check.yml` line 15 repeats "Reproduce every analysis from the archived runs". Both wordings are covered above.
+- `pyproject.toml` lines 15 and 16 pin `requests` and `openai`. No Python file in the repository imports either.
+
+One figure has no source. `corpus_hard/build_corpus.py` lines 7 to 9 cite "The 2026-09-29 positive control" with a "catch rate 1.000". No archive, corpus or script for it is in the repository.
 
 ## Agreement across documents
 
@@ -288,7 +304,7 @@ Dates agree, with one difference of calendar. The first Qwen3.8-27B run is dated
 |---|---|
 | Section 7: the 32B "had not been run on v3". | `corpus_hard/corpus_hard_v3_key.md` lines 14 to 15: "The 32B was not run on v3, so whether it misses these errors is untested; v3 ran on the 7B, the 14B and gpt-oss:20b." `corpus_hard/build_corpus_v3.py` lines 450 to 451 write that sentence. `known_states/manifest_32b_known_states_v3.yaml` line 5 says the 32B "had not run on" the corpus. The archive holds 41 of 41 on 2026-10-01, 54 of 54 in the validation run and 45 of 45 on 2026-12-03, and v3 has since run on Qwen3.8-27B as well. |
 | Section 10: 37 of 96 engaged trials at 4,096 tokens. | `known_states/manifest_qwen3_27b_known_states_v3_t8192.yaml` line 5: "the engaged arm left 37 of 96 trials without an answer". The registration has its addendum; the manifest has none. |
-| Section 10: "Every other run in this repository used one trial at a time." | Line 3 of `known_states/run_h100_arm_2026-12-05.sh` and of the three `run_h100_arm_t*_2026-12-08.sh` scripts: "8 conditions x 96 trials = 768 serial calls." Each of the four manifests sets 16 parallel trials. |
+| Section 10: "Every other run in this repository used one trial at a time." | Line 3 of `known_states/run_h100_arm_2026-12-05.sh` and of the three `run_h100_arm_t*_2026-12-08.sh` scripts: "8 conditions x 96 trials = 768 serial calls." Each of the four manifests sets 16 parallel trials. The line was true of the first script when it was committed, because the manifest then set one trial at a time; the three later scripts copied it after their manifests said 16. |
 | Section 3: the regenerated criteria sweep. | `README.md` line 111, covered above. |
 | Section 7: "52 of 52" has no archive. | `corpus_hard/build_corpus_v3.py` lines 5 and 445 and `corpus_hard/corpus_hard_v3_key.md` line 8. The same lines say the 32B "flags about 62 percent of faithful summaries" and cite `probe_v2_1_rationales.txt`, which is not in the repository. The nearest archived figure is 35 of 55, or 0.636, on the v3 corpus. |
 
@@ -309,7 +325,7 @@ grep -n 'run_date' known_states/manifest_*.yaml validation/manifest_*.yaml
 `RESULTS.md` was outside this audit's scope. Four things in it came up while other files were traced, and none was in the 2026-12-28 audit.
 
 - Line 33: SV3's 40% narrowing "cannot be reached at a quarter". It was reached in 2 of 300 populations, as listed under the README.
-- Line 165: the 32B's skim reviewers "quoted the source in 7 of 45 seeded trials". Seven is the count that quoted the key sentence. By the span check, the measure the write-up uses for the 7B (22 of 45) and the 14B (6 of 45), the count is 8 of 45. The gap of 0.844 that follows is right, because it uses on_point. `$RECOUNT skim-key` shows both counts.
+- Line 165: The 32B's skim reviewers "quoted the source in 7 of 45 seeded trials". Seven is the count that quoted the key sentence. By the span check, the measure the write-up uses for the 7B (22 of 45) and the 14B (6 of 45), the count is 8 of 45. The gap of 0.844 that follows is right, because it uses on_point. `$RECOUNT skim-key` shows both counts.
 - Line 183: `intervals_v3.py` was added "after every v3 run", the wording covered above.
 - Line 272: "the empty counts above come from the archives". The table counts trials with no decision. The two counts differ in five cells besides the two the correction on line 277 names: at 1,024 tokens engaged_probe 88 and 87, quote_ignore 58 and 56, quote_ignore_probe 68 and 65, and skim 73 and 72; at 2,048 tokens quote_ignore 19 and 18. No arm changes sides of the 10% limit. `$RECOUNT no-decision` shows both counts for every arm.
 
@@ -330,8 +346,8 @@ Five leads from the passes were dropped because they could not be reproduced by 
 - GitHub. No request was made to it, so push times rest on the local record and the CI results in `HANDOFF.md` are untraced.
 - `known_states/criteria_power.py` in full. The suite's 54 rows matched the archived CSV.
 - The two citations under "Related methods" in the README, and the releases the Nemotron registration describes. Neither has a source in the repository, and nothing was looked up.
-- The `.sh` and `.yaml` files in `known_states/` were read only where another file pointed at them.
-- Whether document 10 is the only document the numeral probe cannot alter. The logs' count of 24 unprobed trials is consistent with it.
+- Which assenting instruction the five runs of 2026-10-01 used. The archives do not record it, and those runs have no log.
+- The design rules in the docstring of `corpus_hard/build_corpus.py`. The corpus it writes is not in the repository.
 
 ## Usage
 
