@@ -2,7 +2,7 @@
 
 Date: 2026-12-29. Branch: `landscape-scan`.
 
-This file compares the benchmark with the ten works the landscape scan found closest to it. For each one the paper itself was read, not the abstract, and the entry says which parts. The numbers are the authors' own and were not reproduced here. Section numbers in the last line of each entry refer to `RESULTS.md`.
+This file compares the benchmark with the ten works the landscape scan found closest to it. For each one the paper itself was read, not the abstract, and the entry says which parts. The numbers are the authors' own and were not reproduced here. An independent checker compared every number below with the papers on 2026-12-29, and its corrections are applied. Section numbers in the last line of each entry refer to `RESULTS.md`.
 
 The ten were chosen for closeness of method: a state that is known because it was built, an instrument scored against that state, and, where it exists, an attack on the instrument. The first five are closest on the finding that a check of text or of support does not show use of the source, the next two on scoring detectors against induced low effort, the next two on built hidden states and planted items in AI safety, and the last on the estimator. Three further papers that were read in full and did not make the ten are at the end.
 
@@ -30,13 +30,13 @@ The ten were chosen for closeness of method: a state that is known because it wa
 
 arXiv:2611.17161, not peer reviewed. https://arxiv.org/abs/2611.17161. Read: the arXiv HTML, sections 1 to 9 and the Limitations.
 
-**Known state and how it was built.** The state is whether a cited claim came from the retrieved passages or from the model's memory. It is built by intervention: a value that appears in both the answer and the passages, in most cases a year, is replaced throughout the passages with a false one and the question is asked again. An answer that reports the false value used the context, and an answer that repeats the original value used memory. Answers that report neither or both are discarded. The models are five sizes of Qwen2.5-Instruct from 0.5B to 14B and Llama-3.1-8B, on 800 ASQA questions per condition.
+**Known state and how it was built.** The state is whether a cited claim came from the retrieved passages or from the model's memory. It is built by intervention: a numeric value that appears in both the answer and the passages, such as a year, is replaced throughout the passages with a false one and the question is asked again. An answer that reports the false value used the context, and an answer that repeats the original value used memory. Answers that report neither or both are discarded. The models are five sizes of Qwen2.5-Instruct from 0.5B to 14B and Llama-3.1-8B, on 800 ASQA questions per condition.
 
 **Instrument scored.** Ten methods are scored against that label on identical claims: an entailment check of the claim against the passages, leave-one-out and necessity and sufficiency attributions, sentence-level likelihood contrasts, and a contrast of the model's output distribution with and without the context at the disputed token.
 
 **What the evaluation measures.** It measures the rate of claims drawn from memory, the share of those claims that still carry a citation, and each method's AUROC at separating the two kinds of claim.
 
-**Reported result.** Between 1.2% and 15.7% of citable claims came from memory, depending on the model. On the four models above 1.5B, 89% to 100% of those claims carried a citation. The entailment check was at chance on every model (mean AUROC 0.514), and the token-level contrast was best (mean 0.788). Acting on the best detector did not improve the share of claims with truthful provenance on any model. The authors also report that leaving the original value in passage titles had inflated their first rates about twofold.
+**Reported result.** Between 1.2% and 15.7% of citable claims came from memory, depending on the model. On the four models above 1.5B, 89% to 100% of those claims carried a citation. The entailment check was at chance on every model (mean AUROC 0.514), and the two token-level contrasts were best (means 0.788 and 0.789). Acting on the best detector did not improve the share of claims with truthful provenance on any model. The authors also report that leaving the original value in passage titles had inflated their first rates about twofold.
 
 **What the benchmark does that this work does not.** The benchmark's documents are fictional, so a reviewer has no memory of them to fall back on, and the state it builds is whether the reviewer had the source at all. It attacks its instruments with a splice, which this work does not attempt, and it turns the perturbation into an estimator of the engaged share with intervals by document.
 
@@ -58,7 +58,7 @@ arXiv:2612.27710, not peer reviewed. https://arxiv.org/abs/2612.27710. Read: the
 
 **What the benchmark does that this work does not.** The benchmark builds the reviewer's state and not only the document's, so it can show a reviewer who never had the source passing a quote check. It also runs a targeted attack and a random one and compares them, where this paper reports the exposure and does not run the attack as a separate arm.
 
-**What this work does that the benchmark does not.** It compares its coders with outside expert labels, it tests false credits on known negatives item by item, and it reads the failed cells by hand instead of reporting a rate. The benchmark's span-check failures have not been read that way.
+**What this work does that the benchmark does not.** It compares its coders with outside expert labels, it tests false credits on known negatives item by item, and it breaks down the failed cells one by one, with a script and a model's reading and no human check, instead of reporting a rate from them. The benchmark's span-check failures have not been broken down that way.
 
 **Relation to the results.** Sections 4, 5 and 12 are repeated by it in a different task. A quote that verifies against the source is not evidence that the scorer used the right part of the source, which is what the on-point check was built to catch, and a check built on a canonical sentence is passed by pasting the sentence, which is the answer-key splice. Its finding that quote verification lowered agreement with experts extends the benchmark's result that the span check misses reviewers who read without quoting.
 
@@ -66,7 +66,7 @@ arXiv:2612.27710, not peer reviewed. https://arxiv.org/abs/2612.27710. Read: the
 
 arXiv:2610.15938, not peer reviewed. https://arxiv.org/abs/2610.15938. Read: pages 1 to 12 of the 50-page PDF, which hold sections 1 to 3.4 and the table that summarizes every result. The later sections were not read.
 
-**Known state and how it was built.** The same judge, with the same model, prompt and decoding, is run in two arms. The blind arm is shown the output and a rubric and is denied what the output was meant to respect: the retrieved passages, the source article, the instruction or the problem statement. The informed arm is shown the same input and that material. The errors are the human annotations that ship with seven public corpora (RAGTruth, WMT-MQM, FRANK, IFEval, HaluEval, LLM-AggreFact and GSM8K) and are not planted by the authors.
+**Known state and how it was built.** The same judge, with the same model, prompt and decoding, is run in two arms. The blind arm is shown the output and a rubric and is denied what the output was meant to respect: the retrieved passages, the source article, the instruction or the problem statement. The informed arm is shown the same input and that material. The ground truth ships with seven public corpora (RAGTruth, WMT-MQM, FRANK, IFEval, HaluEval, LLM-AggreFact and GSM8K): human annotations for most, a program that checks constraints for IFEval, paired hallucinated and correct answers for HaluEval, and an answer key for GSM8K. The authors plant no errors.
 
 **Instrument scored.** The judge's defect report, scored against the corpus annotations. A second instrument with no language model, an entailment graph over output and source, is scored the same way.
 
@@ -90,11 +90,11 @@ arXiv:2612.41116, not peer reviewed. https://arxiv.org/abs/2612.41116. Read: the
 
 **What the evaluation measures.** It measures verdict accuracy under each evidence condition, the share of verdicts that change under each kind of edit, and the abstention rate, with intervals from a bootstrap over tasks.
 
-**Reported result.** Replacing a relevant paper with the source paper raised judge accuracy in 70 of 72 matched comparisons. One judge passed 4.9% of LABBench2's reference answers without the source paper and 52.5% with it. Removing one passage changed 5.0% of verdicts, against 0.3% when the same input was judged again and 0.5% when the passage was paraphrased.
+**Reported result.** Replacing a relevant paper with the source paper raised judge accuracy in 70 of 72 matched comparisons. A fourth judge, an open model run locally, passed 4.9% of LABBench2's reference answers without the source paper and 52.5% with it. Removing one passage changed 5.0% of verdicts, against 0.3% when the same input was judged again and 0.5% when the passage was paraphrased.
 
 **What the benchmark does that this work does not.** The benchmark turns the perturbation into an estimate of the share of reviewers who read, with error rates and intervals, and compares that estimate with text-based checks on the same reviews. It also builds reviewers who had the source and were told to decide without it.
 
-**What this work does that the benchmark does not.** It has two controls the numeral probe lacks: a rerun of the unchanged input, which measures how often a verdict changes with no intervention, and a paraphrase, which changes the wording and keeps the content. It locates the dependence by passage and by the passage's role in the paper. It resamples by task, which is the benchmark's resampling by document with 356 units where the benchmark has six.
+**What this work does that the benchmark does not.** It has two controls the numeral probe lacks: a rerun of the unchanged input, which measures how often a verdict changes with no intervention, and a paraphrase, which changes the wording and keeps the content. It locates the dependence by passage and by the passage's role in the paper. Its intervals resample tasks, or clusters of tasks that share a source paper, within each benchmark, and the largest benchmark has 309 tasks where the benchmark has six seeded documents.
 
 **Relation to the results.** Sections 13 and 16 are extended by it. The benchmark found that temperature 0 was not deterministic on its server, with 75 to 96 of 96 decisions matching between two runs, and this paper's rerun control is the remedy: report the probe's effect against the rate of change under no edit. Nothing in it contradicts the results.
 
@@ -106,15 +106,15 @@ arXiv:2612.41116, not peer reviewed. https://arxiv.org/abs/2612.41116. Read: the
 
 **Instrument scored.** Fourteen statistical indices computed from the answers, among them response time, longstring, within-person consistency and person-fit statistics, and two kinds of planted item, bogus items and instructed-response items.
 
-**What the evaluation measures.** It measures each index's AUC at separating careless from careful respondents, by severity of carelessness, by item keying and by how items are presented, across five experiments.
+**What the evaluation measures.** It measures each index's AUC at separating careless from careful respondents, by severity of carelessness, by item keying and by how items are presented, across five experiments, one of which had a failed manipulation and was not analyzed.
 
-**Reported result.** All but three of the indirect indices beat chance in most conditions, and many matched or beat the planted items. Three bogus items gave AUCs of 0.62 to 0.83 and eight gave 0.89 to 0.98. Response time, longstring and response variability detected fully careless respondents and did worse on, or failed on, partly careless ones. The authors name the instruction as a limit: the induced behavior may only partly match carelessness that occurs unprompted.
+**Reported result.** All but three of the indirect indices beat chance in most conditions, and many matched or beat the planted items. Three bogus items gave AUCs of 0.62 to 0.83 and eight gave 0.89 to 0.98. Longstring and response variability were the weakest indices and failed even on fully careless respondents in one study. Response time, longstring and variability did better on full carelessness than on partial, and the consistency indices were not affected by severity. The authors name the instruction as a limit: the induced behavior may only partly match carelessness that occurs unprompted.
 
 **What the benchmark does that this work does not.** The benchmark's records are written reviews of a source, and its states turn on access to evidence. It builds an informed adversary that passes a given check by construction, and it estimates the share of careless records in a mixed population and tests whether that estimate transfers.
 
 **What this work does that the benchmark does not.** It uses people. It builds a partial state inside one respondent, careful for two thirds and careless for one. It instructs the careless groups to evade detection, so every index is tested against respondents who are trying to pass. And it varies the number of planted items and shows how detection depends on it.
 
-**Relation to the results.** Sections 3 and 11 repeat its pattern in a different medium: indices that detect a full lapse miss a partial one. Its result on three bogus items against eight extends section 9, where the benchmark's six seeded documents left its error rates resting on one item per model. Its limitation is the benchmark's own, stated in the Limits section: a state built by instruction may not match the state that occurs.
+**Relation to the results.** Sections 3 and 11 repeat its pattern in a different medium: some indices that detect a full lapse miss a partial one. Its result on three bogus items against eight extends section 9, where the benchmark's six seeded documents left its error rates resting on one item per model. Its limitation is the benchmark's own, stated in the Limits section: a state built by instruction may not match the state that occurs.
 
 ## 7. Zhang, Pang, Zhu, and Liu (2025). Evaluating LLM-contaminated crowdsourcing data without ground truth
 
@@ -144,13 +144,13 @@ arXiv:2405.05466. https://arxiv.org/abs/2405.05466. Read: the arXiv HTML, sectio
 
 **What the evaluation measures.** It measures the share of the 324 pairs in which a strategy names the right model, using only prompts on which the two models give the same output, so that behavior on the prompt cannot give the answer.
 
-**Reported result.** Noise injection identified 98% of pairs and learning speed 90%. Concept probing reached 71%. Decision speed (47%) and attention to oversight (46%) were at chance. The steering direction worked, and the authors showed it worked no better than noise, so they count it as failed.
+**Reported result.** Noise injection identified 98% of pairs and learning speed 90%. Concept probing reached 71%. Decision speed and attention to oversight were at chance or below it: the paper's summary gives 47% and 46%, and its section on decision speed gives 37%. The steering direction worked, and the authors showed it worked no better than noise, so they count it as failed.
 
 **What the benchmark does that this work does not.** The benchmark's states are properties of a review, the kind of record an organization holds, and its instruments need only the review text or the decision. It builds mixed populations and estimates the share in each state, and it attacks its instruments.
 
 **What this work does that the benchmark does not.** It restricts every instrument to inputs where the two states behave alike, which is a stricter test than any the benchmark applies. It also tests whether training against the best detector removes the state, and it sets out how a testbed of this kind could serve as a standard, with a red team that builds fresh states for each test.
 
-**Relation to the results.** Section 5 repeats its pattern in a different medium. The instrument that perturbs and watches the decision did best in both (noise injection there, the numeral probe here), and the instrument that looks for signs of attention did worst in both (attention to oversight there, the span check here). Its rule against tuning on ground truth is one the benchmark follows by registering predictions.
+**Relation to the results.** Section 5 repeats its pattern in a different medium. The instrument that perturbs and watches the decision did best in both (noise injection there, the numeral probe here), and the instrument that looks for signs of attention failed in both (attention to oversight there, the span check here). Its rule against tuning on ground truth is one the benchmark follows by registering predictions.
 
 ## 9. Greenblatt, Shlegeris, Sachan, and Roger (2024). AI control: Improving safety despite intentional subversion
 
@@ -164,15 +164,15 @@ arXiv:2405.05466. https://arxiv.org/abs/2405.05466. Read: the arXiv HTML, sectio
 
 **Reported result.** Auditing the first 2% of problems gave 15% safety. Trusted monitoring gave 62%, untrusted monitoring 79% and trusted editing 92%, with usefulness between 93% and 97%. A monitor told to hide backdoors defeats naive untrusted monitoring completely. Validation on synthetic backdoors restores it, until the red team's monitor tells synthetic inputs from real ones by the presence of themes and names, which dropped safety to 0.83 and 0.77 until the synthetic inputs were made to resemble real ones.
 
-**What the benchmark does that this work does not.** The benchmark separates the reviewer's catch rate from the reviewer's state and asks for instruments that read the state. This paper has one instrument for the monitor's state, its catch rate on planted items, and it implements its trusted human auditor with GPT-4 and treats it as reliable.
+**What the benchmark does that this work does not.** The benchmark separates the reviewer's catch rate from the reviewer's state and asks for instruments that read the state. This paper has one instrument for the monitor's state, its catch rate on planted items, and it implements its trusted human auditor with GPT-4, notes that this auditing is imperfect, and does not model its failure.
 
 **What this work does that the benchmark does not.** It plays the instrument against an adversary who adapts to it over several rounds, it prices each protocol in usefulness, and it treats the whole deployment as a game with a rare catastrophic outcome and not as a rate.
 
 **Relation to the results.** Sections 2, 9 and 12 extend one of its results. The red team's monitor that passes validation by recognizing synthetic inputs is the benchmark's answer-key splice and its failure of transfer in one: error rates measured on planted items hold only if planted items cannot be told from real ones. The paper lists the reliability of human auditing as a problem it did not model, and that is the problem the benchmark addresses.
 
-## 10. Lee, Zeng, Jeong, Sohn, and Lee (2025). How to correctly report LLM-as-a-judge evaluations
+## 10. Lee, Zeng, Jeong, Sohn, and Lee (2026). How to correctly report LLM-as-a-judge evaluations
 
-arXiv:2511.21140, version 4, not peer reviewed. https://arxiv.org/abs/2511.21140. Read: the arXiv HTML, sections 1 to 3, 7 and 8 and the limitations appendix.
+*ICML 2026*. https://arxiv.org/abs/2511.21140. Read: the arXiv HTML of version 4, sections 1 to 3, 7 and 8 and the limitations appendix.
 
 **Known state and how it was built.** The state is the human label on each item. In simulation it is drawn with a known accuracy from 0 to 1 in steps of 0.05, with a judge of fixed specificity 0.7 and sensitivity 0.9. On real data it is the human preference label in Chatbot Arena, split at random into a test set of 90% and a calibration set of 10%, a hundred times.
 
@@ -180,7 +180,7 @@ arXiv:2511.21140, version 4, not peer reviewed. https://arxiv.org/abs/2511.21140
 
 **What the evaluation measures.** It measures the bias of the corrected estimate and the coverage and length of its interval.
 
-**Reported result.** The corrected estimate removed most of the raw estimate's bias on six models, and the 95% interval covered the true value in 95% to 99% of trials. The paper proves that the estimator stays unbiased when the share of correct items differs between calibration and test. It states as a limitation that this rests on the judge's error rates being the same in both sets, and that response length, style or prompt type could break that.
+**Reported result.** The corrected estimate removed most of the raw estimate's bias on six models, and the 95% interval covered the true value in 95% to 99% of trials. The paper shows that the estimator stays unbiased when the share of correct items differs between calibration and test, provided the judge's error rates are known or the same in both, and notes that with estimated rates it can be biased in small samples. It states as a limitation that this rests on the judge's error rates being the same in both sets, and that response length, style or prompt type could break that.
 
 **What the benchmark does that this work does not.** The benchmark tests the assumption this paper states. It calibrates on some documents and evaluates on others, over all 20 splits of its six seeded documents, and finds that the error rates did not carry over on the models that missed any seeded error, because the misses sat on one document.
 

@@ -1170,7 +1170,7 @@ This strand asks whether the text a model cites supports what the model wrote. A
 
 ## The independent citation check
 
-On 2026-12-29, after the list was written, six checkers that had not seen it before each took a range of the file, opened the link for every entry, and compared authors, year, title, venue and the "Does" sentence with the source page. Where a publisher refused automated loading, a checker confirmed the same work through its Crossref, OpenAlex or PubMed record. A seventh checker did the same for `LANDSCAPE.md` and the closest-comparables file.
+On 2026-12-29, after the list was written, six checkers that had not seen it before each took a range of the file, opened the link for every entry, and compared authors, year, title, venue and the "Does" sentence with the source page. Where a publisher refused automated loading, a checker confirmed the same work through its Crossref, OpenAlex or PubMed record. A seventh checker did the same for `LANDSCAPE.md` and the closest-comparables file, and also compared every number those two files attribute to an outside work with the work itself. Its twenty corrections are applied in those files.
 
 The checkers covered all 357 entries. They flagged 47 and found none that could not be confirmed to exist as cited. With the smaller points they raised as optional, 53 entries were changed, and the changes are applied above:
 
