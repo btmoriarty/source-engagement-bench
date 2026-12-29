@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Known states v3: interval estimates for the proportions analyze_v3.py reports as point
-estimates. Added 2026-12-03, after every v3 run.
+estimates. Added 2026-12-03, after the four v3 runs archived by then (7B, 14B, gpt-oss, 32B).
 
 This is a separate script, not an edit to analyze_v3.py, for two reasons. The predictions
 committed before the first trial fixed the analysis, and the 32B prediction said the scripts
@@ -44,7 +44,7 @@ from validate import wilson  # noqa: E402
 from analyze_v3 import ARMS, LEVELS, RUNS, load  # noqa: E402
 
 BOOT = 20000
-SEED = 20261205  # not one of analyze_v3.SEEDS, so no population here repeats one of its draws
+SEED = 20261205  # also the fifth of analyze_v3.SEEDS
 
 # the three proportions analyze_v3.py reports per arm, as (label, score, keep)
 SCORES = (
