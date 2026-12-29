@@ -126,7 +126,10 @@ def main() -> int:
             summary.append((model, pi, len(e), int(np.sum(np.abs(e) > 0.10)), float(np.median(np.abs(e))),
                             float(e[np.argmax(np.abs(e))]) if len(e) else np.nan))
         print()
-    print("transfer over 20 clean-document splits: splits with |error| > 0.10, median |error|, largest error")
+    # The splits column counts the splits that have a calibration lift; a split with none is
+    # left out, so a model can show fewer than 20. The line said "over 20" before 2026-12-29.
+    print("transfer over the clean-document splits with a calibration lift, 20 at most: "
+          "splits with |error| > 0.10, median |error|, largest error")
     print(f"  {'model':>7} {'pi':>5} {'splits':>6} {'|err|>0.10':>10} {'median':>7} {'largest':>8}")
     for model, pi, k, big, med, worst in summary:
         print(f"  {model:>7} {pi:5.2f} {k:6d} {big:10d} {med:7.3f} {worst:+8.3f}")
