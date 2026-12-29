@@ -282,16 +282,29 @@ def test_resampled_calibration_redraws_each_calibration_set_at_its_own_size():
     assert len(sizes) == 2 * 4 * len(validate.LEVELS)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Defect, statistics review 2026-12-29: sweep reports the mean of the resampled estimates as "
-    "pi_hat. With calibration resampled, that mean sits above the Rogan-Gladen estimate at the "
-    "measured alpha and beta, because 1 / (1 - alpha - beta) is convex. RESULTS section 2 prints "
-    "1.387 for the 7B at share 1, where the estimate at the measured rates is 1 / 0.737 = 1.357."))
 def test_pi_hat_under_resampled_calibration_should_be_the_estimate_at_the_measured_rates():
+    """Item 1 of the statistics review of 2026-12-29, fixed the same day. sweep reported the mean
+    of the resampled estimates as pi_hat, which sits above the Rogan-Gladen estimate at the
+    measured alpha and beta because 1 / (1 - alpha - beta) is convex: 1.387 for the 7B at share
+    1, where the estimate at the measured rates is 1 / 0.737 = 1.357. The interval still comes
+    from the resampled estimates, so it keeps its width."""
     s1, s0 = one_flagged_population()
     cal_a, cal_e = flagged(0, 19), flagged(14, 19)   # the 7B calibration counts
     _, _, prop = sweep(s1, s0, cal_a, cal_e, np.random.default_rng(14), 4000, 20, propagate=True)
-    assert prop[-1][1] == pytest.approx(1 / (1 - 5 / 19), abs=0.005)
+    assert prop[-1][1] == pytest.approx(1 / (1 - 5 / 19), abs=1e-12)
+    assert prop[-1][3] - prop[-1][2] > 0.5
+
+
+def test_doc_sweep_point_estimate_is_the_estimate_at_the_measured_rates(monkeypatch):
+    """The same correction in the document sweep. Six misses of twelve engaged calibration
+    trials give beta = 0.5, every seeded evaluation trial is flagged, and the estimate at the
+    measured rates is 1 / (1 - 0.5) = 2 whatever documents a draw takes."""
+    monkeypatch.setattr(validate, "LEVELS", (1.0,))
+    cal_e = flagged(0, 6, doc="c1") + flagged(6, 6, doc="c2")
+    cal_a = flagged(0, 6, doc="c1") + flagged(0, 6, doc="c2")
+    s1 = s0 = flagged(1, 1, verified=True, doc="e1")
+    rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(26), 400, 5)
+    assert rows[0][1] == pytest.approx(2.0, abs=1e-12)
 
 
 def test_pi_hat_under_fixed_calibration_is_the_estimate_at_the_measured_rates():

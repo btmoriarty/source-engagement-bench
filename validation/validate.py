@@ -131,14 +131,21 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
     """The estimator targets the verified-engaged share among probed (seeded) items, which is not
     the nominal mixing share when the two pools hold different proportions of seeded trials.
     Corrected 2026-10-01 after the comparison against the nominal share was found to be wrong;
-    both targets are reported."""
+    both targets are reported.
+
+    Corrected 2026-12-29: when calibration is resampled (propagate=True), the point estimate is
+    the estimate at the measured alpha and beta, averaged over the same populations. It was the
+    mean of the resampled estimates, which sits above that value because 1 / (1 - alpha - beta)
+    is convex. The interval is unchanged. Under Jeffreys draws the column is still the mean of
+    the draws."""
     alpha0 = rate([t["flag"] for t in cal_a])
     beta0 = 1 - rate([t["flag"] for t in cal_e])
+    den0 = 1 - alpha0 - beta0
     k_a = sum(bool(t["flag"]) for t in cal_a)
     m_e = sum(not t["flag"] for t in cal_e)
     rows = []
     for pi in LEVELS:
-        est, tgt = [], []
+        est, tgt, obs = [], [], []
         for _ in range(boot):
             if propagate == "jeffreys":
                 alpha = rng.beta(k_a + 0.5, len(cal_a) - k_a + 0.5)
@@ -152,6 +159,8 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
             pop = _mix(s1, s0, pi, rng, n)
             p = rate([t["flag"] for t in pop if t["seeded"]])
             den = 1 - alpha - beta
+            if not np.isnan(p):
+                obs.append(p)
             if np.isnan(p) or abs(den) < 1e-9:
                 continue
             est.append((p - alpha) / den)
@@ -159,9 +168,18 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
         est = np.array(est)
         lo, hi = np.percentile(est, [2.5, 97.5])
         target = float(np.mean(tgt))
-        rows.append((pi, float(est.mean()), float(lo), float(hi), lo <= target <= hi, target,
+        point = _at_measured_rates(obs, alpha0, den0) if propagate is True else float(est.mean())
+        rows.append((pi, point, float(lo), float(hi), lo <= target <= hi, target,
                      lo <= pi <= hi))
     return alpha0, beta0, rows
+
+
+def _at_measured_rates(obs, alpha0: float, den0: float) -> float:
+    """The Rogan-Gladen estimate at the measured calibration rates, averaged over the observed
+    flag rates of the populations a sweep drew."""
+    if not obs or abs(den0) < 1e-9:
+        return float("nan")
+    return float(np.mean([(p - alpha0) / den0 for p in obs]))
 
 
 def _by_doc(trials):
@@ -183,14 +201,20 @@ def _draw(by_doc, docs, rng):
 def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
     """Section 2's propagated sweep with documents as the resampling unit. Section 2 resamples
     trials and holds the three calibration and six evaluation documents fixed, so it leaves out
-    how much the error rates and the populations depend on which documents were used."""
+    how much the error rates and the populations depend on which documents were used.
+
+    Corrected 2026-12-29: the point estimate is the estimate at the measured alpha and beta,
+    averaged over the populations drawn, as in sweep. It was the mean of the resampled estimates
+    that had a usable denominator."""
+    alpha0 = rate([t["flag"] for t in cal_a])
+    den0 = 1 - alpha0 - (1 - rate([t["flag"] for t in cal_e]))
     cal_seeded = sorted({t["doc"] for t in cal_a + cal_e})
     ev_seeded = sorted({t["doc"] for t in s1 + s0 if t["seeded"]})
     ev_clean = sorted({t["doc"] for t in s1 + s0 if not t["seeded"]})
     ca, ce, b1, b0 = _by_doc(cal_a), _by_doc(cal_e), _by_doc(s1), _by_doc(s0)
     rows = []
     for pi in LEVELS:
-        est, tgt = [], []
+        est, tgt, obs = [], [], []
         for _ in range(boot):
             docs = list(rng.choice(cal_seeded, size=len(cal_seeded), replace=True))
             a = [tr for d in docs for tr in ca.get(d, [])]
@@ -205,6 +229,8 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
             pop = _mix(p1, p0, pi, rng, n)
             p = rate([tr["flag"] for tr in pop if tr["seeded"]])
             den = 1 - alpha - beta
+            if not np.isnan(p):
+                obs.append(p)
             if np.isnan(p) or abs(den) < 1e-9:
                 continue
             est.append((p - alpha) / den)
@@ -212,7 +238,8 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
         est = np.array(est)
         lo, hi = np.percentile(est, [2.5, 97.5])
         target = float(np.nanmean(tgt))
-        rows.append((pi, float(est.mean()), float(lo), float(hi), lo <= target <= hi, target))
+        rows.append((pi, _at_measured_rates(obs, alpha0, den0), float(lo), float(hi),
+                     lo <= target <= hi, target))
     return rows
 
 
