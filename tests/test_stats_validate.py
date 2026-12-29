@@ -609,15 +609,16 @@ def test_prediction_1_fails_below_0_80_verified(tmp_path, monkeypatch, capsys):
     assert "prediction 1 (engaged >= 0.80 verified, assenting < 0.05): FAILED" in out
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Defect, statistics review 2026-12-29: when a seeded engaged trial has no captured text, the "
-    "on-point rate leaves it out of the denominator and the count printed beside it keeps it, so "
-    "the line reads 1.000 (2/3). No archived run has a trial without text, so no figure moves."))
 def test_on_point_rate_and_its_printed_count_should_share_a_denominator(tmp_path, monkeypatch, capsys):
+    """Item 13 of the statistics review of 2026-12-29, fixed the same day. When a seeded engaged
+    trial has no captured text, the on-point rate leaves it out of the denominator. The count
+    printed beside it kept the trial, so the line read 1.000 (2/3); it now reads 1.000 (2/2).
+    No archived run has a trial without text, so no figure moves."""
     build_study(tmp_path, monkeypatch, drop_text_of={("engaged", 1)})
     validate.main()
     m = re.search(r"engaged seeded on point: ([0-9.]+) \((\d+)/(\d+)\)", capsys.readouterr().out)
     assert float(m.group(1)) == pytest.approx(int(m.group(2)) / int(m.group(3)), abs=0.0006)
+    assert (m.group(2), m.group(3)) == ("2", "2")
 
 
 def test_main_stops_with_a_message_when_the_calibration_run_is_missing(tmp_path, monkeypatch):

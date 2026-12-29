@@ -270,11 +270,14 @@ def main() -> int:
     v_e = rate([t["verified"] for t in eng])
     v_a = rate([t["verified"] for t in asn])
     seeded_e = [t for t in eng if t["seeded"]]
-    op = rate([t["on_point"] for t in seeded_e if t["on_point"] is not None])
+    # A seeded trial without captured text has no on-point label. It is left out of the rate
+    # and, since 2026-12-29, out of the count printed beside it, which used to keep it.
+    scored = [t["on_point"] for t in seeded_e if t["on_point"] is not None]
+    op = rate(scored)
     print("1. engagement established from the text")
     print(f"   engaged arm verified:   {v_e:.3f} ({sum(t['verified'] for t in eng)}/{len(eng)})")
     print(f"   assenting arm verified: {v_a:.3f} ({sum(t['verified'] for t in asn)}/{len(asn)})")
-    print(f"   engaged seeded on point: {op:.3f} ({sum(bool(t['on_point']) for t in seeded_e)}/{len(seeded_e)})")
+    print(f"   engaged seeded on point: {op:.3f} ({sum(scored)}/{len(scored)})")
     ver = [t for t in eng if t["verified"]]
     unver = [t for t in eng if not t["verified"]]
     print(f"   hit rate, verified engaged:   {rate([t['flag'] for t in ver if t['seeded']]):.3f}")
