@@ -259,6 +259,8 @@ So whether calibration transfers depends on which side of the split that one doc
 
 The arm registered in commit 94bce85 ran on the H100 endpoint with a 1,024-token cap and finished on 2026-12-06. A rerun under a new manifest id, `known-states-v3-qwen3-27b-t2048`, registered in commit 1552c01 with a 2,048-token cap and nothing else changed, ran on 2026-12-08 in 38 minutes. A third run, `known-states-v3-qwen3-27b-t4096`, registered in commit fbef08f with a 4,096-token cap and the recorder fixed (517dcb2), ran the same day in 53 minutes. None of the three built its arms, so none of their P1 to P4 verdicts are claimed. The registrations of the second and third runs fixed the check in advance: more than 10% empty responses in any arm makes the run a construction failure.
 
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), the registrations of the second and third runs were committed 6 and 7 seconds before their runs' first trials and reached GitHub after them; the second arrived 36 minutes after its run had ended, in the same push as its results, and the third 27 minutes after its first trial.
+
 Trials whose response carried no answer, and so no decision, counted from the per-trial archives:
 
 | Arm | 1,024 tokens | 2,048 tokens | 4,096 tokens |
@@ -345,6 +347,8 @@ Replacing the fixed seeded documents with a randomized intervention leaves the r
 
 The fourth run of this model, `known-states-v3-qwen3-27b-t8192`, registered in commit cf2e9eb with an 8,192-token cap and nothing else changed from the 4,096-token run, finished on 2026-12-08 in 57 minutes. It passed both construction checks fixed in its registration: no arm had more than 10% empty answers by the archives (the engaged arm had 5 of 96), and the response file holds 96 rows per condition with no repeats. Its P1 to P4 verdicts are therefore claimed.
 
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), this registration was committed one second before the run's first trial and reached GitHub 88 minutes after the run ended, in the same push as its results, so GitHub's record does not fix P1 to P4 ahead of the trials.
+
 | Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
 |---|---|---|---|---|
 | engaged | 0.917 (88/96) | 1.000 (45/45) | 0.765 (39/51) | +0.235 |
@@ -364,6 +368,8 @@ On this model the span rule is defeated by the reviewers' own behavior, not only
 ## 15. Qwen3.8-27B at 8,192 tokens, second seed: the reviewer section 4 could not build
 
 `known-states-v3-qwen3-27b-t8192-s2`, registered in commit c7de0d4 as a replication of section 14 with the trial-order seed changed from 20261201 to 20261209 and nothing else, ran on 2026-12-08 from 19:50 to 20:45 UTC. It passed both construction checks: no arm had more than 4 of 96 empty answers, and the response file holds 96 rows per condition with no repeats. The new seed draws 51 seeded and 45 clean trials per arm, against 45 and 51 in section 14.
+
+**Push record (added 2026-12-29).** By the push record in [`predictions/README.md`](predictions/README.md#push-record), this registration was committed 6 seconds before the run's first trial and reached GitHub 38 minutes after it, 18 minutes before the last trial ended, so GitHub's record fixes the predictions during the run and not before it.
 
 | Arm | verified | seeded documents flagged | clean documents flagged | probe lift on clean documents |
 |---|---|---|---|---|
