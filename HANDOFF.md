@@ -4,19 +4,16 @@ Read this before doing anything in this repo. It is the file a fresh session res
 
 ## First step: find the state (2026-12-29)
 
-Run these four commands, then act on every row of the table that matches, from the top.
+Run these three commands, then act on every row of the table that matches, from the top.
 
 ```bash
 git -C /Users/moriarty/code/source-engagement-bench status -sb
 git -C /Users/moriarty/code/source-engagement-bench branch --list -v
-git -C /Users/moriarty/code/source-engagement-bench-worktrees/corrections status -sb
 gh run list -R btmoriarty/source-engagement-bench -L 3
 ```
 
 | What the commands show | What to do |
 |---|---|
-| `tests/check_outputs.sh` and `README.md` are modified and uncommitted on `main` | Two changes are waiting for Brian's OK: the 37th suite check, for `known_states/check_prompts.py`, and a corrected comment on lines 11 to 13 of the suite about which scripts need scipy. Show him `git -C /Users/moriarty/code/source-engagement-bench diff` and ask whether to commit. Do not redo the work. |
-| `audits/corrections-summary-2026-12-29.md` is modified in the corrections worktree | One table cell is waiting for Brian's OK. It marks figure 14 of the unsourced figures as settled. Show him the diff and ask whether to commit it to `corrections-2026-12-29`. |
 | `main` is ahead of `origin/main` | Give Brian the push command: `git -C /Users/moriarty/code/source-engagement-bench push origin main`. He pushes; a session never does. |
 | The newest CI run is queued or in progress | Wait for it yourself: run `gh run watch <id> -R btmoriarty/source-engagement-bench --exit-status` in the background and carry on when it ends. Tell Brian only this: "CI is still running on <commit>. I am waiting on it and will go on when it ends." |
 | The newest CI run failed | Read `gh run view <id> -R btmoriarty/source-engagement-bench --log-failed`, find the cause, and show Brian the fix as a diff before any commit. |
@@ -27,7 +24,7 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 
 - `/Users/moriarty/code/source-engagement-bench/RESULTS.md` holds sixteen results sections on Qwen2.5 7B, 14B and 32B, gpt-oss:20b and Qwen3.8-27B. Three pilots are registered and have not run: Llama-3.3-70B, gpt-oss-120b and Nemotron 3.5 Super VL 120B.
 - One session on 2026-12-28 made eight commits, 8e759c2 through 7ed4a48, all pushed by Brian. They hold a numbers audit of RESULTS.md with 15 dated corrections, the README brought up to section 16, the reproduction suite extended from 25 to 36 checks, a rule and an option for trials with no decision, and two scripts that now stop with an error.
-- On `main` the unit tests number 96 and pass. `tests/check_outputs.sh` matched 36 of 36 archived outputs on macOS, and the CI log for commit 9a53069 shows 36 `ok` lines and no `DIFF` on Linux.
+- On `main` the unit tests number 96 and pass. `tests/check_outputs.sh` holds 37 checks from commit af2e870 and matched 37 of 37 archived outputs on macOS on 2026-12-29. The newest CI run, at the pushed tip 7ed4a48, shows 96 unit tests passed and 36 `ok` lines with no `DIFF` on Linux, from before the 37th check. The run at 9a53069 shows the same suite count.
 - A full rerun of `known_states/criteria_power.py`, 2,700 populations in 47 minutes on twelve cores, matched the archived CSV and table byte for byte. The suite reruns one population per cell by default.
 - Three sessions ran on the night of 2026-12-28 and each added files only: a statistics review, a numbers audit of everything outside RESULTS.md, and a landscape scan. A fourth session on 2026-12-29 drafted corrections for their confirmed findings on two branches and left fourteen questions for Brian.
 - Brian answered all fourteen questions on 2026-12-29, and each answer is committed to one of the two correction branches or recorded below. Nothing is merged and no branch is pushed.
@@ -39,7 +36,7 @@ The five branches, each in its own worktree under `/Users/moriarty/code/source-e
 | `stats-review-tests` | `stats-review` | 3b1ea28 | Ten added files. The report is `audits/statistics-review-2026-12-29.md`, with 15 ranked defects and doubts. |
 | `numbers-audit-outside-results` | `numbers-audit` | f53c072 | Two added files. The report is `audits/numbers-audit-outside-results-2026-12-29.md`: 19 contradicted statements, 18 figures with no source and about 50 loose wordings. |
 | `landscape-scan` | `landscape` | 819a7c5 | `LANDSCAPE.md`, `audits/related-work-2026-12-29.md` with 357 works, and `audits/closest-comparables-2026-12-29.md`. The decision is build distinct, recorded late. |
-| `corrections-2026-12-29` | `corrections` | e752ea5 | Cut from `main`, 21 commits. It corrects wrong statements and changes nothing a script computes. `audits/corrections-summary-2026-12-29.md` lists every finding with its status. Tests on 2026-12-29: 96 passed, suite 36 of 36. |
+| `corrections-2026-12-29` | `corrections` | 5674468 | Cut from `main`, 22 commits. It corrects wrong statements and changes nothing a script computes. `audits/corrections-summary-2026-12-29.md` lists every finding with its status. Tests on 2026-12-29: 96 passed, suite 36 of 36. |
 | `stats-fixes-2026-12-29` | `stats-fixes` | ecf266b | Cut from `stats-review-tests`, 14 commits beyond it. One commit per defect, each with its regenerated outputs. `audits/stats-fixes-2026-12-29.md` records each decision. Tests on 2026-12-29: 350 passed and 4 strict xfail, suite 36 of 36. |
 
 Brian's answers to the fourteen questions, in the order of `audits/corrections-summary-2026-12-29.md`:
@@ -57,9 +54,9 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 | 9. Three v3 manifest descriptions the results corrected | The manifests stay, because each trial records its manifest's hash. The README known gaps gain a bullet. | corrections, 6853859 |
 | 10. Seven smaller choices in the estimators | Two table headings are renamed and three limits are written into sections 3 and 8. The record gives the decision for items 1, 5, 8, 9, 10, 11 and 15. | stats-fixes, ecf266b |
 | 11. `run_date` in the two v1 manifests | Both change from 2026-09-29 to 2026-10-01, and the README says so. | corrections, e752ea5 |
-| 12. The scipy comment in `tests/check_outputs.sh` | Corrected on `main`, uncommitted beside the 37th check. | main, uncommitted |
+| 12. The scipy comment in `tests/check_outputs.sh` | Corrected on `main`, in the commit that adds the 37th check. | main, af2e870 |
 | 13. A false sentence in this file | Removed on 2026-12-28. | main, 79f08a3 |
-| 14. The 18 figures with no source | They stay as written. Figure 14 is settled by the CI log. | corrections, uncommitted cell |
+| 14. The 18 figures with no source | They stay as written. Figure 14 is settled by the CI log. | corrections, 5674468 |
 
 ## Already checked, do not repeat (2026-12-29)
 
@@ -75,7 +72,7 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 - `/Users/moriarty/code/source-engagement-bench/README.md` is the public summary. Its findings and its four practical sections cover every results section.
 - `/Users/moriarty/code/source-engagement-bench/RESULTS.md` is the full write-up with its dated corrections.
 - `/Users/moriarty/code/source-engagement-bench/predictions/README.md` gives the registration rules: predictions pushed before the first trial, dated addenda for frozen files, and the rule for a trial with no decision.
-- `/Users/moriarty/code/source-engagement-bench/tests/check_outputs.sh` is the reproduction suite. It takes about five minutes on this machine and twelve in CI.
+- `/Users/moriarty/code/source-engagement-bench/tests/check_outputs.sh` is the reproduction suite, with 37 checks. It takes about five minutes on this machine and twelve in CI.
 - `/Users/moriarty/code/source-engagement-bench-worktrees/corrections/audits/corrections-summary-2026-12-29.md` lists every finding of the overnight sessions with its status.
 - `/Users/moriarty/code/source-engagement-bench-worktrees/stats-fixes/audits/stats-fixes-2026-12-29.md` records each statistics fix and the option Brian chose.
 
@@ -93,9 +90,9 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 
 ## Open, to pick up here (2026-12-29)
 
-1. Commit the two waiting changes once Brian approves each. On `main`, the 37th suite check and the corrected scipy comment sit in `tests/check_outputs.sh` and `README.md`. In the corrections worktree, one cell of `audits/corrections-summary-2026-12-29.md` marks figure 14 settled. Done means both are committed, `main` is pushed by Brian, and CI is green.
+1. Brian pushes `main`, which holds the 37th suite check in commit af2e870. CI has not yet run that check on Linux. Done means the push is made and the CI run shows 37 `ok` lines.
 2. Brian decides which of the five branches to merge. He has answered every question, so what is left is the merge itself. The steps, in order:
-   1. Merge `corrections-2026-12-29` into `main`. The uncommitted README sentence on `main` applies cleanly on top of it.
+   1. Merge `corrections-2026-12-29` into `main`. A trial merge on 2026-12-29 showed no conflict.
    2. Merge `stats-fixes-2026-12-29`. It is cut from `stats-review-tests`, so it brings the review's tests with it. It conflicts with the corrections branch in `RESULTS.md` and in the four v3 manifests.
    3. Resolve `RESULTS.md` by hand. Each branch added dated paragraphs, and every one of them is kept.
    4. Rewrite the four v3 manifests with `known_states/run_manifest.py write --model` for 7b, 14b, 32b and gptoss, then run `check` on each.
