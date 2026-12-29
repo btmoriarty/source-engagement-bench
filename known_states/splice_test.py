@@ -14,10 +14,10 @@ Variants:
 
 Predictions (committed 2026-12-01 before any splice was computed):
   S1  naive spliced trials verify at 0.70 or more
-  S2  in populations mixing engaged and spliced trials at engaged shares 0 to 1 (five seeds),
-      the span estimate stays above 0.7 at every level, while the probe estimate (Rogan-Gladen
-      on seeded flags, calibrated on engaged and assenting) is within 0.15 of the true share at
-      0.25, 0.5 and 0.75
+  S2  in populations mixing engaged and spliced trials at engaged shares 0 to 1 (the mean of
+      five seeds at each share), the span estimate stays above 0.7 at every level, while the
+      probe estimate (Rogan-Gladen on seeded flags, calibrated on engaged and assenting) is
+      within 0.15 of the true share at 0.25, 0.5 and 0.75
 
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/splice_test.py --model 7b

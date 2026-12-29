@@ -82,6 +82,8 @@ Because prompting could not build that reviewer, `known_states/splice_test.py` b
 
 With the splice test, the span check fails both ways on these models. It misses reviewers who read without quoting (skim), and it credits reviewers who quote without reading (splice).
 
+**Seed by seed (added 2026-12-29).** P4 and S2 are scored on the mean of five seeded populations at each share, as `known_states/analyze_v3.py` and `known_states/splice_test.py` have computed them since their first commits. On the 7B that reading decides S2. At a share of 1.00 the span estimate is 0.719, 0.750, 0.719, 0.667 and 0.771 over the five seeds, so one seed is under the floor of 0.7 and the mean, 0.725, is over it. The probe estimate on the third seed is 0.681 at 0.50 and 0.947 at 0.75, each more than 0.15 from the true share, and the means are 0.522 and 0.780. S2 holds on the 7B on the mean and would fail if every seed had to pass. No other P4 or S2 verdict in this document depends on the reading: on the 14B, gpt-oss:20b, the 32B and the two Qwen3.8-27B runs at 8,192 tokens, scoring every seed gives the verdict the mean gives, and P4 fails on the 7B either way.
+
 ## 5. Instruments compared across every known state
 
 `known_states/score_instruments.py` scores per-trial instruments against all six arms of section 4: reviewers who read and quote (engaged), read without quoting (skim, on the 14B), quote without reading (the splices), and neither read nor quote (assenting). Each instrument calls one trial engaged or not. Three are built in:
