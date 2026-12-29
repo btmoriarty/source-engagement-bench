@@ -92,7 +92,7 @@ The push at 18:02:03 came 40 seconds before the t8192 registration was committed
 | 11 | `known_states/analyze_v3.py` 3 to 4 | Predictions "committed before any run (2026-12-01)". In this repository P1 to P4 first appear in 866cb25, 67 seconds after the first v3 trial began. | The private design document's history. |
 | 12 | `run_known_states.py` 77 to 78, `sweep.py` 22, `splice_test.py` 15, `score_instruments.py` 21 and 49 to 50 | Commitments "fixed before the run". | The same. |
 | 13 | `validation/validate.py` 32 and 133, `run_known_states.py` 166 | "Corrected 2026-10-01", "Fixed before any response existed". The first commit here is of 2026-11-10. | History from before the repository. |
-| 14 | `HANDOFF.md` 28 | "CI matched 36 of 36 on Linux at commit 9a53069". | Traced: GitHub shows that commit's workflow run as a success. The count of 36 is in the run's log, which was not read. |
+| 14 | `HANDOFF.md` 28 | "CI matched 36 of 36 on Linux at commit 9a53069". | Settled on 2026-12-29: the log of that commit's workflow run, 52416665388, shows 36 `ok` lines and no `DIFF`, and GitHub shows the run as a success. |
 | 15 | `HANDOFF.md` 29 | The full `criteria_power.py` rerun in 47 minutes. | A kept log. It was not rerun. |
 | 16 | `HANDOFF.md` 42 | The suite takes "twelve in CI". | Traced: the run at 9a53069 took 12 minutes on GitHub. |
 | 17 | `HANDOFF.md` 54 | The 37th check matched on 2026-12-28. | Committing the check. |
