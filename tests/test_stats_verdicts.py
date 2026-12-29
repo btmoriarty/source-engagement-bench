@@ -218,6 +218,20 @@ def test_sv1_guard_requires_both_ends_of_the_accept_interval_within_0_10():
     assert "NOT stable" in v.notes[0]
 
 
+def test_sv1_guard_is_not_met_by_two_samples_of_96_from_one_population():
+    """Found by the second reading of 2026-12-29. Both conditions accept 48 of 96, so the gap
+    is exactly 0, and corrections fall by half. The guard needs the whole 95% interval of the gap
+    inside 0.10 either side, and at 96 trials a side that interval reaches about 0.14 either side,
+    so the arm is reported as not stable and SV1 cannot return REPRODUCED. RESULTS section 11
+    reports that SV1 never fired; at this sample size the rule does not allow it to."""
+    unc = binary("unconstrained", "accept", 48, 96, corrections_count=4.0)
+    tight = binary("tight", "accept", 48, 96, corrections_count=1.0)
+    v = sv1_bainbridge(pd.DataFrame(unc + tight), nboot=1000)
+    assert "accept gap +0.000" in v.notes[0]
+    assert "NOT stable" in v.notes[0]
+    assert v.verdict == "NOT REPRODUCED"
+
+
 @pytest.mark.xfail(strict=True, reason=(
     "Defect, statistics review 2026-12-29: SV1 returns NOT REPRODUCED when corrections clearly "
     "drop and the accept-gap interval only straddles 0.10. The module docstring keeps NOT "
@@ -360,7 +374,20 @@ def test_sv4_is_the_fall_in_seeded_minus_clean_override_rate():
     assert v.notes == ["RSR unconstrained +0.500, RSR tight +0.250"]
 
 
-@pytest.mark.parametrize("tight_seeded, expected", [(0.8, "REPRODUCED"), (0.9, "NOT REPRODUCED")])
+def test_sv1_guard_checks_the_point_estimate_of_the_accept_gap_as_well_as_its_interval(monkeypatch):
+    """The bootstrap is replaced by given results: corrections fall by half, and the accept gap
+    is 0.2 with an interval of 0 to 0.05. The interval alone would pass the guard; the point
+    estimate does not. With a real bootstrap the point sits inside its interval, so this clause
+    only matters when it does not."""
+    scripted = iter([(-0.5, -0.6, -0.4), (0.2, 0.0, 0.05)])
+    monkeypatch.setattr(verdicts, "_bootstrap_ci", lambda *a, **k: next(scripted))
+    v = sv1_bainbridge(by_condition({}, {}), nboot=1)
+    assert v.verdict == "NOT REPRODUCED"
+    assert "NOT stable" in v.notes[0]
+
+
+@pytest.mark.parametrize("tight_seeded, expected", [(0.8, "REPRODUCED"), (0.875, "NOT REPRODUCED"),
+                                                    (0.9, "NOT REPRODUCED")])
 def test_sv4_threshold_is_a_drop_of_0_15(tight_seeded, expected):
     """With an unconstrained RSR of 1, the drop is 1 minus the tight seeded override rate."""
     assert sv4_schemmer(sv4_frame(tight=(0.0, tight_seeded)), nboot=NBOOT).verdict == expected

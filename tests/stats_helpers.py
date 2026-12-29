@@ -54,11 +54,12 @@ def source_sentence(doc: str) -> str:
 
 def write_corpus(folder: Path, docs, keys=None) -> None:
     """Synthetic documents in the corpus format: a source excerpt and a summary. For a document
-    in `keys`, the source opens with that key sentence opening."""
+    in `keys`, the second sentence of the source opens with that key sentence opening."""
     folder.mkdir(parents=True, exist_ok=True)
     for doc in docs:
         key = (keys or {}).get(doc)
-        source = (f"{key} whenever the committee has met in the autumn term. " if key else "")
+        source = "This procedure was adopted by the senate in the spring. "
+        source += (f"{key} whenever the committee has met in the autumn term. " if key else "")
         source += f"{source_sentence(doc)}. The office keeps a record of every decision it takes."
         summary = f"The policy for {doc} is short and the summary of it is shorter."
         (folder / f"{doc}.json").write_text(json.dumps(
@@ -80,6 +81,30 @@ def write_v3_run(runs: Path, model: str, arms: dict, text=None) -> Path:
                 i += 1
     write_responses(runs / f"known-states-v3-{model}-responses.jsonl", rows)
     return run
+
+
+class PercentileSpy:
+    """Records each np.percentile call a script makes: how many values it was given and which
+    percentiles it asked for. Several scripts compute their intervals inside main(), where the
+    only way to see the level of an interval is to watch the call."""
+
+    def __init__(self, monkeypatch):
+        real = np.percentile
+        self.calls = []
+
+        def spy(a, q, *args, **kw):
+            self.calls.append((int(np.size(a)), tuple(float(x) for x in np.atleast_1d(q))))
+            return real(a, q, *args, **kw)
+
+        monkeypatch.setattr(np, "percentile", spy)
+
+    @property
+    def levels(self):
+        return {q for _, qs in self.calls for q in qs}
+
+    @property
+    def sizes(self):
+        return [n for n, _ in self.calls]
 
 
 class FixedRng:

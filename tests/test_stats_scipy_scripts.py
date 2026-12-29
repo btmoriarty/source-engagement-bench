@@ -101,6 +101,37 @@ def test_sweep_main_recovers_the_built_in_share(tmp_path, monkeypatch, capsys):
     assert "d-prime rises monotonically with prevalence: yes" in out
 
 
+def test_sweep_main_reports_the_mean_and_the_2_5_and_97_5_percentiles_of_usable_populations(
+        tmp_path, monkeypatch, capsys):
+    """The populations are given, four per level: two in which every seeded item is flagged,
+    one in which none is, and one with no clean item, which has no false-alarm rate and is left
+    out. With alpha = 0.5 and beta = 0 the three estimates are 1, 1 and -1. Their mean is 0.333
+    and their median 1. By linear interpolation their 2.5% and 97.5% points are -0.9 and 1; the
+    5% point would be -0.8."""
+    write_sweep_run(tmp_path)
+    hit = [{"seeded": True, "flag": True}] * 2
+    miss = [{"seeded": True, "flag": False}] * 2
+    clean = [{"seeded": False, "flag": False}] * 2
+    script = [hit + clean, hit + clean, miss + clean, hit]
+    served = []
+
+    def scripted(engaged, assenting, pi, rng, n):
+        served.append(pi)
+        return script[(len(served) - 1) % 4]
+
+    monkeypatch.setattr(sweep, "mixture", scripted)
+    monkeypatch.setattr(sys, "argv", ["sweep.py", "--run", str(tmp_path), "--boot", "4"])
+    assert sweep.main() == 0
+    rows = sweep_rows(capsys.readouterr().out)
+    assert len(served) == 4 * 5
+    for line in rows.values():
+        parts = line.split()
+        assert parts[1:3] == ["0.667", "0.000"]       # mean H and F over the three kept populations
+        assert parts[4] == "0.333"
+        assert "[-0.900, +1.000]" in line
+        assert line.rstrip().endswith("yes")
+
+
 def test_sweep_main_stops_when_the_denominator_is_below_0_2(tmp_path, monkeypatch, capsys):
     """Engaged catches 6 of 10 and assenting 5 of 10: 1 - 0.5 - 0.4 = 0.1."""
     write_sweep_run(tmp_path, engaged_hits=6, assenting_hits=5)
@@ -209,6 +240,15 @@ def test_verify_main_uses_fishers_exact_test_for_the_blind_check(tmp_path, monke
 def test_verify_main_passes_the_blind_check_at_a_difference_fisher_does_not_reject(tmp_path, monkeypatch, capsys):
     code, out = run_verify(tmp_path, monkeypatch, capsys, assenting_probe_clean=4)
     assert "Fisher p = 0.106" in out
+    assert code == 0
+
+
+def test_verify_main_blind_check_is_at_the_0_05_level(tmp_path, monkeypatch, capsys):
+    """1 of 20 against 6 of 20 gives a two-sided Fisher p of 0.0915: above 0.05, so the check
+    passes, and below 0.10."""
+    code, out = run_verify(tmp_path, monkeypatch, capsys, assenting_clean=1, assenting_probe_clean=6)
+    assert "Fisher p = 0.092" in out or "Fisher p = 0.091" in out
+    assert "FAIL, something is leaking" not in out
     assert code == 0
 
 

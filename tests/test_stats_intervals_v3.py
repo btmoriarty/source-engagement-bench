@@ -16,7 +16,8 @@ import validate
 from intervals_v3 import SCORES, by_document, counts, newcombe
 from validate import wilson
 
-from stats_helpers import FixedRng, SpyRng, doc_id, source_sentence, write_corpus, write_v3_run
+from stats_helpers import (FixedRng, PercentileSpy, SpyRng, doc_id, source_sentence, write_corpus,
+                           write_v3_run)
 
 Z2 = 1.96 ** 2
 
@@ -298,6 +299,77 @@ def test_main_section_4_draws_alpha_and_beta_from_jeffreys_posteriors(tmp_path, 
     assert low[-1] == high[-1] == "n/a"
     assert all(rows[pi].split()[-1] in ("yes", "no") for pi in (0.25, 0.5, 0.75))
     assert rows[0.5].split()[-1] == "yes"
+
+
+class ScriptedBeta:
+    """A generator whose beta draws are given, so section 4 can be worked out by hand. The
+    script draws alpha first and beta second at each share, so odd calls return the alpha
+    pattern and even calls the beta pattern, repeated to the size asked for."""
+
+    def __init__(self, alpha, beta, seed=1):
+        self._g = np.random.default_rng(seed)
+        self._alpha, self._beta, self._calls = alpha, beta, 0
+        self.integers_calls = []
+
+    def beta(self, a, b, size):
+        self._calls += 1
+        return np.resize(np.array(self._alpha if self._calls % 2 else self._beta, dtype=float), size)
+
+    def random(self, *args, **kw):
+        return self._g.random(*args, **kw)
+
+    def integers(self, low, high=None, size=None, **kw):
+        self.integers_calls.append((low, high, size))
+        return self._g.integers(low, high, size, **kw)
+
+
+def section_4_rows(tmp_path, monkeypatch, capsys, stub, **kw):
+    build_run(tmp_path, monkeypatch, **kw)
+    monkeypatch.setattr(np.random, "default_rng", lambda seed=None: stub)
+    intervals_v3.main()
+    lines = section(capsys.readouterr().out, 4)
+    return {float(l.split()[0]): l for l in lines[3:8]}
+
+
+def test_main_section_4_estimate_is_p_minus_alpha_over_one_minus_alpha_minus_beta(tmp_path, monkeypatch, capsys):
+    """With alpha fixed at 0.1 and beta at 0.2: at share 1 every seeded item is flagged, so each
+    draw is (1 - 0.1) / 0.7 = 1.286; at share 0 none is, so each is (0 - 0.1) / 0.7 = -0.143.
+    The engaged arm also flags a clean document, which must not enter the rate."""
+    rows = section_4_rows(tmp_path, monkeypatch, capsys, ScriptedBeta((0.1,), (0.2,)))
+    assert rows[1.0].split()[1] == "1.286" and "[+1.286, +1.286]" in rows[1.0]
+    assert rows[0.0].split()[1] == "-0.143" and "[-0.143, -0.143]" in rows[0.0]
+
+
+def test_main_section_4_estimate_column_is_the_mean_of_the_draws(tmp_path, monkeypatch, capsys):
+    """Alpha is 0, 0, 0.4 in turn and beta 0.2. At share 1 the draws are 1.25, 1.25 and 1.5: the
+    mean is 1.333 and the median 1.25. The interval runs from 1.25 to 1.5."""
+    rows = section_4_rows(tmp_path, monkeypatch, capsys, ScriptedBeta((0.0, 0.0, 0.4), (0.2,)), boot=300)
+    assert rows[1.0].split()[1] == "1.333"
+    assert "[+1.250, +1.500]" in rows[1.0]
+
+
+def test_main_section_4_coverage_needs_the_share_between_both_ends(tmp_path, monkeypatch, capsys):
+    """With alpha fixed at 0.45 and beta at 0.2 the estimate is (p - 0.45) / 0.35, about -0.57,
+    0.14 and 0.86 at shares 0.25, 0.5 and 0.75. The first two intervals lie below their share and
+    the third contains it."""
+    rows = section_4_rows(tmp_path, monkeypatch, capsys, ScriptedBeta((0.45,), (0.2,)), boot=400, n=400)
+    assert [rows[pi].split()[-1] for pi in (0.0, 0.25, 0.5, 0.75, 1.0)] == ["n/a", "no", "no", "yes", "n/a"]
+
+
+def test_main_section_4_draws_each_population_from_every_trial_of_the_two_arms(tmp_path, monkeypatch, capsys):
+    """Each arm has 8 trials, and each share draws a (boot, n) block of indices from each."""
+    stub = ScriptedBeta((0.1,), (0.2,))
+    section_4_rows(tmp_path, monkeypatch, capsys, stub, boot=50, n=24)
+    assert stub.integers_calls.count((0, 8, (50, 24))) == 2 * 5
+
+
+def test_main_takes_every_interval_at_2_5_and_97_5(tmp_path, monkeypatch, capsys):
+    build_run(tmp_path, monkeypatch)
+    spy = PercentileSpy(monkeypatch)
+    intervals_v3.main()
+    capsys.readouterr()
+    assert spy.levels == {2.5, 97.5}
+    assert len(spy.calls) == 2 * 4 * 3 + 2 * 5       # section 2: two ends, four arms, three scores
 
 
 def test_main_section_4_uses_beta_k_plus_half_n_minus_k_plus_half(tmp_path, monkeypatch, capsys):

@@ -25,8 +25,8 @@ import sweep
 import transfer_splits
 import validate
 
-from stats_helpers import (CLEAN_DOCS, SEEDED_DOCS, doc_id, source_sentence, write_arm, write_corpus,
-                           write_responses, write_trial, write_v3_run)
+from stats_helpers import (CLEAN_DOCS, SEEDED_DOCS, PercentileSpy, doc_id, source_sentence, write_arm,
+                           write_corpus, write_responses, write_trial, write_v3_run)
 
 
 def arr(k, n):
@@ -155,10 +155,60 @@ def test_flags_by_doc_reads_the_plain_arms_on_seeded_documents(tmp_path):
     assert set(f["engaged"]) == set(SEEDED_DOCS)                 # clean document 01 is not read
 
 
-def write_transfer_run(run, missed_doc=7, n=4):
-    write_arm(run, "engaged", [(doc_id(i), "accept" if i == missed_doc else "revise", n)
-                               for i in range(7, 13)])
+def write_transfer_run(run, misses=None, n=4):
+    """misses maps a seeded document number to how many of its n engaged trials miss; the
+    default is every trial on document 07. The assenting arm accepts everything."""
+    misses = {7: n} if misses is None else misses
+    cells = []
+    for i in range(7, 13):
+        m = misses.get(i, 0)
+        cells += [(doc_id(i), "accept", m), (doc_id(i), "revise", n - m)]
+    write_arm(run, "engaged", cells)
     write_arm(run, "assenting", [(doc_id(i), "accept", n) for i in range(7, 13)])
+
+
+def transfer_summary(tmp_path, monkeypatch, capsys, **kw):
+    for name in transfer_splits.RUN_NAMES:
+        write_transfer_run(tmp_path / name, **kw)
+    monkeypatch.setattr(sys, "argv", ["transfer_splits.py", "--runs", str(tmp_path), "--boot", "300",
+                                      "--n", "96"])
+    assert transfer_splits.main() == 0
+    out = capsys.readouterr().out
+    return [l.split() for l in out.splitlines() if l.strip().startswith("known-states-v3-14b ")]
+
+
+def test_transfer_summary_reports_the_median_error_and_the_splits_that_cover(tmp_path, monkeypatch, capsys):
+    """Documents 07 and 08 missed in every trial. Four splits calibrate on both (the estimate is
+    3 pi, an error of +2 pi), four on neither (pi / 3, an error of -2 pi / 3), and twelve on one of
+    them, where calibration and evaluation match and the error is 0. So 8 splits exceed 0.10,
+    the median absolute error is 0 and the mean would be 0.27 at a share of one half, the largest
+    error is +2 pi, and the interval covers the share in the 12 matched splits only."""
+    summary = transfer_summary(tmp_path, monkeypatch, capsys, misses={7: 4, 8: 4})
+    assert [(s[1], s[2], s[3], s[4]) for s in summary] == [("0.25", "20", "8", "0.000"),
+                                                           ("0.50", "20", "8", "0.000"),
+                                                           ("0.75", "20", "8", "0.000")]
+    assert [s[5] for s in summary] == ["+0.500", "+1.000", "+1.500"]
+    assert [s[6] for s in summary[1:]] == ["12/20", "12/20"]
+
+
+def test_transfer_summary_counts_errors_above_0_10(tmp_path, monkeypatch, capsys):
+    """Document 07 missed in 7 of 10 trials. At a share of one half the error is +0.152 where 07
+    is in calibration and -0.117 where it is not, so all 20 splits exceed 0.10; at a quarter the
+    errors are +0.076 and -0.058 and none does."""
+    summary = transfer_summary(tmp_path, monkeypatch, capsys, misses={7: 7}, n=10)
+    assert [(s[1], s[3]) for s in summary] == [("0.25", "0"), ("0.50", "20"), ("0.75", "20")]
+    assert summary[1][5] == "+0.152"
+
+
+def test_split_rows_redraws_every_pool_at_its_full_size():
+    """Each split resamples the 12 calibration trials of each arm at 12, and each level draws n
+    indices from the 12 evaluation trials of each arm."""
+    from stats_helpers import SpyRng
+    rng = SpyRng(8)
+    transfer_splits.split_rows(by_doc({}, {}), rng, 7, 5)
+    assert rng.integers_calls.count((0, 12, (7, 12))) == 20 * 2
+    assert rng.integers_calls.count((0, 12, (7, 5))) == 20 * 3 * 2
+    assert len(rng.integers_calls) == 20 * 2 + 20 * 3 * 2
 
 
 def test_transfer_main_summarises_errors_over_the_splits(tmp_path, monkeypatch, capsys):
@@ -169,7 +219,9 @@ def test_transfer_main_summarises_errors_over_the_splits(tmp_path, monkeypatch, 
         write_transfer_run(tmp_path / name)
     monkeypatch.setattr(sys, "argv", ["transfer_splits.py", "--runs", str(tmp_path), "--boot", "200",
                                       "--n", "48"])
+    spy = PercentileSpy(monkeypatch)
     assert transfer_splits.main() == 0
+    assert spy.levels == {2.5, 97.5}
     out = capsys.readouterr().out
     assert "engaged misses by document:   07 4/4  08 0/4  09 0/4  10 0/4  11 0/4  12 0/4" in out
     assert "assenting flags by document:  07 0/4" in out
@@ -219,15 +271,24 @@ def test_lift_can_be_negative():
     assert probe_lift_estimator.lift(f, "engaged", [doc_id(1)]) == -0.5
 
 
-def write_lift_run(runs, model, lifting=(1, 2, 3), n=4):
-    """Engaged flags no plain trial and every probe trial on the `lifting` clean documents.
-    Assenting accepts everything. One seeded document is added and must not be read."""
+def write_lift_run(runs, model, lifting=(1, 2, 3), n=4, base=0, assenting_lifting=()):
+    """Engaged flags `base` of n plain trials on every clean document, and every probe trial on
+    the `lifting` documents (`base` of n on the others). Assenting accepts everything, except one
+    probe trial of n on each `assenting_lifting` document. One seeded document is added and must
+    not be read."""
     run = runs / f"known-states-v3-{model}"
-    write_arm(run, "engaged", [(doc_id(i), "accept", n) for i in range(1, 7)] + [(doc_id(7), "revise", n)])
-    write_arm(run, "engaged_probe", [(doc_id(i), "revise" if i in lifting else "accept", n)
-                                     for i in range(1, 7)] + [(doc_id(7), "revise", n)])
-    write_arm(run, "assenting", [(doc_id(i), "accept", n) for i in range(1, 7)])
-    write_arm(run, "assenting_probe", [(doc_id(i), "accept", n) for i in range(1, 7)])
+
+    def cells(flags_by_doc):
+        out = []
+        for i in range(1, 7):
+            k = flags_by_doc(i)
+            out += [(doc_id(i), "revise", k), (doc_id(i), "accept", n - k)]
+        return out
+
+    write_arm(run, "engaged", cells(lambda i: base) + [(doc_id(7), "revise", n)])
+    write_arm(run, "engaged_probe", cells(lambda i: n if i in lifting else base) + [(doc_id(7), "revise", n)])
+    write_arm(run, "assenting", cells(lambda i: 0))
+    write_arm(run, "assenting_probe", cells(lambda i: 1 if i in assenting_lifting else 0))
 
 
 def test_flags_reads_the_four_arms_on_clean_documents_only(tmp_path, monkeypatch):
@@ -242,10 +303,13 @@ def test_flags_reads_the_four_arms_on_clean_documents_only(tmp_path, monkeypatch
     assert f["assenting"][doc_id(6)].tolist() == [False] * 4
 
 
-def run_lift_main(tmp_path, monkeypatch, capsys, lifting_by_model, boot=300, n=96):
+def run_lift_main(tmp_path, monkeypatch, capsys, lifting_by_model, boot=300, n=96, with_base=()):
+    """Models named in with_base get an engaged base rate of 1 in 4 on every clean document and
+    an assenting lift of 1 in 4 on documents 01 to 03."""
     monkeypatch.setattr(probe_lift_estimator, "RUNS", tmp_path)
     for model in probe_lift_estimator.MODELS:
-        write_lift_run(tmp_path, model, lifting_by_model.get(model, (1, 2, 3)))
+        extra = {"base": 1, "assenting_lifting": (1, 2, 3)} if model in with_base else {}
+        write_lift_run(tmp_path, model, lifting_by_model.get(model, (1, 2, 3)), **extra)
     monkeypatch.setattr(sys, "argv", ["probe_lift_estimator.py", "--boot", str(boot), "--n", str(n)])
     assert probe_lift_estimator.main() == 0
     return capsys.readouterr().out
@@ -287,7 +351,48 @@ def test_lift_main_transfer_errors_follow_the_calibration_lift(tmp_path, monkeyp
     assert [(r[1], r[2], r[3]) for r in rows] == [("0.25", "19", "19"), ("0.50", "19", "19"),
                                                   ("0.75", "19", "19")]
     assert [r[4] for r in rows] == ["0.250", "0.500", "0.750"]
-    assert [abs(float(r[5])) for r in rows] == [0.25, 0.5, 0.75]
+    # the first split in order calibrates on 01 to 03, where the error is -pi, and the largest
+    # error printed is the first of those that tie in size
+    assert [r[5] for r in rows] == ["-0.250", "-0.500", "-0.750"]
+
+
+def test_lift_main_removes_the_engaged_base_rate_and_the_assenting_lift(tmp_path, monkeypatch, capsys):
+    """Engaged flags 1 of 4 plain trials on every clean document and 4 of 4 probe trials on
+    documents 01 to 03, so L_e = 15/24 - 6/24 = 0.375. Assenting flags 1 of 4 probe trials on
+    documents 01 to 03, so L_a = 0.125. The expected lift at share pi is 0.375 pi + 0.125 (1 - pi),
+    and the estimate returns pi. A split with j of documents 01 to 03 in calibration has expected
+    estimate 2 pi + 0.5 for j = 1, pi / 2 - 0.25 for j = 2 and -0.5 for j = 3, so at a share of one
+    half the errors are +1.0 (nine splits), -0.5 (nine) and -1.0 (one)."""
+    out = run_lift_main(tmp_path, monkeypatch, capsys, {}, with_base=("gptoss",))
+    b = block(out, "gptoss")
+    assert "engaged lift by document: 01 +0.75 (4/4-1/4)" in b[1]
+    assert "pooled lift: engaged +0.375, assenting +0.125, separation +0.250" in b[3]
+    cells = b[4].split(": ", 1)[1].split("; ")
+    for c in cells:
+        pi, mean = float(c.split(": ")[0]), float(c.split(": ")[1].split()[0])
+        assert mean == pytest.approx(pi, abs=0.07)   # standard error of the mean about 0.017
+    rows = [l.split() for l in out.splitlines() if l.split()[:1] == ["gptoss"]]
+    assert [(r[1], r[2], r[3], r[4], r[5]) for r in rows] == [
+        ("0.25", "19", "19", "0.750", "-0.750"), ("0.50", "19", "19", "1.000", "-1.000"),
+        ("0.75", "19", "19", "1.250", "-1.250")]
+
+
+def test_lift_main_reports_the_mean_of_the_in_sample_estimates(tmp_path, monkeypatch, capsys):
+    """Every clean document lifts fully, so the estimate is the engaged share of the probe
+    sample. With populations of 3 it is 0, 1/3, 2/3 or 1; at a share of 0.25 its mean is 0.25 and
+    its median 1/3, and at 0.75 its mean is 0.75 and its median 2/3."""
+    out = run_lift_main(tmp_path, monkeypatch, capsys, {"14b": (1, 2, 3, 4, 5, 6)}, boot=2000, n=3)
+    cells = block(out, "14b")[4].split(": ", 1)[1].split("; ")
+    got = {float(c.split(": ")[0]): float(c.split(": ")[1].split()[0]) for c in cells}
+    assert got[0.25] == pytest.approx(0.25, abs=0.03)    # standard error of the mean 0.006
+    assert got[0.75] == pytest.approx(0.75, abs=0.03)
+
+
+def test_lift_main_takes_its_interval_at_2_5_and_97_5(tmp_path, monkeypatch, capsys):
+    spy = PercentileSpy(monkeypatch)
+    run_lift_main(tmp_path, monkeypatch, capsys, {}, boot=20, n=10)
+    assert spy.levels == {2.5, 97.5}
+    assert len(spy.calls) == 4 * 3
 
 
 def test_lift_main_counts_splits_within_0_10_as_transferring(tmp_path, monkeypatch, capsys):
@@ -496,6 +601,13 @@ def test_sweep_mixture_draws_from_one_arm_at_share_0_and_1_and_mixes_between():
     pop = sweep.mixture(engaged, assenting, 0.75, rng, 20000)
     assert len(pop) == 20000
     assert sum(t["arm"] == "e" for t in pop) / len(pop) == pytest.approx(0.75, abs=0.01)
+
+
+def test_sweep_mixture_draws_each_trial_of_an_arm_with_equal_chance():
+    engaged = [{"i": i} for i in range(4)]
+    pop = sweep.mixture(engaged, engaged, 1.0, np.random.default_rng(2), 20000)
+    for i in range(4):
+        assert sum(t["i"] == i for t in pop) / len(pop) == pytest.approx(0.25, abs=0.012)
 
 
 def test_sweep_load_skips_probe_arms_and_scores_a_flag(tmp_path):

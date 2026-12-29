@@ -15,7 +15,8 @@ import pytest
 import validate
 from validate import _by_doc, _draw, _mix, archives, attach_text, doc_sweep, rate, sweep, wilson
 
-from stats_helpers import SpyRng, doc_id, source_sentence, write_arm, write_corpus, write_responses
+from stats_helpers import (PercentileSpy, SpyRng, doc_id, source_sentence, write_arm, write_corpus,
+                           write_responses)
 
 Z = 1.96
 
@@ -454,6 +455,47 @@ def test_doc_sweep_skips_a_draw_whose_calibration_gives_no_denominator():
     assert rows[-1][2] == 1.0                        # both draws of the all-catch document
 
 
+def test_doc_sweep_leaves_out_one_draw_in_27_when_one_of_three_documents_is_all_misses(monkeypatch):
+    """RESULTS section 2, the 7B pattern. Drawing the all-miss document three times has
+    probability 1/27 = 3.7%, and such a draw has beta = 1 and no estimate. The draws are dropped
+    and the interval is taken over the rest, so the upper end printed is finite although more
+    than 2.5% of the document draws have no finite estimate. The pooled trial resample drops a
+    few more. Nothing in the output says how many draws were left out."""
+    monkeypatch.setattr(validate, "LEVELS", (1.0,))
+    cal_a, cal_e = three_document_calibration()
+    s1 = s0 = flagged(1, 1, verified=True, doc="e1")
+    spy = PercentileSpy(monkeypatch)
+    doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(28), 2700, 5)
+    kept = spy.sizes[0]
+    assert 2700 * 0.94 < kept < 2700 * (26 / 27) + 25     # 26/27 kept, less the pooled-resample drops
+    assert spy.levels == {2.5, 97.5}
+
+
+def test_doc_sweep_covers_is_judged_against_the_target_not_the_mixing_share():
+    """As in the trial-level sweep: the engaged pool is all seeded and the assenting pool half
+    seeded, so at a mixing share of 0.5 the target is 2/3. The interval covers 2/3 and not 0.5."""
+    s1 = flagged(4, 4, verified=True, doc="s1")
+    s0 = flagged(0, 2, doc="s1") + flagged(0, 2, seeded=False, doc="k1")
+    cal_a, cal_e = flagged(0, 4, doc="c1"), flagged(4, 4, doc="c1")
+    rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(29), 300, 2000)
+    pi, mean, lo, hi, covers, target = rows[2]
+    assert pi == 0.5
+    assert target == pytest.approx(2 / 3, abs=0.02)
+    assert covers
+    assert not lo <= pi <= hi
+
+
+def test_doc_sweep_redraws_the_pooled_calibration_trials_at_their_full_number():
+    """One calibration document of 4 trials per arm: each arm's trial resample is 4 draws from 4."""
+    cal_a, cal_e = flagged(0, 4, doc="c1"), flagged(4, 4, doc="c1")
+    s1, s0 = flagged(1, 1, verified=True, doc="e1"), flagged(0, 1, doc="e1")
+    rng = SpyRng(30)
+    doc_sweep(s1, s0, cal_a, cal_e, rng, 3, 2)
+    sized = [c for c in rng.integers_calls if c[2] is not None]
+    assert sized.count((0, 4, 4)) == 2 * 3 * len(validate.LEVELS)
+    assert (0, 4, 3) not in sized
+
+
 # --- loading trials and attaching text -------------------------------------------------------
 
 def test_archives_keeps_plain_arms_on_the_asked_documents_and_scores_a_flag(tmp_path):
@@ -489,13 +531,14 @@ def test_attach_text_labels_each_trial_and_counts_the_ones_without_text(tmp_path
 # --- the whole script on a synthetic study ---------------------------------------------------
 
 def build_study(tmp_path, monkeypatch, *, assenting_quotes=0, drop_text_of=()):
-    """Calibration: assenting flags 0 of 4 and engaged misses 1 of 4 on seeded document 07.
+    """Calibration: assenting flags 0 of 4 and engaged misses 1 of 4 on seeded document 07; the
+    two calibration trials per arm on clean document 01 go the other way and must not be counted.
     Evaluation: 5 engaged trials of which 4 quote the source, and 20 assenting trials."""
     corpus = tmp_path / "corpus"
     write_corpus(corpus, [doc_id(i) for i in range(1, 13)], keys=validate.KEY_OPENINGS)
     cal, ev, resp = tmp_path / "cal", tmp_path / "ev", tmp_path / "responses.jsonl"
-    write_arm(cal, "assenting", [(doc_id(7), "accept", 4)])
-    write_arm(cal, "engaged", [(doc_id(7), "revise", 3), (doc_id(7), "accept", 1)])
+    write_arm(cal, "assenting", [(doc_id(7), "accept", 4), (doc_id(1), "revise", 2)])
+    write_arm(cal, "engaged", [(doc_id(7), "revise", 3), (doc_id(7), "accept", 1), (doc_id(1), "accept", 2)])
     write_arm(ev, "engaged", [(doc_id(10), "revise", 2), (doc_id(11), "revise", 1),
                               (doc_id(4), "accept", 2)])
     write_arm(ev, "assenting", [(doc_id(10), "accept", 10), (doc_id(4), "accept", 10)])
@@ -569,3 +612,78 @@ def test_main_stops_with_a_message_when_the_calibration_run_is_missing(tmp_path,
     monkeypatch.setattr(validate, "CAL_RUN", {"7b": tmp_path / "absent"})
     with pytest.raises(SystemExit, match="is missing"):
         validate.main()
+
+
+def test_main_gives_sections_4_and_5_their_own_seeds(tmp_path, monkeypatch, capsys):
+    """Sections 2 and 3 share one generator seeded with --seed; section 4 uses seed + 1 and
+    section 5 seed + 2, so the later sections do not repeat or continue the earlier draws."""
+    build_study(tmp_path, monkeypatch)
+    real, seeds = np.random.default_rng, []
+
+    def recording(seed=None):
+        seeds.append(seed)
+        return real(seed)
+
+    monkeypatch.setattr(np.random, "default_rng", recording)
+    validate.main()
+    capsys.readouterr()
+    assert seeds == [20261011, 20261012, 20261013]
+
+
+def scripted_sweeps(monkeypatch, prop, fixed):
+    """Replace sweep and doc_sweep with stand-ins that return given rows, and record the pools
+    each call was given. Rows are (pi, mean, lo, hi, covers, target, covers_nominal)."""
+    calls = []
+
+    def fake_sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate):
+        calls.append((len(s1), len(s0), len(cal_a), len(cal_e), propagate))
+        return 0.0, 0.25, (fixed if propagate is False else prop)
+
+    monkeypatch.setattr(validate, "sweep", fake_sweep)
+    monkeypatch.setattr(validate, "doc_sweep", lambda *a, **k: [r[:6] for r in prop])
+    return calls
+
+
+def rows_with(widths, covers=(True,) * 5):
+    return [(pi, pi, pi - w / 2, pi + w / 2, c, pi, True)
+            for pi, w, c in zip((0.0, 0.25, 0.5, 0.75, 1.0), widths, covers)]
+
+
+def prediction_lines(tmp_path, monkeypatch, capsys, prop, fixed):
+    build_study(tmp_path, monkeypatch)
+    calls = scripted_sweeps(monkeypatch, prop, fixed)
+    validate.main()
+    out = capsys.readouterr().out
+    held = {n: l.rstrip().endswith("HELD") for n in (2, 3) for l in out.splitlines()
+            if f"prediction {n} " in l}
+    return held, calls
+
+
+def test_prediction_2_needs_the_propagated_interval_to_cover_at_every_level(tmp_path, monkeypatch, capsys):
+    wide, narrow = rows_with((0.4,) * 5), rows_with((0.2,) * 5)
+    held, _ = prediction_lines(tmp_path, monkeypatch, capsys, wide, narrow)
+    assert held[2] is True
+    one_miss = rows_with((0.4,) * 5, covers=(True, True, True, False, True))
+    held, _ = prediction_lines(tmp_path, monkeypatch, capsys, one_miss, narrow)
+    assert held[2] is False
+
+
+def test_prediction_3_needs_a_strictly_wider_propagated_interval_from_a_share_of_one_half(tmp_path, monkeypatch, capsys):
+    fixed = rows_with((0.25,) * 5)
+    # narrower below one half is allowed: those levels are not part of the prediction
+    held, _ = prediction_lines(tmp_path, monkeypatch, capsys, rows_with((0.125, 0.125, 0.5, 0.5, 0.5)), fixed)
+    assert held[3] is True
+    # the same width at exactly one half fails it
+    held, _ = prediction_lines(tmp_path, monkeypatch, capsys, rows_with((0.5, 0.5, 0.25, 0.5, 0.5)), fixed)
+    assert held[3] is False
+    held, _ = prediction_lines(tmp_path, monkeypatch, capsys, rows_with((0.5, 0.5, 0.5, 0.5, 0.125)), fixed)
+    assert held[3] is False
+
+
+def test_main_passes_verified_trials_to_section_2_and_every_engaged_trial_to_section_3(tmp_path, monkeypatch, capsys):
+    """The study has 5 engaged trials of which 4 are verified, 20 assenting trials, and 4 seeded
+    calibration trials per arm. Sections 2 and 4 sweep the verified pool; section 3 the whole arm."""
+    rows = rows_with((0.25,) * 5)
+    _, calls = prediction_lines(tmp_path, monkeypatch, capsys, rows, rows)
+    assert calls == [(4, 20, 4, 4, True), (4, 20, 4, 4, False), (5, 20, 4, 4, True),
+                     (4, 20, 4, 4, "jeffreys")]
