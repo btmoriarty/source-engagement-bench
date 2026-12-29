@@ -46,7 +46,7 @@ evaluation validation-v1-7b: 96 engaged, 96 assenting; 0 trials without captured
    within each; with three seeded documents on each side the draws are coarse
       pi  target   pi_hat   by document 2.5-97.5  covers
     0.00   0.000    0.000   [+0.000, +0.000]     n/a
-    0.25   0.275    0.372   [+0.181, +1.458]     yes
-    0.50   0.531    0.721   [+0.428, +3.241]     yes
-    0.75   0.772    1.048   [+0.687, +3.999]     yes
-    1.00   1.000    1.357   [+1.000, +4.667]     n/a
+    0.25   0.275    0.372   [+0.181, +1.163]     yes
+    0.50   0.531    0.721   [+0.431, +2.100]     yes
+    0.75   0.772    1.048   [+0.688, +2.854]     yes
+    1.00   1.000    1.357   [+1.000, +3.500]     n/a

@@ -411,7 +411,11 @@ def test_doc_sweep_is_wider_than_the_trial_level_sweep_when_misses_sit_on_one_do
     docs = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(23), 1500, 10)
     trial_width = trial[-1][3] - trial[-1][2]
     doc_width = docs[-1][3] - docs[-1][2]
-    assert doc_width > 1.5 * trial_width
+    # With trials resampled within each drawn document (item 2 of the statistics review of
+    # 2026-12-29), beta is 0, 1/3 or 2/3 in a kept draw, so the estimate is 1, 1.5 or 3. Two
+    # draws of the all-miss document have probability 6/27, which is more than the 2.5% tail.
+    assert docs[-1][2:4] == pytest.approx((1.0, 3.0), abs=1e-12)
+    assert doc_width > 1.4 * trial_width
 
 
 def test_doc_sweep_draws_calibration_documents_once_for_both_arms():
@@ -440,13 +444,13 @@ def test_doc_sweep_draws_seeded_and_clean_evaluation_documents_separately():
     assert sum(c[0] == ("k1",) for c in rng.choice_calls) == 2 * per_draw
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Defect, statistics review 2026-12-29: doc_sweep pools the trials of the drawn calibration "
-    "documents and resamples across the pool. The script's own output says trials are drawn "
-    "within each document, which is what _draw does for the evaluation side. With one document "
-    "all misses and one all catches, within-document resampling leaves beta at 0, 0.5 or 1, so "
-    "the estimate can only be 1 or 2; the pooled resample spreads beta between those values."))
 def test_doc_sweep_should_resample_calibration_trials_within_each_drawn_document(monkeypatch):
+    """Item 2 of the statistics review of 2026-12-29, the half fixed the same day. doc_sweep
+    pooled the trials of the drawn calibration documents and resampled across the pool, where
+    its output says trials are drawn within each document, as _draw does on the evaluation side.
+    With one document all misses and one all catches, within-document resampling leaves beta at
+    0, 0.5 or 1, so a resampled estimate can only be 1 or 2; the pooled resample spread beta
+    between those values. The point estimate is the one at the measured rates (item 1)."""
     monkeypatch.setattr(validate, "LEVELS", (1.0,))
     cal_e = flagged(0, 6, doc="c1") + flagged(6, 6, doc="c2")
     cal_a = flagged(0, 6, doc="c1") + flagged(0, 6, doc="c2")
@@ -454,7 +458,7 @@ def test_doc_sweep_should_resample_calibration_trials_within_each_drawn_document
     rows = doc_sweep(s1, s0, cal_a, cal_e, np.random.default_rng(26), 400, 5)
     _, mean, lo, hi, _, _ = rows[0]
     assert (lo, hi) == (1.0, 2.0)
-    assert mean == pytest.approx(1 * (1 / 3) + 2 * (2 / 3), abs=0.06)   # beta = 1 is skipped
+    assert mean == pytest.approx(2.0, abs=1e-12)     # beta is 6 of 12 at the measured rates
 
 
 def test_doc_sweep_skips_a_draw_whose_calibration_gives_no_denominator():

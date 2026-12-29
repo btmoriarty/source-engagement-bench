@@ -217,10 +217,13 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
         est, tgt, obs = [], [], []
         for _ in range(boot):
             docs = list(rng.choice(cal_seeded, size=len(cal_seeded), replace=True))
-            a = [tr for d in docs for tr in ca.get(d, [])]
-            e = [tr for d in docs for tr in ce.get(d, [])]
-            a = [a[i]["flag"] for i in rng.integers(0, len(a), len(a))]
-            e = [e[i]["flag"] for i in rng.integers(0, len(e), len(e))]
+            # Trials are resampled within each drawn document, as on the evaluation side. Before
+            # 2026-12-29 the trials of the drawn documents were pooled and resampled across the
+            # pool, which the printed description did not say.
+            a = [ca[d][i]["flag"] for d in docs if ca.get(d)
+                 for i in rng.integers(0, len(ca[d]), len(ca[d]))]
+            e = [ce[d][i]["flag"] for d in docs if ce.get(d)
+                 for i in rng.integers(0, len(ce[d]), len(ce[d]))]
             alpha, beta = rate(a), 1 - rate(e)
             p1 = _draw(b1, ev_seeded, rng) + _draw(b1, ev_clean, rng)
             p0 = _draw(b0, ev_seeded, rng) + _draw(b0, ev_clean, rng)
