@@ -95,6 +95,8 @@ The script's five seeds give a probe estimate of 0.403 at a share of 0.25, which
 
 ### Item 7, the labels SV1 and SV2 give when one part is refuted
 
+Decided by Brian on 2026-12-29: `lib/verdicts.py` stays as it is and the three strict xfails stay as the record. `RESULTS.md` gains a bullet in its Limits, and `audits/stats_fixes_item7_labels.py` replays the archived 32B sweep: all 25 populations match the archive, and 8 carry a label the conjunction would give as NOT REPRODUCED, seven under SV2 and one under SV1. The options as first written follow.
+
 An alarm is REPRODUCED, and that label is unaffected, so no alarm count can change. The INCONCLUSIVE and NOT REPRODUCED labels in `known_states/runs/criteria-power.csv` and in the archived criteria sweeps would change.
 
 | Option | Effect |
