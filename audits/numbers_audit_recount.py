@@ -200,8 +200,23 @@ def manifests() -> None:
             print(f"{run.name}: {n} trials, {h[:12]}, {path}, {'same' if cur == h else 'different'}")
 
 
+def pilot_seed() -> None:
+    """The document draws of a seed, as sim/harness/interim_prompts.py makes them, and the search for the pilot seed."""
+    import random
+
+    def draws(seed: int, n: int = 8) -> list[int]:
+        return [random.Random(f"{seed}:{i}").randrange(12) + 1 for i in range(n)]
+
+    for seed in (20260703, 20261011, 20261201, 20261209, 20270239):
+        print(f"seed {seed}: first eight documents {draws(seed)}")
+    four_four = [s for s in range(20270101, 20270240)
+                 if len(set(draws(s))) == 8 and sum(d <= 6 for d in draws(s)) == 4]
+    print(f"seeds from 20270101 to 20270239 that draw eight different documents, four clean and four seeded: {four_four}")
+    print(f"of those, without document 10: {[s for s in four_four if 10 not in draws(s)]}")
+
+
 if __name__ == "__main__":
-    cmds = {"timeline": timeline, "no-decision": no_decision, "docs": docs, "skim-key": skim_key, "responses": responses,
+    cmds = {"pilot-seed": pilot_seed, "timeline": timeline, "no-decision": no_decision, "docs": docs, "skim-key": skim_key, "responses": responses,
             "no-decision-where": no_decision_where, "paired-rules": paired_rules, "manifests": manifests}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit("usage: numbers_audit_recount.py " + "|".join(cmds))
