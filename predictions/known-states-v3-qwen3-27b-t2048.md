@@ -50,3 +50,9 @@ claimed.
   as in every earlier run.
 - If the run stops before 768 trials, it is reported as incomplete and not rerun under the same
   manifest id.
+
+## Addendum, 2026-12-29
+
+`predictions/README.md` says a registration is pushed to GitHub before its run's first trial. This one was committed before the first trial and pushed after it. Commit 1552c01, which added this file, is stamped 15:40:50 UTC on 2026-12-08. The run's first trial began at 15:40:56 and its last trial ended at 16:18:42, by the `trial_start` and `trial_end` events in the run's archives. GitHub's activity log puts the first push that held the commit at 16:54:50, which is 36 minutes after the run ended. The same push held commit 09f8a59, which archived the run and reported its results.
+
+A commit time is set by the machine that commits, so the public record does not show that this registration came before its results. The file has not changed since commit 1552c01. `predictions/README.md` now gives the same three times for every registration.

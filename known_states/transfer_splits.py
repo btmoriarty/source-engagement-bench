@@ -5,8 +5,9 @@ Does the probe's calibration transfer across documents? Every split, not one.
 RESULTS.md section 2 tests transfer on one split of the six seeded documents: calibrate on 07 to
 09, evaluate on 10 to 12. Section 5 of validation/validate.py showed that all five 7B calibration
 misses sat on document 07, so the verdict depends on which documents land on which side. This
-script runs all 20 ways of choosing three calibration documents from the six, on every run that
-holds engaged and assenting arms on all six seeded documents.
+script runs all 20 ways of choosing three calibration documents from the six, on the six runs in
+RUN_NAMES. It does not cover known-states-v1-32b or the seven Qwen3.8-27B runs, which also hold
+engaged and assenting arms on all six seeded documents.
 
 For each run, split and engaged share pi in 0.25, 0.5, 0.75:
   alpha_c, beta_c  assenting flag rate and engaged miss rate on the calibration documents
@@ -84,7 +85,9 @@ def split_rows(f, rng, boot: int, n: int):
             draw_a = ea[rng.integers(0, len(ea), (boot, n))]
             p = np.where(engaged, draw_e, draw_a).mean(axis=1)
             est = (p[ok] - a_bs[ok]) / d_bs[ok]
-            lo, hi = np.percentile(est, [2.5, 97.5])
+            # A split in which no resample has a usable denominator has no interval. Its expected
+            # value is NaN as well, so main() leaves it out of the summary.
+            lo, hi = np.percentile(est, [2.5, 97.5]) if est.size else (np.nan, np.nan)
             rows.append({"cal": cal, "pi": pi, "a_c": a_c, "b_c": b_c, "a_e": a_e, "b_e": b_e,
                          "expected": expected, "error": expected - pi, "lo": lo, "hi": hi,
                          "covers": bool(lo <= pi <= hi), "n_ca": len(ca), "n_ce": len(ce)})

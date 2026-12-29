@@ -8,7 +8,7 @@ experiment:
   hypothesis_id: SV1
   lifecycle_stage: pilot
   status: ready
-  run_date: 2026-09-29
+  run_date: 2026-10-01
 model:
   provider: local
   endpoint_profile: standard

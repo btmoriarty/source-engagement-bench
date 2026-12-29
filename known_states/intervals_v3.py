@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Known states v3: interval estimates for the proportions analyze_v3.py reports as point
-estimates. Added 2026-12-03, after every v3 run.
+estimates. Added 2026-12-03, after the four v3 runs archived by then (7B, 14B, gpt-oss, 32B).
 
 This is a separate script, not an edit to analyze_v3.py, for two reasons. The predictions
 committed before the first trial fixed the analysis, and the 32B prediction said the scripts
@@ -44,7 +44,7 @@ from validate import wilson  # noqa: E402
 from analyze_v3 import ARMS, LEVELS, RUNS, load  # noqa: E402
 
 BOOT = 20000
-SEED = 20261205  # not one of analyze_v3.SEEDS, so no population here repeats one of its draws
+SEED = 20261205  # also the fifth of analyze_v3.SEEDS
 
 # the three proportions analyze_v3.py reports per arm, as (label, score, keep)
 SCORES = (
@@ -114,6 +114,11 @@ def main() -> int:
         print(row)
 
     print("\n2. document as the unit (cluster bootstrap, 95%)")
+    # Added 2026-12-29. A column resamples only the documents that hold its trials, so the
+    # seeded-flag and clean-flag columns have half the clusters the first line's count suggests.
+    clusters = [len({t["doc"] for t in arms["engaged"] if keep(t)}) for _, _, keep in SCORES]
+    print("   documents resampled in each column: "
+          + ", ".join(f"{lab} {n}" for (lab, _, _), n in zip(SCORES, clusters)))
     print("   " + f"{'arm':<14}" + "".join(f"{lab:>26}" for lab, _, _ in SCORES))
     for a in ARMS:
         row = f"   {a:<14}"
@@ -146,7 +151,7 @@ def main() -> int:
     es = np.array([bool(t["seeded"]) for t in e])
     qf = np.array([bool(t["flag"]) for t in q])
     qs = np.array([bool(t["seeded"]) for t in q])
-    print(f"   {'share':>6} {'probe estimate':>15} {'2.5-97.5':>21} {'covers':>7}")
+    print(f"   {'share':>6} {'mean of draws':>15} {'2.5-97.5':>21} {'covers':>7}")
     for pi in LEVELS:
         take_e = rng.random((args.boot, args.n)) < pi
         ei = rng.integers(0, len(e), (args.boot, args.n))
@@ -167,6 +172,8 @@ def main() -> int:
         print(f"   {pi:6.2f} {float(np.mean(draws)):15.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     print("   n/a: at a share of 0 or 1 every population is the same pool, so coverage there says")
     print("   nothing about the estimator.")
+    print("   mean of draws: the mean of the probe estimate over the Jeffreys draws, not the estimate")
+    print("   at the measured rates that analyze_v3.py prints (column renamed 2026-12-29)")
     return 0
 
 

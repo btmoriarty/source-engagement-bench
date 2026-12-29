@@ -1,6 +1,6 @@
 #!/bin/bash
 # Unattended known-states v3 arm on the H100-served Qwen3.8-27B, 2026-12-08.
-# 8 conditions x 96 trials = 768 serial calls. Pre-registration: predictions/known-states-v3-qwen3-27b-t4096.md, 4096-token cap.
+# 8 conditions x 96 trials = 768 calls, 16 in parallel as the manifest sets. Pre-registration: predictions/known-states-v3-qwen3-27b-t4096.md, 4096-token cap.
 set -u
 
 URL=http://10.246.103.60:8000/v1

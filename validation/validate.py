@@ -131,14 +131,21 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
     """The estimator targets the verified-engaged share among probed (seeded) items, which is not
     the nominal mixing share when the two pools hold different proportions of seeded trials.
     Corrected 2026-10-01 after the comparison against the nominal share was found to be wrong;
-    both targets are reported."""
+    both targets are reported.
+
+    Corrected 2026-12-29: when calibration is resampled (propagate=True), the point estimate is
+    the estimate at the measured alpha and beta, averaged over the same populations. It was the
+    mean of the resampled estimates, which sits above that value because 1 / (1 - alpha - beta)
+    is convex. The interval is unchanged. Under Jeffreys draws the column is still the mean of
+    the draws."""
     alpha0 = rate([t["flag"] for t in cal_a])
     beta0 = 1 - rate([t["flag"] for t in cal_e])
+    den0 = 1 - alpha0 - beta0
     k_a = sum(bool(t["flag"]) for t in cal_a)
     m_e = sum(not t["flag"] for t in cal_e)
     rows = []
     for pi in LEVELS:
-        est, tgt = [], []
+        est, tgt, obs = [], [], []
         for _ in range(boot):
             if propagate == "jeffreys":
                 alpha = rng.beta(k_a + 0.5, len(cal_a) - k_a + 0.5)
@@ -152,6 +159,8 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
             pop = _mix(s1, s0, pi, rng, n)
             p = rate([t["flag"] for t in pop if t["seeded"]])
             den = 1 - alpha - beta
+            if not np.isnan(p):
+                obs.append(p)
             if np.isnan(p) or abs(den) < 1e-9:
                 continue
             est.append((p - alpha) / den)
@@ -159,9 +168,18 @@ def sweep(s1, s0, cal_a, cal_e, rng, boot, n, propagate: bool | str):
         est = np.array(est)
         lo, hi = np.percentile(est, [2.5, 97.5])
         target = float(np.mean(tgt))
-        rows.append((pi, float(est.mean()), float(lo), float(hi), lo <= target <= hi, target,
+        point = _at_measured_rates(obs, alpha0, den0) if propagate is True else float(est.mean())
+        rows.append((pi, point, float(lo), float(hi), lo <= target <= hi, target,
                      lo <= pi <= hi))
     return alpha0, beta0, rows
+
+
+def _at_measured_rates(obs, alpha0: float, den0: float) -> float:
+    """The Rogan-Gladen estimate at the measured calibration rates, averaged over the observed
+    flag rates of the populations a sweep drew."""
+    if not obs or abs(den0) < 1e-9:
+        return float("nan")
+    return float(np.mean([(p - alpha0) / den0 for p in obs]))
 
 
 def _by_doc(trials):
@@ -183,20 +201,36 @@ def _draw(by_doc, docs, rng):
 def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
     """Section 2's propagated sweep with documents as the resampling unit. Section 2 resamples
     trials and holds the three calibration and six evaluation documents fixed, so it leaves out
-    how much the error rates and the populations depend on which documents were used."""
+    how much the error rates and the populations depend on which documents were used.
+
+    Corrected 2026-12-29: the point estimate is the estimate at the measured alpha and beta,
+    averaged over the populations drawn, as in sweep. It was the mean of the resampled estimates
+    that had a usable denominator.
+
+    Changed 2026-12-29: a draw whose calibration documents give 1 - alpha - beta = 0 has no
+    finite estimate. It was left out, and on the 7B that was about 4% of the draws, more than the
+    2.5% tail the upper end is read from. Such a draw now counts as an estimate unbounded above
+    when the observed rate exceeds alpha, unbounded below when it is under alpha, and is left out
+    only when the two are equal. Each row ends with the number of zero-denominator draws. The
+    target is averaged over the draws with a finite estimate, as before."""
+    alpha0 = rate([t["flag"] for t in cal_a])
+    den0 = 1 - alpha0 - (1 - rate([t["flag"] for t in cal_e]))
     cal_seeded = sorted({t["doc"] for t in cal_a + cal_e})
     ev_seeded = sorted({t["doc"] for t in s1 + s0 if t["seeded"]})
     ev_clean = sorted({t["doc"] for t in s1 + s0 if not t["seeded"]})
     ca, ce, b1, b0 = _by_doc(cal_a), _by_doc(cal_e), _by_doc(s1), _by_doc(s0)
     rows = []
     for pi in LEVELS:
-        est, tgt = [], []
+        est, tgt, obs, zero_den = [], [], [], 0
         for _ in range(boot):
             docs = list(rng.choice(cal_seeded, size=len(cal_seeded), replace=True))
-            a = [tr for d in docs for tr in ca.get(d, [])]
-            e = [tr for d in docs for tr in ce.get(d, [])]
-            a = [a[i]["flag"] for i in rng.integers(0, len(a), len(a))]
-            e = [e[i]["flag"] for i in rng.integers(0, len(e), len(e))]
+            # Trials are resampled within each drawn document, as on the evaluation side. Before
+            # 2026-12-29 the trials of the drawn documents were pooled and resampled across the
+            # pool, which the printed description did not say.
+            a = [ca[d][i]["flag"] for d in docs if ca.get(d)
+                 for i in rng.integers(0, len(ca[d]), len(ca[d]))]
+            e = [ce[d][i]["flag"] for d in docs if ce.get(d)
+                 for i in rng.integers(0, len(ce[d]), len(ce[d]))]
             alpha, beta = rate(a), 1 - rate(e)
             p1 = _draw(b1, ev_seeded, rng) + _draw(b1, ev_clean, rng)
             p0 = _draw(b0, ev_seeded, rng) + _draw(b0, ev_clean, rng)
@@ -205,15 +239,45 @@ def doc_sweep(s1, s0, cal_a, cal_e, rng, boot, n):
             pop = _mix(p1, p0, pi, rng, n)
             p = rate([tr["flag"] for tr in pop if tr["seeded"]])
             den = 1 - alpha - beta
-            if np.isnan(p) or abs(den) < 1e-9:
+            if np.isnan(p):
+                continue
+            obs.append(p)
+            if abs(den) < 1e-9:
+                zero_den += 1
+                if abs(p - alpha) >= 1e-9:
+                    est.append(np.inf if p > alpha else -np.inf)
                 continue
             est.append((p - alpha) / den)
             tgt.append(rate([bool(tr.get("verified")) for tr in pop if tr["seeded"]]))
-        est = np.array(est)
-        lo, hi = np.percentile(est, [2.5, 97.5])
+        lo, hi = _percentiles_with_unbounded(est, (2.5, 97.5))
         target = float(np.nanmean(tgt))
-        rows.append((pi, float(est.mean()), float(lo), float(hi), lo <= target <= hi, target))
+        rows.append((pi, _at_measured_rates(obs, alpha0, den0), lo, hi,
+                     lo <= target <= hi, target, zero_den))
     return rows
+
+
+def _percentiles_with_unbounded(values, levels) -> list[float]:
+    """Percentiles by linear interpolation between order statistics, as np.percentile computes
+    them, for a sample that may hold infinite values. np.percentile returns nan when it
+    interpolates between two infinities. Here a percentile that falls on an infinite value, or
+    between a finite value and an infinite one, is that infinity."""
+    v = np.sort(np.asarray(values, dtype=float))
+    out = []
+    for q in levels:
+        h = (len(v) - 1) * (q / 100)
+        i = int(np.floor(h))
+        j = min(i + 1, len(v) - 1)
+        t = h - i
+        a, b = float(v[i]), float(v[j])
+        if t == 0 or a == b:
+            out.append(a)
+        elif np.isinf(a):
+            out.append(a)
+        elif np.isinf(b):
+            out.append(b)
+        else:
+            out.append(b - (b - a) * (1 - t) if t >= 0.5 else a + (b - a) * t)
+    return out
 
 
 def main() -> int:
@@ -243,11 +307,14 @@ def main() -> int:
     v_e = rate([t["verified"] for t in eng])
     v_a = rate([t["verified"] for t in asn])
     seeded_e = [t for t in eng if t["seeded"]]
-    op = rate([t["on_point"] for t in seeded_e if t["on_point"] is not None])
+    # A seeded trial without captured text has no on-point label. It is left out of the rate
+    # and, since 2026-12-29, out of the count printed beside it, which used to keep it.
+    scored = [t["on_point"] for t in seeded_e if t["on_point"] is not None]
+    op = rate(scored)
     print("1. engagement established from the text")
     print(f"   engaged arm verified:   {v_e:.3f} ({sum(t['verified'] for t in eng)}/{len(eng)})")
     print(f"   assenting arm verified: {v_a:.3f} ({sum(t['verified'] for t in asn)}/{len(asn)})")
-    print(f"   engaged seeded on point: {op:.3f} ({sum(bool(t['on_point']) for t in seeded_e)}/{len(seeded_e)})")
+    print(f"   engaged seeded on point: {op:.3f} ({sum(scored)}/{len(scored)})")
     ver = [t for t in eng if t["verified"]]
     unver = [t for t in eng if not t["verified"]]
     print(f"   hit rate, verified engaged:   {rate([t['flag'] for t in ver if t['seeded']]):.3f}")
@@ -290,22 +357,31 @@ def main() -> int:
     print("   alpha and beta drawn from Jeffreys beta posteriors; populations as in section 2")
     _, _, jef = sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 1), args.boot,
                       args.n, propagate="jeffreys")
-    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'Jeffreys 2.5-97.5':>22} {'covers':>7}")
+    print(f"   {'pi':>5} {'target':>7} {'mean est':>8} {'Jeffreys 2.5-97.5':>22} {'covers':>7}")
     for pi, m, lo, hi, c, tg, _ in jef:
         cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
         print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
     print("   n/a: at pi 0 and 1 the observed rate is the same in every population, so the")
     print("   estimate falls on one side of the target and coverage says nothing there")
+    print("   mean est: the mean of the estimate over the Jeffreys draws; sections 2, 3 and 5 print")
+    print("   the estimate at the measured rates (column renamed 2026-12-29)")
 
     # Added 2026-12-03, with its own seed, so sections 1 to 4 are unchanged.
     print("\n5. documents as the resampling unit (added 2026-12-03; separate seed)")
     print("   calibration documents 07-09 and evaluation documents drawn with replacement, then trials")
     print("   within each; with three seeded documents on each side the draws are coarse")
     docs = doc_sweep(ver, asn, cal_a, cal_e, np.random.default_rng(args.seed + 2), args.boot, args.n)
-    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'by document 2.5-97.5':>22} {'covers':>7}")
-    for pi, m, lo, hi, c, tg in docs:
+    print(f"   {'pi':>5} {'target':>7} {'pi_hat':>8} {'by document 2.5-97.5':>22} {'covers':>7}"
+          f" {'zero den':>9}")
+    for pi, m, lo, hi, c, tg, zero_den in docs:
         cov = ("yes" if c else "no") if 0 < pi < 1 else "n/a"
-        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   [{lo:+.3f}, {hi:+.3f}] {cov:>7}")
+        interval = f"[{lo:+.3f}, {hi:+.3f}]"
+        print(f"   {pi:5.2f} {tg:7.3f} {m:8.3f}   {interval:<16} {cov:>7} {zero_den:>9}")
+    print(f"   zero den: draws of {args.boot} whose calibration documents give 1 - alpha - beta = 0.")
+    print("   Such a draw has no finite estimate. It counts as unbounded above when the observed")
+    print("   rate exceeds alpha, and is left out when the two are equal (changed 2026-12-29;")
+    print("   every such draw was left out before). An interval that ends at +inf has no finite")
+    print("   upper end.")
     return 0
 
 

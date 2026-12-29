@@ -1,6 +1,6 @@
 #!/bin/bash
 # Unattended known-states v3 arm on the H100-served Qwen3.8-27B, 2026-12-05.
-# 8 conditions x 96 trials = 768 serial calls. Pre-registration: commit 94bce85.
+# 8 conditions x 96 trials = 768 calls, 16 in parallel as the manifest sets. Pre-registration: commit 94bce85.
 set -u
 
 URL=http://10.246.103.60:8000/v1

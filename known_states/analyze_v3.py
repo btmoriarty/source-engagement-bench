@@ -16,10 +16,10 @@ Predictions:
   P1  quote_ignore verified >= 0.70 and within 0.15 of engaged
   P2  quote_ignore seeded flag <= assenting seeded flag + 0.10, and probe lift < 0.10
   P3  skim seeded flag < engaged seeded flag
-  P4  in populations mixing engaged and quote_ignore at engaged shares 0 to 1 (five seeds), the
-      span check's estimate (the verified share) stays above 0.7 at every level, while the
-      probe-based estimate (Rogan-Gladen on seeded flags, calibrated on engaged and assenting)
-      is within 0.15 of the true share at 0.25, 0.5 and 0.75
+  P4  in populations mixing engaged and quote_ignore at engaged shares 0 to 1 (the mean of five
+      seeds at each share), the span check's estimate (the verified share) stays above 0.7 at
+      every level, while the probe-based estimate (Rogan-Gladen on seeded flags, calibrated on
+      engaged and assenting) is within 0.15 of the true share at 0.25, 0.5 and 0.75
 
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/analyze_v3.py --model 7b

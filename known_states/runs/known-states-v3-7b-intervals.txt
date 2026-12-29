@@ -8,6 +8,7 @@ known-states-v3-7b: intervals on the proportions analyze_v3.py reports; 12 docum
    skim            26/96  [0.192, 0.367]  38/45  [0.712, 0.923]  15/51  [0.187, 0.430]
 
 2. document as the unit (cluster bootstrap, 95%)
+   documents resampled in each column: verified 12, seeded flag 6, clean flag 6
    arm                             verified               seeded flag                clean flag
    engaged           0.740 [0.630, 0.878]    0.844 [0.488, 1.000]    0.353 [0.000, 0.716]
    assenting         0.000 [0.000, 0.000]    0.000 [0.000, 0.000]    0.000 [0.000, 0.000]
@@ -23,7 +24,7 @@ known-states-v3-7b: intervals on the proportions analyze_v3.py reports; 12 docum
 
 4. calibration carried through the probe estimate (Jeffreys draws, 95%)
    alpha 0/45, Wilson [0.000, 0.079]; beta 7/45, Wilson [0.077, 0.288]
-    share  probe estimate              2.5-97.5  covers
+    share   mean of draws              2.5-97.5  covers
      0.00           1.067   [+0.903, +1.272]     n/a
      0.25           1.055   [+0.887, +1.261]      no
      0.50           1.040   [+0.871, +1.249]      no
@@ -31,3 +32,5 @@ known-states-v3-7b: intervals on the proportions analyze_v3.py reports; 12 docum
      1.00           1.014   [+0.840, +1.221]     n/a
    n/a: at a share of 0 or 1 every population is the same pool, so coverage there says
    nothing about the estimator.
+   mean of draws: the mean of the probe estimate over the Jeffreys draws, not the estimate
+   at the measured rates that analyze_v3.py prints (column renamed 2026-12-29)

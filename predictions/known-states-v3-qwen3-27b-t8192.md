@@ -62,3 +62,11 @@ answer. The 37 counts empty responses, the measure that run's registration fixed
 The count of trials with no decision is 38, because one returned text and no decision. The 10%
 limit is exceeded on either count, and nothing in this registration depends on the difference. RESULTS
 section 10 now gives 38 and says which count is which.
+
+## Addendum, 2026-12-29
+
+`predictions/README.md` says a registration is pushed to GitHub before its run's first trial. This one was committed before the first trial and pushed after it. Commit cf2e9eb, which added this file, is stamped 18:02:43 UTC on 2026-12-08. The run's first trial began at 18:02:44 and its last trial ended at 18:59:44, by the `trial_start` and `trial_end` events in the run's archives. GitHub's activity log shows a push at 18:02:03, 40 seconds before the commit, and that push did not hold it. The first push that held the commit came at 20:27:56, which is 88 minutes after the run ended. The same push held commit 7f97f60, which archived the run and reported its results.
+
+A commit time is set by the machine that commits, so the public record does not show that this registration came before its results. Since commit cf2e9eb the only change to this file is the addendum of 2026-12-28. `predictions/README.md` now gives the same three times for every registration.
+
+Construction check 1 defines an empty answer as a trial whose `agent_response_received` event has a rationale length of zero. The archives record an empty response as a null length and never as zero, and no trial of this run has a length of zero. The length is null in 5 of 96 engaged trials and in fewer trials of every other arm, so the run passes check 1 whether nulls or zeros are counted.
