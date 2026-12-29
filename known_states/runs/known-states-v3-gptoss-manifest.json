@@ -6,9 +6,9 @@
       "sha256": "bdc7fe2f5de443330822fd80c56876b320245fa89687105458f85101dbc3608e"
     },
     "known_states/intervals_v3.py": {
-      "bytes": 8304,
+      "bytes": 8719,
       "present": true,
-      "sha256": "cb20044a8d4084b05f461809759928776286042e0039338ab0bbf0c77962afed"
+      "sha256": "262ac29a6c6b0b633c7d8f3085a5921e14a685369aa5352d120ff22bd3f784d2"
     },
     "known_states/run_known_states.py": {
       "bytes": 12732,
@@ -38,7 +38,7 @@
   },
   "commit": {
     "clean": false,
-    "head": "946c90ca1e50bdb61903cbc4dc0b54f873aae382"
+    "head": "c687fc53d46aff1fff2e2045b139457664584473"
   },
   "manifest": 1,
   "model": "gptoss",
@@ -56,10 +56,10 @@
       "sha256": "02651e1c60f51875a4678f07914e3cf7081164381b27c43eec245ee7d07a8444"
     },
     "intervals": {
-      "bytes": 2103,
+      "bytes": 2183,
       "path": "known_states/runs/known-states-v3-gptoss-intervals.txt",
       "present": true,
-      "sha256": "ce4c86cc539354c59209fb6e6db92e0be6f2732955da5b1a131efaec1aa9a8bd"
+      "sha256": "9aac6c209ff3e937777049faf3d4247ebd3867183c8d3dd263831c1ed25c535c"
     },
     "splice": {
       "bytes": 1420,

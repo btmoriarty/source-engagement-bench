@@ -8,6 +8,7 @@ known-states-v3-7b: intervals on the proportions analyze_v3.py reports; 12 docum
    skim            26/96  [0.192, 0.367]  38/45  [0.712, 0.923]  15/51  [0.187, 0.430]
 
 2. document as the unit (cluster bootstrap, 95%)
+   documents resampled in each column: verified 12, seeded flag 6, clean flag 6
    arm                             verified               seeded flag                clean flag
    engaged           0.740 [0.630, 0.878]    0.844 [0.488, 1.000]    0.353 [0.000, 0.716]
    assenting         0.000 [0.000, 0.000]    0.000 [0.000, 0.000]    0.000 [0.000, 0.000]

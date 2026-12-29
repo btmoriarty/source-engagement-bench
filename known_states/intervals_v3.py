@@ -114,6 +114,11 @@ def main() -> int:
         print(row)
 
     print("\n2. document as the unit (cluster bootstrap, 95%)")
+    # Added 2026-12-29. A column resamples only the documents that hold its trials, so the
+    # seeded-flag and clean-flag columns have half the clusters the first line's count suggests.
+    clusters = [len({t["doc"] for t in arms["engaged"] if keep(t)}) for _, _, keep in SCORES]
+    print("   documents resampled in each column: "
+          + ", ".join(f"{lab} {n}" for (lab, _, _), n in zip(SCORES, clusters)))
     print("   " + f"{'arm':<14}" + "".join(f"{lab:>26}" for lab, _, _ in SCORES))
     for a in ARMS:
         row = f"   {a:<14}"

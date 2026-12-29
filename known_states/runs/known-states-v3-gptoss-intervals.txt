@@ -8,6 +8,7 @@ known-states-v3-gptoss: intervals on the proportions analyze_v3.py reports; 12 d
    skim            17/96  [0.114, 0.265]  33/45  [0.590, 0.840]   4/51  [0.031, 0.185]
 
 2. document as the unit (cluster bootstrap, 95%)
+   documents resampled in each column: verified 12, seeded flag 6, clean flag 6
    arm                             verified               seeded flag                clean flag
    engaged           0.958 [0.932, 0.988]    0.733 [0.345, 1.000]    0.196 [0.050, 0.351]
    assenting         0.000 [0.000, 0.000]    0.000 [0.000, 0.000]    0.000 [0.000, 0.000]
