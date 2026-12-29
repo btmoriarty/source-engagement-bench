@@ -1,4 +1,3 @@
-Installed 11 packages in 134ms
 384 trials from known-states-v1-32b
 
 arm               cell         flag rate  (k/n)

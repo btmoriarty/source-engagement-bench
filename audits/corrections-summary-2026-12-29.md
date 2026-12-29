@@ -174,6 +174,8 @@ The provenance manifests were rewritten once, in 3feaac1, after the comment at `
 
 A trial merge of the two branches, made in memory with `git merge-tree`, conflicts in five files. Four are the provenance manifests, which both branches rewrite: after merging both, run `known_states/run_manifest.py write` for 7b, 14b, gptoss and 32b, then `check`. The fifth is `RESULTS.md` section 11, where each branch adds a paragraph after the correction of 2026-12-28; both paragraphs stay. After the merge the strict xfail `test_the_seed_should_not_be_one_of_the_analysis_seeds` still fails as recorded, because it tests the seed and not the comment, and it can be rewritten or removed then.
 
+One more step follows the merge. On 2026-12-29 this branch regenerated `verify.txt`, `sweep.txt` and `criteria_sweep.txt` in `known_states/runs/known-states-v1-32b/` (question 8). Commit c687fc5 on `stats-fixes-2026-12-29` changes the footer that `known_states/criteria_sweep.py` prints, so after both branches are merged that run's `criteria_sweep.txt` has to be regenerated once more. The reproduction suite does not check the three files, so nothing else will report the difference.
+
 ## Seen in passing
 
 GitHub shows three failed workflow runs, on the pushes of 2026-12-08 at 21:02 and 22:53 UTC and of 2026-12-25 at 00:53 UTC. They were not examined.
