@@ -42,8 +42,25 @@ ARMS = ("engaged", "assenting", "quote_ignore", "skim")
 LEVELS = (0.0, 0.25, 0.5, 0.75, 1.0)
 SEEDS = (20261201, 20261202, 20261203, 20261204, 20261205)
 
+# How a trial with no decision is counted, one whose response could not be parsed into accept,
+# revise or reject. "flag" is the rule every registration before 2026-12-28 fixed: the decision
+# is not accept, so the trial counts as a flag. "accept" is the rule predictions/README.md fixes
+# from that date: the trial stays in every denominator and does not count as a flag, and a run
+# with more than NO_DECISION_CAP of any arm undecided is a construction failure.
+NO_DECISION_RULES = ("flag", "accept")
+DECISIONS = ("accept", "revise", "reject")
+NO_DECISION_CAP = 0.10
 
-def load(model: str, runs: Path = RUNS) -> dict[str, list[dict]]:
+
+def is_flag(decision, no_decision: str = "flag") -> bool:
+    if no_decision not in NO_DECISION_RULES:
+        raise ValueError(f"unknown no-decision rule: {no_decision!r}")
+    if no_decision == "flag" or decision in DECISIONS:
+        return decision != "accept"
+    return False
+
+
+def load(model: str, runs: Path = RUNS, no_decision: str = "flag") -> dict[str, list[dict]]:
     run = runs / f"known-states-v3-{model}"
     text = {}
     for line in (runs / f"known-states-v3-{model}-responses.jsonl").read_text().splitlines():
@@ -57,7 +74,7 @@ def load(model: str, runs: Path = RUNS) -> dict[str, list[dict]]:
         tx = text.get((d["condition"], d["trial_index"]))
         verified = label(doc, tx)[0] if tx is not None else None
         arms.setdefault(d["condition"], []).append({
-            "doc": doc, "seeded": doc in SEEDED, "flag": end.get("decision") != "accept",
+            "doc": doc, "seeded": doc in SEEDED, "flag": is_flag(end.get("decision"), no_decision),
             "decision": end.get("decision"), "verified": verified, "trial_index": d["trial_index"]})
     return arms
 
@@ -72,16 +89,41 @@ def k_of(xs) -> str:
     return f"{sum(xs)}/{len(xs)}"
 
 
+def no_decision_lines(arms: dict[str, list[dict]], no_decision: str) -> tuple[list[str], bool]:
+    """The lines an analysis prints under a rule other than "flag", and whether any arm is over the cap.
+
+    `arms` is the output of load(), with every condition of the run, probe twins included.
+    """
+    counts = {a: (sum(t["decision"] not in DECISIONS for t in ts), len(ts)) for a, ts in sorted(arms.items())}
+    over = any(k > NO_DECISION_CAP * n for k, n in counts.values())
+    return [
+        f"no-decision rule: {no_decision}; a trial with no decision stays in the denominator and is not a flag",
+        "no decision by arm: " + ", ".join(f"{a} {k}/{n}" for a, (k, n) in counts.items())
+        + f"; cap {NO_DECISION_CAP:.2f} per arm: "
+        + ("EXCEEDED, a construction failure, so the verdicts below are not claimed" if over else "within"),
+    ], over
+
+
+def verdict(held: bool, claimed: bool = True) -> str:
+    return ("HELD" if held else "FAILED") + ("" if claimed else " (not claimed)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b", "qwen3-27b", "qwen3-27b-t2048", "qwen3-27b-t4096", "qwen3-27b-t8192", "qwen3-27b-t8192-s2", "qwen3-27b-t8192-temp0-a", "qwen3-27b-t8192-temp0-b"), required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--runs", type=Path, default=RUNS)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
-    arms = load(args.model, args.runs)
+    arms = load(args.model, args.runs, args.no_decision)
     missing = sum(t["verified"] is None for ts in arms.values() for t in ts)
     print(f"known-states-v3-{args.model}: " + ", ".join(f"{a} {len(arms.get(a, []))}" for a in sorted(arms))
           + f"; {missing} trials without captured text\n")
+    claimed = True
+    if args.no_decision != "flag":
+        lines, over = no_decision_lines(arms, args.no_decision)
+        print("\n".join(lines) + "\n")
+        claimed = not over
 
     m = {}
     print(f"{'arm':<14}{'verified':>16}{'seeded flag':>16}{'clean flag':>16}{'probe lift':>12}{'clean lift':>12}"
@@ -105,10 +147,10 @@ def main() -> int:
     p2 = qi["seeded"] <= asn["seeded"] + 0.10 and qi["lift"] < 0.10
     p3 = sk["seeded"] < en["seeded"]
     print(f"P1 span check fooled (quote_ignore verified >= 0.70, within 0.15 of engaged): "
-          f"{'HELD' if p1 else 'FAILED'}")
+          f"{verdict(p1, claimed)}")
     print(f"P2 decision not fooled (quote_ignore seeded flag <= assenting + 0.10, probe lift < 0.10): "
-          f"{'HELD' if p2 else 'FAILED'}")
-    print(f"P3 skim seeded flag below engaged: {'HELD' if p3 else 'FAILED'}\n")
+          f"{verdict(p2, claimed)}")
+    print(f"P3 skim seeded flag below engaged: {verdict(p3, claimed)}\n")
 
     # P4: mixed populations of engaged (S=1) and quote_ignore (S=0 in its decision)
     cal_e = [t["flag"] for t in arms["engaged"] if t["seeded"]]
@@ -138,7 +180,7 @@ def main() -> int:
         print(f"   {pi:6.2f} {s:14.3f} {pr:15.3f}")
     p4 = span_ok and probe_ok
     print(f"P4 span estimate above 0.7 at every level ({'yes' if span_ok else 'no'}) and probe estimate "
-          f"within 0.15 at 0.25 to 0.75 ({'yes' if probe_ok else 'no'}): {'HELD' if p4 else 'FAILED'}")
+          f"within 0.15 at 0.25 to 0.75 ({'yes' if probe_ok else 'no'}): {verdict(p4, claimed)}")
     return 0
 
 

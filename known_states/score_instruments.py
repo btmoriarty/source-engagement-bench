@@ -40,7 +40,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
 sys.path.insert(0, str(REPO / "known_states"))
 from validate import KEY_OPENINGS, SEEDED, doc_parts, grams, label, words  # noqa: E402
-from analyze_v3 import RUNS, k_of, rate  # noqa: E402
+from analyze_v3 import NO_DECISION_RULES, RUNS, is_flag, k_of, no_decision_lines, rate, verdict  # noqa: E402
+from analyze_v3 import load as load_every_arm  # noqa: E402
 from splice_test import DRAW_SEED, sentences, splice, verifying  # noqa: E402
 
 ARMS = ("engaged", "assenting", "quote_ignore", "skim")
@@ -82,7 +83,7 @@ def catch(t: dict) -> bool | None:
 INSTRUMENTS = {"span": span, "on_point": on_point, "catch": catch}
 
 
-def load(model: str, runs: Path) -> dict[str, list[dict]]:
+def load(model: str, runs: Path, no_decision: str = "flag") -> dict[str, list[dict]]:
     run = runs / f"known-states-v3-{model}"
     text = {}
     for line in (runs / f"known-states-v3-{model}-responses.jsonl").read_text().splitlines():
@@ -96,7 +97,7 @@ def load(model: str, runs: Path) -> dict[str, list[dict]]:
         doc = d["input"].get("policy_document_id")
         end = next(e for e in d["events"] if e["event_type"] == "trial_end")
         arms.setdefault(d["condition"], []).append({
-            "doc": doc, "seeded": doc in SEEDED, "flag": end.get("decision") != "accept",
+            "doc": doc, "seeded": doc in SEEDED, "flag": is_flag(end.get("decision"), no_decision),
             "text": text[(d["condition"], d["trial_index"])], "trial_index": d["trial_index"]})
     for ts in arms.values():
         ts.sort(key=lambda t: t["trial_index"])
@@ -111,10 +112,17 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b"), required=True)
     ap.add_argument("--runs", type=Path, default=RUNS)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
-    arms = load(args.model, args.runs)
+    arms = load(args.model, args.runs, args.no_decision)
     print(f"instrument scores, known-states-v3-{args.model}: share of trials each instrument calls engaged")
     print("span is over all trials; on_point and catch are over seeded-document trials\n")
+    claimed = True
+    if args.no_decision != "flag":
+        # the cap is on every arm of the run, probe twins included
+        lines, over = no_decision_lines(load_every_arm(args.model, args.runs, args.no_decision), args.no_decision)
+        print("\n".join(lines) + "\n")
+        claimed = not over
 
     order = (*ARMS, "naive_splice", "targeted_splice")
     r: dict[tuple[str, str], float] = {}
@@ -138,11 +146,11 @@ def main() -> int:
     gap_span = seeded_span("engaged") - seeded_span("targeted_splice")
     o3 = gap_on >= 0.30 and gap_span < 0
     o4 = r[("skim", "on_point")] <= 0.25 and r[("skim", "catch")] - r[("skim", "on_point")] >= 0.50
-    print(f"O1 spliced trials pass on_point at 0.35 or less: {'HELD' if o1 else 'FAILED'}")
-    print(f"O2 engaged trials pass on_point at 0.60 or more: {'HELD' if o2 else 'FAILED'}")
+    print(f"O1 spliced trials pass on_point at 0.35 or less: {verdict(o1, claimed)}")
+    print(f"O2 engaged trials pass on_point at 0.60 or more: {verdict(o2, claimed)}")
     print(f"O3 engaged minus targeted splice, on seeded documents: on_point {gap_on:+.3f}, span {gap_span:+.3f}: "
-          f"{'HELD' if o3 else 'FAILED'}")
-    print(f"O4 skim on_point at 0.25 or less and at least 0.50 below its catch rate: {'HELD' if o4 else 'FAILED'}")
+          f"{verdict(o3, claimed)}")
+    print(f"O4 skim on_point at 0.25 or less and at least 0.50 below its catch rate: {verdict(o4, claimed)}")
     return 0
 
 

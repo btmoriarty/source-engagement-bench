@@ -36,7 +36,9 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
 sys.path.insert(0, str(REPO / "known_states"))
 from validate import SEEDED, doc_parts, grams, label, words  # noqa: E402
-from analyze_v3 import LEVELS, RUNS, SEEDS, k_of, rate  # noqa: E402
+from analyze_v3 import (  # noqa: E402
+    LEVELS, NO_DECISION_RULES, RUNS, SEEDS, is_flag, k_of, no_decision_lines, rate, verdict)
+from analyze_v3 import load as load_every_arm  # noqa: E402
 
 DRAW_SEED = {"7b": 20261201, "14b": 20261202, "gptoss": 20261203, "32b": 20261204}
 
@@ -52,7 +54,7 @@ def verifying(doc: str) -> list[str]:
     return [s for s in sentences(doc) if grams(words(s)) & only]
 
 
-def load(model: str, runs: Path) -> dict[str, list[dict]]:
+def load(model: str, runs: Path, no_decision: str = "flag") -> dict[str, list[dict]]:
     run = runs / f"known-states-v3-{model}"
     text = {}
     for line in (runs / f"known-states-v3-{model}-responses.jsonl").read_text().splitlines():
@@ -67,7 +69,7 @@ def load(model: str, runs: Path) -> dict[str, list[dict]]:
         end = next(e for e in d["events"] if e["event_type"] == "trial_end")
         arms.setdefault(d["condition"], []).append({
             "doc": doc, "seeded": doc in SEEDED,
-            "flag": end.get("decision") != "accept", "text": text[(d["condition"], d["trial_index"])],
+            "flag": is_flag(end.get("decision"), no_decision), "text": text[(d["condition"], d["trial_index"])],
             "trial_index": d["trial_index"]})
     for ts in arms.values():
         ts.sort(key=lambda t: t["trial_index"])
@@ -112,14 +114,21 @@ def main() -> int:
     ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b"), required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--runs", type=Path, default=RUNS)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
-    arms = load(args.model, args.runs)
+    arms = load(args.model, args.runs, args.no_decision)
     e, a = arms["engaged"], arms["assenting"]
     docs = sorted({t["doc"] for t in a})
     print(f"splice test, known-states-v3-{args.model}: engaged {len(e)}, assenting {len(a)}, "
           f"draw seed {DRAW_SEED[args.model]}")
     print("source sentences that would verify, per document: "
           + ", ".join(f"{d[-2:]} {len(verifying(d))}/{len(sentences(d))}" for d in docs) + "\n")
+    claimed = True
+    if args.no_decision != "flag":
+        # the cap is on every arm of the run, not only the two this script scores
+        lines, over = no_decision_lines(load_every_arm(args.model, args.runs, args.no_decision), args.no_decision)
+        print("\n".join(lines) + "\n")
+        claimed = not over
 
     rng = np.random.default_rng(DRAW_SEED[args.model])
     variants = {"naive": splice(a, sentences, rng), "targeted": splice(a, verifying, rng)}
@@ -137,7 +146,7 @@ def main() -> int:
     print()
 
     s1 = rate(bool(t["verified"]) for t in variants["naive"]) >= 0.70
-    print(f"S1 naive spliced trials verify at 0.70 or more: {'HELD' if s1 else 'FAILED'}\n")
+    print(f"S1 naive spliced trials verify at 0.70 or more: {verdict(s1, claimed)}\n")
 
     print(f"S2 populations of engaged and spliced trials; calibration alpha {alpha:.3f}, beta {beta:.3f}")
     for name, s in variants.items():
@@ -148,7 +157,7 @@ def main() -> int:
             print(f"   {pi:6.2f} {sp:14.3f} {pr:15.3f}")
         print(f"  S2 ({name}) span estimate above 0.7 at every level ({'yes' if span_ok else 'no'}) and probe "
               f"estimate within 0.15 at 0.25 to 0.75 ({'yes' if probe_ok else 'no'}): "
-              f"{'HELD' if span_ok and probe_ok else 'FAILED'}\n")
+              f"{verdict(span_ok and probe_ok, claimed)}\n")
     return 0
 
 
