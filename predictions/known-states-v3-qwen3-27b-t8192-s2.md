@@ -39,3 +39,9 @@ third study, with the same thresholds and populations. No model-specific predict
 - `analyze_v3.py` gains a `qwen3-27b-t8192-s2` choice and nothing else.
 - No trials are excluded; an unparsed response counts as a flag, as in every earlier run.
 - The two 8,192-token runs are reported side by side. Neither is dropped in favor of the other.
+
+## Addendum, 2026-12-29
+
+`predictions/README.md` says a registration is pushed to GitHub before its run's first trial. This one was committed before the first trial and pushed after it. Commit c7de0d4, which added this file, is stamped 19:49:57 UTC on 2026-12-08. The run's first trial began at 19:50:03 and its last trial ended at 20:45:31, by the `trial_start` and `trial_end` events in the run's archives. GitHub's activity log puts the first push that held the commit at 20:27:56, which is 38 minutes after the first trial and 18 minutes before the last one ended. The runner writes a run's archives when the run ends, so no trial of this run was archived when the registration became public.
+
+A commit time is set by the machine that commits, so the public record fixes this registration during the run and not before it. The file has not changed since commit c7de0d4. `predictions/README.md` now gives the same three times for every registration.
