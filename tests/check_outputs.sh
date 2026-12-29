@@ -8,9 +8,12 @@ cd "$REPO"
 # set UV to another interpreter that has them to reproduce on a machine without uv,
 # for example UV=/path/to/venv/bin/python.
 UV="${UV:-uv run --no-project --python 3.12 --with numpy==2.5.4 python}"
-# criteria_power.py scores with lib/verdicts.py, which needs pandas and scipy as well.
-# known_states/analyze_32b_v2.sh reads the same variable.
+# criteria_power.py scores with lib/verdicts.py, which needs pandas as well.
+# known_states/analyze_32b_v2.sh reads the same variable, and the verify_arms.py and
+# sweep.py it runs need scipy.
 UV2="${UV2:-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --with scipy==1.18.1 python}"
+# check_prompts.py rebuilds prompts with the runner's own code, which needs pydantic and pyyaml.
+UV3="${UV3:-uv run --no-project --python 3.12 --with numpy==2.5.4 --with pydantic==2.14.3 --with pyyaml==6.0.3 python}"
 FAIL=0
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -51,6 +54,24 @@ check "paired_probe" "known_states/runs/paired-probe-temp0.txt" $UV known_states
 
 # The sensitivity check of RESULTS section 14: P1 to P4 under three rules for a trial with no decision.
 check "no_decision_sensitivity" "known_states/runs/no-decision-sensitivity.txt" $UV known_states/no_decision_sensitivity.py
+
+# Construction, not analysis: every prompt of seven manifests is rebuilt with the runner's code
+# and checked for text that only the source contains. No assenting prompt may hold any, and
+# every other prompt must. The archived file holds each manifest's output and exit status, with
+# a blank line between manifests.
+check_prompts_all() {
+  local first=1 pair
+  for pair in "7b_known_states v1" "32b_known_states_v2_assenting v2" "7b_known_states_v3 v2" \
+              "14b_known_states_v3 v2" "32b_known_states_v3 v2" "gptoss_known_states_v3 v2" \
+              "32b_known_states v1"; do
+    set -- $pair
+    [ "$first" = 1 ] || echo
+    first=0
+    $UV3 known_states/check_prompts.py --manifest "known_states/manifest_$1.yaml" --assenting-rider "$2"
+    echo "exit $?"
+  done
+}
+check "check_prompts" "known_states/runs/check-prompts.txt" check_prompts_all
 
 # Provenance, not reproduction: the manifests record the hashes of the settings,
 # the trials, the analysis code and the archived outputs. A failure here means
