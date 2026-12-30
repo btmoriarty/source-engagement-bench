@@ -41,7 +41,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
 sys.path.insert(0, str(REPO / "known_states"))
 from validate import wilson  # noqa: E402
-from analyze_v3 import ARMS, LEVELS, RUNS, load  # noqa: E402
+from analyze_v3 import ARMS, LEVELS, NO_DECISION_RULES, RUNS, V3_MODELS, load, no_decision_lines  # noqa: E402
 
 BOOT = 20000
 SEED = 20261205  # also the fifth of analyze_v3.SEEDS
@@ -90,18 +90,22 @@ def counts(trials, score, keep) -> tuple[int, int]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b"), required=True)
+    ap.add_argument("--model", choices=V3_MODELS, required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--boot", type=int, default=BOOT)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--runs", type=Path, default=RUNS)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
-    arms = load(args.model, args.runs)
+    arms = load(args.model, args.runs, args.no_decision)
     rng = np.random.default_rng(args.seed)
 
     ndocs = len({t["doc"] for t in arms["engaged"]})
     print(f"known-states-v3-{args.model}: intervals on the proportions analyze_v3.py reports; "
           f"{ndocs} documents, {args.boot} draws, seed {args.seed}\n")
+    if args.no_decision != "flag":
+        # no verdict is scored here, so the lines report the rule and whether the run is within the cap
+        print("\n".join(no_decision_lines(arms, args.no_decision)[0]) + "\n")
 
     print("1. trial as the unit (Wilson 95%)")
     print("   " + f"{'arm':<14}" + "".join(f"{lab:>26}" for lab, _, _ in SCORES))

@@ -44,9 +44,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "lib"))
 import criteria_sweep  # noqa: E402
 import verdicts  # noqa: E402
+from trial_loader import PURE_ARM_RUNS as RUN_NAMES  # noqa: E402
 
-RUN_NAMES = ("known-states-v1-7b", "known-states-v2-32b", "known-states-v3-7b",
-             "known-states-v3-14b", "known-states-v3-32b", "known-states-v3-gptoss")
 LAPSES = (0.0, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0)
 CRITERIA = ("SV1", "SV2", "SV3", "SV4")
 

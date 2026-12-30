@@ -16,9 +16,9 @@ It records, per run:
   weights    the recorded weight digest, when the run has a digest file
   trials     the response file's sha256 and line count, and the trial
              directories' file count
-  code       the sha256 of the seven files in CODE: the four scripts that
+  code       the sha256 of the eight files in CODE: the four scripts that
              write the outputs below, the library they share, the trial
-             runner and the verdict library
+             reader, the trial runner and the verdict library
   outputs    the sha256 of the run's analysis, splice, instrument and
              interval texts; outputs that later scripts write from the same
              trials (key_splice.py, probe_lift_estimator.py,
@@ -61,7 +61,8 @@ REPO = Path(__file__).resolve().parents[1]
 RUNS = REPO / "known_states" / "runs"
 
 # the four scripts that write a run's analysis, splice, instrument and interval
-# outputs, the library they share, the trial runner and the verdict library;
+# outputs, the library they share, the trial reader (added 2026-12-30, when the
+# scripts began to read through it), the trial runner and the verdict library;
 # later scripts that read the same trials are not listed here
 CODE = (
     "known_states/analyze_v3.py",
@@ -70,16 +71,15 @@ CODE = (
     "known_states/intervals_v3.py",
     "known_states/run_known_states.py",
     "validation/validate.py",
+    "lib/trial_loader.py",
     "lib/verdicts.py",
 )
 
 OUTPUTS = ("analysis", "splice", "instruments", "intervals")
-MANIFEST_YAML = {
-    "7b": "known_states/manifest_7b_known_states_v3.yaml",
-    "14b": "known_states/manifest_14b_known_states_v3.yaml",
-    "gptoss": "known_states/manifest_gptoss_known_states_v3.yaml",
-    "32b": "known_states/manifest_32b_known_states_v3.yaml",
-}
+sys.path.insert(0, str(REPO / "lib"))
+from trial_loader import V3_MODELS  # noqa: E402
+
+MANIFEST_YAML = {m: f"known_states/manifest_{m}_known_states_v3.yaml" for m in V3_MODELS}
 
 
 def sha256(path: Path) -> str:

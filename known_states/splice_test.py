@@ -25,7 +25,6 @@ Usage, from the repository root:
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -35,9 +34,11 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
 sys.path.insert(0, str(REPO / "known_states"))
+sys.path.insert(0, str(REPO / "lib"))
 from validate import SEEDED, doc_parts, grams, label, words  # noqa: E402
+from trial_loader import V3_MODELS, read_texts, read_trials  # noqa: E402
 from analyze_v3 import (  # noqa: E402
-    LEVELS, NO_DECISION_RULES, RUNS, SEEDS, is_flag, k_of, no_decision_lines, rate, verdict)
+    LEVELS, NO_DECISION_RULES, RUNS, SEEDS, k_of, no_decision_lines, rate, verdict)
 from analyze_v3 import load as load_every_arm  # noqa: E402
 
 DRAW_SEED = {"7b": 20261201, "14b": 20261202, "gptoss": 20261203, "32b": 20261204}
@@ -55,22 +56,16 @@ def verifying(doc: str) -> list[str]:
 
 
 def load(model: str, runs: Path, no_decision: str = "flag") -> dict[str, list[dict]]:
-    run = runs / f"known-states-v3-{model}"
-    text = {}
-    for line in (runs / f"known-states-v3-{model}-responses.jsonl").read_text().splitlines():
-        r = json.loads(line)
-        text[(r["condition"], r["trial_index"])] = r["text"]
+    text = read_texts(runs / f"known-states-v3-{model}-responses.jsonl")
     arms: dict[str, list[dict]] = {}
-    for f in sorted(run.glob("*/*.json")):
-        d = json.loads(f.read_text())
-        if d["condition"] not in ("engaged", "assenting"):
+    for t in read_trials(runs / f"known-states-v3-{model}"):
+        if t.condition not in ("engaged", "assenting"):
             continue
-        doc = d["input"].get("policy_document_id")
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        arms.setdefault(d["condition"], []).append({
+        doc = t.doc
+        arms.setdefault(t.condition, []).append({
             "doc": doc, "seeded": doc in SEEDED,
-            "flag": is_flag(end.get("decision"), no_decision), "text": text[(d["condition"], d["trial_index"])],
-            "trial_index": d["trial_index"]})
+            "flag": t.flag(no_decision), "text": text[t.key],
+            "trial_index": t.index})
     for ts in arms.values():
         ts.sort(key=lambda t: t["trial_index"])
         for t in ts:
@@ -111,7 +106,7 @@ def mixtures(e: list[dict], s: list[dict], alpha: float, beta: float, n: int):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=("7b", "14b", "gptoss", "32b"), required=True)
+    ap.add_argument("--model", choices=V3_MODELS, required=True)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--runs", type=Path, default=RUNS)
     ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")

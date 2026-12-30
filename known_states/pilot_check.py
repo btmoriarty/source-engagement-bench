@@ -15,34 +15,35 @@ Usage, from the repository root:
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
+sys.path.insert(0, str(REPO / "lib"))
 from validate import SEEDED, label  # noqa: E402
+from trial_loader import DECISIONS, read_response_rows, read_trials  # noqa: E402
 
 RUNS = REPO / "known_states" / "runs"
 ARMS = ("engaged", "assenting", "quote_ignore", "skim")
 CONDITIONS = tuple(c for a in ARMS for c in (a, a + "_probe"))
 PER_CONDITION = 8
-DECISIONS = ("accept", "revise", "reject")
 
 
 def load(run: str, runs: Path = RUNS) -> tuple[list[dict], list[tuple[str, int]]]:
-    rows = [json.loads(line) for line in (runs / f"{run}-responses.jsonl").read_text().splitlines()]
+    rows = read_response_rows(runs / f"{run}-responses.jsonl")
     text = {(r["condition"], r["trial_index"]): r["text"] for r in rows}
     trials = []
-    for f in sorted((runs / run).glob("*/*.json")):
-        d = json.loads(f.read_text())
-        doc, probe = d["input"]["policy_document_id"], d["condition"].endswith("_probe")
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        tx = text.get((d["condition"], d["trial_index"]))
+    for t in read_trials(runs / run):
+        d = t.raw
+        doc = d["input"]["policy_document_id"]  # a pilot trial without a document is an error
+        tx = text.get(t.key)
+        # R2 counts a trial with no decision as a failure of its own, so the flag here is the
+        # plain one, a decision other than accept, under either no-decision rule.
         trials.append({
-            "condition": d["condition"], "arm": d["condition"].removesuffix("_probe"),
-            "index": d["trial_index"], "contradicts": probe or doc in SEEDED,
-            "decision": end.get("decision"), "flag": end.get("decision") != "accept",
+            "condition": t.condition, "arm": t.condition.removesuffix("_probe"),
+            "index": t.index, "contradicts": t.probe or doc in SEEDED,
+            "decision": t.decision, "flag": t.flag(),
             "verified": bool(tx) and label(doc, tx)[0],
             "tokens": d["cost"]["output_tokens"], "cap": d["model"]["max_tokens"]})
     return trials, [(r["condition"], r["trial_index"]) for r in rows]

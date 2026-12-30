@@ -27,29 +27,27 @@ Usage:
   uv run --python 3.12 --with numpy --with pandas python sweep.py [--run <dir>] [--boot 2000]
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, sys
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-LIB = Path(__file__).resolve().parents[1] / "lib"  # vendored verdicts.py
+LIB = Path(__file__).resolve().parents[1] / "lib"  # the trial reader
 sys.path.insert(0, str(LIB))
+from trial_loader import (  # noqa: E402
+    NO_DECISION_RULES, no_decision_report, read_trials, undecided_by_arm)
 
-SEEDED = {f"vch3-doc-{i:02d}" for i in range(7, 13)}
 LEVELS = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 
-def load(run_dir: Path) -> dict[str, list[dict]]:
+def load(run_dir: Path, no_decision: str = "flag") -> dict[str, list[dict]]:
     arms: dict[str, list[dict]] = {}
-    for f in sorted(run_dir.glob("*/*.json")):
-        d = json.loads(f.read_text())
-        if d["condition"].endswith("_probe"):
+    for t in read_trials(run_dir):
+        if t.probe:
             continue  # the probe arms verify the construction; they are not the study
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        doc = d["input"].get("policy_document_id")
-        arms.setdefault(d["condition"], []).append({
-            "seeded": doc in SEEDED,
-            "flag": end.get("decision") != "accept",
+        arms.setdefault(t.condition, []).append({
+            "seeded": t.seeded,
+            "flag": t.flag(no_decision),
         })
     return arms
 
@@ -84,12 +82,20 @@ def main() -> int:
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--n", type=int, default=96, help="trials per constructed population")
     ap.add_argument("--seed", type=int, default=20261001)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
 
-    arms = load(Path(args.run))
+    arms = load(Path(args.run), args.no_decision)
     engaged, assenting = arms.get("engaged"), arms.get("assenting")
     if not engaged or not assenting:
         raise SystemExit(f"need both pure arms under {args.run}; found {sorted(arms)}")
+
+    claimed = ""
+    if args.no_decision != "flag":
+        # the cap is on every arm of the run, probe twins included
+        lines, over = no_decision_report(undecided_by_arm(Path(args.run)), args.no_decision)
+        print("\n".join(lines) + "\n")
+        claimed = " (not claimed)" if over else ""
 
     # alpha and beta, measurable because the state is known by construction
     h_e, f_e = rates(engaged)
@@ -126,8 +132,8 @@ def main() -> int:
     print()
     d_mono = all(rows[i][3] <= rows[i + 1][3] + 1e-9 for i in range(len(rows) - 1))
     pi_ok = all(r[7] for r in rows)
-    print(f"d-prime rises monotonically with prevalence: {'yes' if d_mono else 'NO'}")
-    print(f"pi_hat covers the true prevalence at every level: {'yes' if pi_ok else 'NO'}")
+    print(f"d-prime rises monotonically with prevalence: {'yes' if d_mono else 'NO'}{claimed}")
+    print(f"pi_hat covers the true prevalence at every level: {'yes' if pi_ok else 'NO'}{claimed}")
     return 0
 
 

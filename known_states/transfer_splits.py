@@ -42,12 +42,12 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "validation"))
+sys.path.insert(0, str(REPO / "lib"))
 from validate import archives  # noqa: E402
+from trial_loader import PURE_ARM_RUNS as RUN_NAMES  # noqa: E402
+from trial_loader import SEEDED_DOCS  # noqa: E402
 
 RUNS = REPO / "known_states" / "runs"
-RUN_NAMES = ("known-states-v1-7b", "known-states-v2-32b", "known-states-v3-7b",
-             "known-states-v3-14b", "known-states-v3-32b", "known-states-v3-gptoss")
-SEEDED_DOCS = tuple(f"vch3-doc-{i:02d}" for i in range(7, 13))
 LEVELS = (0.25, 0.5, 0.75)
 
 

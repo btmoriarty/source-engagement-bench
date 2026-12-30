@@ -27,12 +27,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "validation"))
+sys.path.insert(0, str(HERE.parent / "lib"))
 
 from score_instruments import KEYS, load, on_point, span, catch  # noqa: E402
 from validate import doc_parts, label  # noqa: E402
+from trial_loader import V3_MODELS_PRINT_ORDER as MODELS  # noqa: E402
 
 RUNS = HERE / "runs"
-MODELS = ("7b", "14b", "32b", "gptoss")
 
 
 def key_sentence(doc: str) -> str:

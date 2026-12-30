@@ -36,15 +36,18 @@ from __future__ import annotations
 
 import argparse
 import itertools
-import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "lib"))
+from trial_loader import CLEAN_DOCS as CLEAN  # noqa: E402
+from trial_loader import V3_MODELS_PRINT_ORDER as MODELS  # noqa: E402
+from trial_loader import read_trials  # noqa: E402
+
 RUNS = HERE / "runs"
-MODELS = ("7b", "14b", "32b", "gptoss")
-CLEAN = tuple(f"vch3-doc-{i:02d}" for i in range(1, 7))
 ARMS = ("engaged", "engaged_probe", "assenting", "assenting_probe")
 LEVELS = (0.25, 0.5, 0.75)
 
@@ -52,13 +55,11 @@ LEVELS = (0.25, 0.5, 0.75)
 def flags(model: str) -> dict[str, dict[str, np.ndarray]]:
     out = {a: {d: [] for d in CLEAN} for a in ARMS}
     for arm in ARMS:
-        for f in sorted((RUNS / f"known-states-v3-{model}" / arm).glob("*.json")):
-            d = json.loads(f.read_text())
-            doc = d["input"].get("policy_document_id")
+        for t in read_trials(RUNS / f"known-states-v3-{model}", arm):
+            doc = t.doc
             if doc not in CLEAN:
                 continue
-            end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-            out[arm][doc].append(end.get("decision") != "accept")
+            out[arm][doc].append(t.flag())
     return {a: {d: np.array(v, dtype=bool) for d, v in m.items()} for a, m in out.items()}
 
 
