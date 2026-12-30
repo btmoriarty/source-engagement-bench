@@ -17,10 +17,10 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 | `main` is ahead of `origin/main` | Give Brian the push command: `git -C /Users/moriarty/code/source-engagement-bench push origin main`. He pushes; a session never does. |
 | The newest CI run is queued or in progress | Wait for it yourself: run `gh run watch <id> -R btmoriarty/source-engagement-bench --exit-status` in the background and carry on when it ends. Tell Brian only this: "CI is still running on <commit>. I am waiting on it and will go on when it ends." |
 | The newest CI run failed | Read `gh run view <id> -R btmoriarty/source-engagement-bench --log-failed`, find the cause, and show Brian the fix as a diff before any commit. |
-| Branches other than `main` exist | Six branches remain from 2026-12-29, and all of their work has been in `main` since the merge commit a450bd2. Their worktrees are under `/Users/moriarty/code/source-engagement-bench-worktrees/`. Confirm it with `git -C /Users/moriarty/code/source-engagement-bench branch --no-merged main`, which should print nothing. Remove no branch and no worktree until Brian says so. |
+| Branches other than `main` exist | None should. The six branches of 2026-12-29 were merged into `main` in a450bd2, and Brian had them and their worktrees removed on 2026-12-29. A branch that shows here is new work: read `git -C /Users/moriarty/code/source-engagement-bench log main..<branch> --oneline` and tell Brian what it holds. Merge nothing and delete nothing until he says so. |
 | None of the above | Go to "Open, to pick up here" and start on item 1. |
 
-## Where things stand (2026-12-30)
+## Where things stand (2026-12-29)
 
 - `/Users/moriarty/code/source-engagement-bench/RESULTS.md` holds sixteen results sections on Qwen2.5 7B, 14B and 32B, gpt-oss:20b and Qwen3.8-27B. Three pilots are registered and have not run: Llama-3.3-70B, gpt-oss-120b and Nemotron 3.5 Super VL 120B.
 - One session on 2026-12-28 made eight commits, 8e759c2 through 7ed4a48, all pushed by Brian. They hold a numbers audit of RESULTS.md with 15 dated corrections, the README brought up to section 16, the reproduction suite extended from 25 to 36 checks, a rule and an option for trials with no decision, and two scripts that now stop with an error.
@@ -28,18 +28,18 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 - A full rerun of `known_states/criteria_power.py`, 2,700 populations in 47 minutes on twelve cores, matched the archived CSV and table byte for byte. The suite reruns one population per cell by default.
 - Three sessions ran on the night of 2026-12-28 and each added files only: a statistics review, a numbers audit of everything outside RESULTS.md, and a landscape scan. A fourth session on 2026-12-29 drafted corrections for their confirmed findings on two branches and left fourteen questions for Brian.
 - Brian answered all fourteen questions on 2026-12-29, and each answer is committed and recorded below. All of it was merged into `main` on 2026-12-29 in a450bd2, on Brian's word. Brian pushed it the same day.
-- The merge was made first on `trial-merge-2026-12-29`, tip 000a9c9, in the worktree `/Users/moriarty/code/source-engagement-bench-worktrees/trial-merge`, and that branch was then merged into `main`. Outside this file, `main` equals the trial branch.
-- The skip in that CI run was the 28 tests of `tests/test_stats_scipy_scripts.py`, because the unit-test command installed no scipy. Commit 1a37b49 adds `--with scipy==1.18.1` to the command in `.github/workflows/check.yml` and in `README.md`. Brian pushed it on 2026-12-30 at 7d380a9, and the CI run on that tip, 52643729381, succeeded on Linux with 350 unit tests passed, 4 xfailed and nothing skipped, and 37 `ok` lines with no `DIFF`. Run from inside the repository on this machine, the command reads 350 passed with or without the scipy pin, because the repository's `.venv` supplies scipy.
+- The merge was made first on a trial branch, tip 000a9c9, and that branch was then merged into `main`. On 2026-12-29, on Brian's word, the six branches were deleted with `git branch -d` and their worktrees removed. Every tip is still reachable from `main`, and `main` is the only branch.
+- The skip in that CI run was the 28 tests of `tests/test_stats_scipy_scripts.py`, because the unit-test command installed no scipy. Commit 1a37b49 adds `--with scipy==1.18.1` to the command in `.github/workflows/check.yml` and in `README.md`. Brian pushed it on 2026-12-29 at 7d380a9, and the CI run on that tip, 52643729381, succeeded on Linux with 350 unit tests passed, 4 xfailed and nothing skipped, and 37 `ok` lines with no `DIFF`. Run from inside the repository on this machine, the command reads 350 passed with or without the scipy pin, because the repository's `.venv` supplies scipy.
 
-The five branches, all merged into `main`, each still in its own worktree under `/Users/moriarty/code/source-engagement-bench-worktrees/`:
+The five branches that were merged, each now deleted, with the tip that `main` contains:
 
-| Branch | Worktree | Tip | What it holds |
-|---|---|---|---|
-| `stats-review-tests` | `stats-review` | 3b1ea28 | Ten added files. The report is `audits/statistics-review-2026-12-29.md`, with 15 ranked defects and doubts. |
-| `numbers-audit-outside-results` | `numbers-audit` | f53c072 | Two added files. The report is `audits/numbers-audit-outside-results-2026-12-29.md`: 19 contradicted statements, 18 figures with no source and about 50 loose wordings. |
-| `landscape-scan` | `landscape` | 819a7c5 | `LANDSCAPE.md`, `audits/related-work-2026-12-29.md` with 357 works, and `audits/closest-comparables-2026-12-29.md`. The decision is build distinct, recorded late. |
-| `corrections-2026-12-29` | `corrections` | 5674468 | Cut from `main`, 22 commits. It corrects wrong statements and changes nothing a script computes. `audits/corrections-summary-2026-12-29.md` lists every finding with its status. Tests on 2026-12-29: 96 passed, suite 36 of 36. |
-| `stats-fixes-2026-12-29` | `stats-fixes` | ecf266b | Cut from `stats-review-tests`, 14 commits beyond it. One commit per defect, each with its regenerated outputs. `audits/stats-fixes-2026-12-29.md` records each decision. Tests on 2026-12-29: 350 passed and 4 strict xfail, suite 36 of 36. |
+| Branch | Tip | What it holds |
+|---|---|---|
+| `stats-review-tests` | 3b1ea28 | Ten added files. The report is `audits/statistics-review-2026-12-29.md`, with 15 ranked defects and doubts. |
+| `numbers-audit-outside-results` | f53c072 | Two added files. The report is `audits/numbers-audit-outside-results-2026-12-29.md`: 19 contradicted statements, 18 figures with no source and about 50 loose wordings. |
+| `landscape-scan` | 819a7c5 | `LANDSCAPE.md`, `audits/related-work-2026-12-29.md` with 357 works, and `audits/closest-comparables-2026-12-29.md`. The decision is build distinct, recorded late. |
+| `corrections-2026-12-29` | 5674468 | Cut from `main`, 22 commits. It corrects wrong statements and changes nothing a script computes. `audits/corrections-summary-2026-12-29.md` lists every finding with its status. Tests on 2026-12-29: 96 passed, suite 36 of 36. |
+| `stats-fixes-2026-12-29` | ecf266b | Cut from `stats-review-tests`, 14 commits beyond it. One commit per defect, each with its regenerated outputs. `audits/stats-fixes-2026-12-29.md` records each decision. Tests on 2026-12-29: 350 passed and 4 strict xfail, suite 36 of 36. |
 
 Brian's answers to the fourteen questions, in the order of `audits/corrections-summary-2026-12-29.md`:
 
@@ -75,8 +75,8 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 - `/Users/moriarty/code/source-engagement-bench/RESULTS.md` is the full write-up with its dated corrections.
 - `/Users/moriarty/code/source-engagement-bench/predictions/README.md` gives the registration rules: predictions pushed before the first trial, dated addenda for frozen files, and the rule for a trial with no decision.
 - `/Users/moriarty/code/source-engagement-bench/tests/check_outputs.sh` is the reproduction suite, with 37 checks. It takes about five minutes on this machine and twelve in CI.
-- `/Users/moriarty/code/source-engagement-bench-worktrees/corrections/audits/corrections-summary-2026-12-29.md` lists every finding of the overnight sessions with its status.
-- `/Users/moriarty/code/source-engagement-bench-worktrees/stats-fixes/audits/stats-fixes-2026-12-29.md` records each statistics fix and the option Brian chose.
+- `/Users/moriarty/code/source-engagement-bench/audits/corrections-summary-2026-12-29.md` lists every finding of the overnight sessions with its status.
+- `/Users/moriarty/code/source-engagement-bench/audits/stats-fixes-2026-12-29.md` records each statistics fix and the option Brian chose.
 
 ## Decisions already made, do not relitigate without Brian (2026-12-29)
 
@@ -90,19 +90,18 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 - 2026-12-29: A sentence added to RESULTS.md after a run carries a label with its date, such as "Correction (2026-12-29)" or "Limit (added 2026-12-29)".
 - 2026-12-29: The allowance to run sessions to 96% of weekly use covered the night of 2026-12-28 only. The standing ceiling is 80%.
 
-## Open, to pick up here (2026-12-30)
+## Open, to pick up here (2026-12-29)
 
-1. Brian decides when the six merged branches and their worktrees are removed. No session removes them without his word.
-2. Four strict xfail tests record doubts Brian chose to leave open: three on the SV1 and SV2 labels in `tests/test_stats_verdicts.py` (question 7), and one in `tests/test_stats_intervals_v3.py` on the seed of `known_states/intervals_v3.py`, which is also one of the analysis seeds. Each fails as recorded. A strict xfail that starts passing fails the test run, so its marker comes off in the same change as the fix.
-3. Brian may want the three regenerated outputs of the first 32B run added to the reproduction suite. They are `verify.txt`, `sweep.txt` and `criteria_sweep.txt` under `known_states/runs/known-states-v1-32b/`.
-4. Nine of the figures with no source can only be settled by Brian: the second-machine log, the 16-trial smoke test, the 4,000-pilot script, the private screen of 2026-12-24, the mention of Qwen2.5-72B-Instruct, the VPN drops of 2026-12-04, his requests of 2026-12-08, the v2 counts and the positive control of 2026-09-29. The 72B mention is in a frozen registration, and no manifest or run exists for that model, so it may want a dated addendum.
-5. Line 104 of `/Users/moriarty/code/source-engagement-bench/README.md` holds a phrase his voice checker flags as an error. It is his sentence, so it was flagged to him and left.
-6. Three untracked files are Brian's call: `/Users/moriarty/code/source-engagement-bench/audits/no-decision-options-2026-12-28.md`, `/Users/moriarty/code/source-engagement-bench/uv.lock`, and whether this file stays tracked in a public repo. It has been public since the push of 2026-12-29.
-7. Two wording calls are Brian's: RESULTS.md line 3 still says every figure can be recomputed and names three models, and the docstring of `known_states/intervals_v3.py` says 8 trials per document. Changing the docstring means rewriting the four v3 manifests.
-8. `known_states/intervals_v3.py` and the older loaders (`validation/validate.py`, `known_states/sweep.py`, `verify_arms.py`, `criteria_sweep.py`) still score only the old no-decision rule.
-9. The internal address of the inference endpoint is in nine tracked files of this public repo, four of them frozen registrations. Brian has not ruled on it. Do not write the address into any other file.
-10. The trial loader is written ten times and model tables sit in eight files. One shared module would replace them, with every suite check still byte for byte the same and the four v3 manifests rewritten. It was held back because it edits the scripts the statistics review reads.
-11. The corpus has six seeded documents, and RESULTS section 9 shows that one document per model decides every calibration result. A larger corpus needs Brian's choices on the error mechanisms before anyone drafts it.
+1. Four strict xfail tests record doubts Brian chose to leave open: three on the SV1 and SV2 labels in `tests/test_stats_verdicts.py` (question 7), and one in `tests/test_stats_intervals_v3.py` on the seed of `known_states/intervals_v3.py`, which is also one of the analysis seeds. Each fails as recorded. A strict xfail that starts passing fails the test run, so its marker comes off in the same change as the fix.
+2. Brian may want the three regenerated outputs of the first 32B run added to the reproduction suite. They are `verify.txt`, `sweep.txt` and `criteria_sweep.txt` under `known_states/runs/known-states-v1-32b/`.
+3. Nine of the figures with no source can only be settled by Brian: the second-machine log, the 16-trial smoke test, the 4,000-pilot script, the private screen of 2026-12-24, the mention of Qwen2.5-72B-Instruct, the VPN drops of 2026-12-04, his requests of 2026-12-08, the v2 counts and the positive control of 2026-09-29. The 72B mention is in a frozen registration, and no manifest or run exists for that model, so it may want a dated addendum.
+4. Line 104 of `/Users/moriarty/code/source-engagement-bench/README.md` holds a phrase his voice checker flags as an error. It is his sentence, so it was flagged to him and left.
+5. Three untracked files are Brian's call: `/Users/moriarty/code/source-engagement-bench/audits/no-decision-options-2026-12-28.md`, `/Users/moriarty/code/source-engagement-bench/uv.lock`, and whether this file stays tracked in a public repo. It has been public since the push of 2026-12-29.
+6. Two wording calls are Brian's: RESULTS.md line 3 still says every figure can be recomputed and names three models, and the docstring of `known_states/intervals_v3.py` says 8 trials per document. Changing the docstring means rewriting the four v3 manifests.
+7. `known_states/intervals_v3.py` and the older loaders (`validation/validate.py`, `known_states/sweep.py`, `verify_arms.py`, `criteria_sweep.py`) still score only the old no-decision rule.
+8. The internal address of the inference endpoint is in nine tracked files of this public repo, four of them frozen registrations. Brian has not ruled on it. Do not write the address into any other file.
+9. The trial loader is written ten times and model tables sit in eight files. One shared module would replace them, with every suite check still byte for byte the same and the four v3 manifests rewritten. It was held back because it edits the scripts the statistics review reads.
+10. The corpus has six seeded documents, and RESULTS section 9 shows that one document per model decides every calibration result. A larger corpus needs Brian's choices on the error mechanisms before anyone drafts it.
 
 ## Working mirror (2026-12-29)
 
