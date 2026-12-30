@@ -28,11 +28,11 @@ from __future__ import annotations
 import numpy as np
 
 import analyze_v3 as av
+from trial_loader import DECISIONS, V3_MODELS_PRINT_ORDER  # analyze_v3 puts lib/ on the path
 
 # The v3 runs whose verdicts are claimed.
-MODELS = ("7b", "14b", "32b", "gptoss", "qwen3-27b-t8192", "qwen3-27b-t8192-s2")
+MODELS = V3_MODELS_PRINT_ORDER + ("qwen3-27b-t8192", "qwen3-27b-t8192-s2")
 RULES = ("flag", "exclude", "accept")
-DECISIONS = ("accept", "revise", "reject")
 N = 96
 
 

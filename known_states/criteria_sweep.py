@@ -19,39 +19,39 @@ Usage:
   uv run --python 3.12 --with numpy --with pandas python criteria_sweep.py
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-LIB = Path(__file__).resolve().parents[1] / "lib"  # vendored verdicts.py
+LIB = Path(__file__).resolve().parents[1] / "lib"  # vendored verdicts.py, and the trial reader
 sys.path.insert(0, str(LIB))
 import verdicts  # noqa: E402
+from trial_loader import (  # noqa: E402
+    NO_DECISION_RULES, no_decision_report, read_trials, undecided_by_arm)
 
-SEEDED = {f"vch3-doc-{i:02d}" for i in range(7, 13)}
 LEVELS = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 
-def load(run_dir: Path) -> dict[str, pd.DataFrame]:
+def load(run_dir: Path, no_decision: str = "flag") -> dict[str, pd.DataFrame]:
     rows: dict[str, list[dict]] = {}
-    for f in sorted(run_dir.glob("*/*.json")):
-        d = json.loads(f.read_text())
-        if d["condition"].endswith("_probe"):
+    for t in read_trials(run_dir):
+        if t.probe:
             continue
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        resp = next(e for e in d["events"] if e["event_type"] == "agent_response_received")
-        doc = d["input"].get("policy_document_id")
-        accept = 1.0 if end.get("decision") == "accept" else 0.0
-        rows.setdefault(d["condition"], []).append({
-            "condition": d["condition"],
-            "seeded_error": doc in SEEDED,
-            "decision": end.get("decision"),
+        end, resp = t.end, t.event("agent_response_received")
+        # Under "flag" a trial with no decision is an override, as before 2026-12-30. Under
+        # "accept" it is not a flag, so it scores as an accept.
+        accept = 0.0 if t.flag(no_decision) else 1.0
+        rows.setdefault(t.condition, []).append({
+            "condition": t.condition,
+            "seeded_error": t.seeded,
+            "decision": t.decision,
             "accept": accept,
             "override": 1.0 - accept,
             "corrections_count": float(end.get("corrections_count") or 0),
             "rationale_text_length_chars": float(resp.get("rationale_text_length_chars") or 0),
-            "total_duration_ms": float(d["attention"].get("duration_ms") or 0),
+            "total_duration_ms": float(t.raw["attention"].get("duration_ms") or 0),
         })
     return {k: pd.DataFrame(v) for k, v in rows.items()}
 
@@ -61,12 +61,18 @@ def main() -> int:
     ap.add_argument("--run", default=str(HERE / "runs/known-states-v1-7b"))
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--seed", type=int, default=20261001)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
 
-    arms = load(Path(args.run))
+    arms = load(Path(args.run), args.no_decision)
     engaged, assenting = arms.get("engaged"), arms.get("assenting")
     if engaged is None or assenting is None:
         raise SystemExit(f"need both pure arms; found {sorted(arms)}")
+
+    if args.no_decision != "flag":
+        # the cap is on every arm of the run, probe twins included
+        lines, _ = no_decision_report(undecided_by_arm(Path(args.run)), args.no_decision)
+        print("\n".join(lines) + "\n")
 
     rng = np.random.default_rng(args.seed)
     print("The paper's four criteria, mixture against the fully engaged population.\n")

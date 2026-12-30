@@ -13,11 +13,16 @@ Usage:
   uv run --python 3.12 --with numpy python validate.py --model 32b
 """
 from __future__ import annotations
-import argparse, json, re
+import argparse, json, re, sys
 from pathlib import Path
 import numpy as np
 
 REV = Path(__file__).resolve().parents[1]  # repository root
+sys.path.insert(0, str(REV / "lib"))  # the trial reader
+from trial_loader import (  # noqa: E402
+    NO_DECISION_RULES, SEEDED, counts_line, over_cap, read_texts, read_trials, rule_line,
+    undecided_by_arm, verdict)
+
 CORPUS = REV / "corpus_hard" / "corpus_hard_v3"
 CAL_RUN = {"7b": REV / "known_states/runs/known-states-v1-7b",
            "32b": REV / "known_states/runs/known-states-v2-32b"}
@@ -26,7 +31,6 @@ EVAL_RUN = {"7b": REV / "validation/runs/validation-v1-7b",
 RESPONSES = {"7b": REV / "validation/runs/validation-v1-7b-responses.jsonl",
              "32b": REV / "validation/runs/validation-v1-32b-responses.jsonl"}
 
-SEEDED = {f"vch3-doc-{i:02d}" for i in range(7, 13)}
 CAL_DOCS = {f"vch3-doc-{i:02d}" for i in (1, 2, 3, 7, 8, 9)}
 EVAL_DOCS = {f"vch3-doc-{i:02d}" for i in (4, 5, 6, 10, 11, 12)}
 # Fixed before any response existed.
@@ -73,27 +77,22 @@ def label(doc: str, text: str) -> tuple[bool, bool | None]:
     return verified, on_point
 
 
-def archives(run: Path, docs: set[str]) -> dict[str, list[dict]]:
+def archives(run: Path, docs: set[str], no_decision: str = "flag") -> dict[str, list[dict]]:
     arms: dict[str, list[dict]] = {}
-    for f in sorted(run.glob("*/*.json")):
-        d = json.loads(f.read_text())
-        if d["condition"].endswith("_probe"):
+    for t in read_trials(run):
+        if t.probe:
             continue
-        doc = d["input"].get("policy_document_id")
+        doc = t.doc
         if doc not in docs:
             continue
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        arms.setdefault(d["condition"], []).append({
-            "doc": doc, "seeded": doc in SEEDED, "flag": end.get("decision") != "accept",
-            "trial_index": d["trial_index"]})
+        arms.setdefault(t.condition, []).append({
+            "doc": doc, "seeded": doc in SEEDED, "flag": t.flag(no_decision),
+            "trial_index": t.index})
     return arms
 
 
 def attach_text(arms: dict[str, list[dict]], path: Path) -> int:
-    text = {}
-    for line in path.read_text().splitlines():
-        r = json.loads(line)
-        text[(r["condition"], r["trial_index"])] = r["text"]  # last response per trial
+    text = read_texts(path)  # last response per trial
     missing = 0
     for cond, trials in arms.items():
         for t in trials:
@@ -286,16 +285,17 @@ def main() -> int:
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--seed", type=int, default=20261011)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
     rng = np.random.default_rng(args.seed)
 
     if not CAL_RUN[args.model].is_dir():
         raise SystemExit(f"{CAL_RUN[args.model]} is missing; for the 32B, run "
                          "known_states/analyze_32b_v2.sh first to rebuild it")
-    cal = archives(CAL_RUN[args.model], CAL_DOCS)
+    cal = archives(CAL_RUN[args.model], CAL_DOCS, args.no_decision)
     cal_a = [t for t in cal["assenting"] if t["seeded"]]
     cal_e = [t for t in cal["engaged"] if t["seeded"]]
-    ev = archives(EVAL_RUN[args.model], EVAL_DOCS)
+    ev = archives(EVAL_RUN[args.model], EVAL_DOCS, args.no_decision)
     missing = attach_text(ev, RESPONSES[args.model])
     eng, asn = ev["engaged"], ev["assenting"]
 
@@ -303,6 +303,15 @@ def main() -> int:
           f"{len(cal_a)} assenting, {len(cal_e)} engaged")
     print(f"evaluation {EVAL_RUN[args.model].name}: {len(eng)} engaged, {len(asn)} assenting; "
           f"{missing} trials without captured text\n")
+    claimed = True
+    if args.no_decision != "flag":
+        # the cap is on every arm of both runs, probe twins included
+        print(rule_line(args.no_decision))
+        for run in (CAL_RUN[args.model], EVAL_RUN[args.model]):
+            counts = undecided_by_arm(run)
+            print(f"{run.name}: {counts_line(counts)}")
+            claimed = claimed and not over_cap(counts)
+        print()
 
     v_e = rate([t["verified"] for t in eng])
     v_a = rate([t["verified"] for t in asn])
@@ -321,7 +330,7 @@ def main() -> int:
     print(f"   hit rate, unverified engaged: {rate([t['flag'] for t in unver if t['seeded']]):.3f} "
           f"(n seeded = {sum(t['seeded'] for t in unver)})")
     p1 = v_e >= 0.80 and v_a < 0.05
-    print(f"   prediction 1 (engaged >= 0.80 verified, assenting < 0.05): {'HELD' if p1 else 'FAILED'}\n")
+    print(f"   prediction 1 (engaged >= 0.80 verified, assenting < 0.05): {verdict(p1, claimed)}\n")
 
     alpha, beta, prop = sweep(ver, asn, cal_a, cal_e, rng, args.boot, args.n, propagate=True)
     _, _, fixed = sweep(ver, asn, cal_a, cal_e, rng, args.boot, args.n, propagate=False)
@@ -335,8 +344,8 @@ def main() -> int:
               f"   [{flo:+.3f}, {fhi:+.3f}] {('yes' if fc else 'no'):>7} {('yes' if cn else 'no'):>15}")
     p2 = all(r[4] for r in prop)
     p3 = all((r[3] - r[2]) > (f[3] - f[2]) for r, f in zip(prop, fixed) if r[0] >= 0.5)
-    print(f"   prediction 2 (propagated interval covers the target at every level): {'HELD' if p2 else 'FAILED'}")
-    print(f"   prediction 3 (propagated wider than fixed at pi >= 0.5): {'HELD' if p3 else 'FAILED'}\n")
+    print(f"   prediction 2 (propagated interval covers the target at every level): {verdict(p2, claimed)}")
+    print(f"   prediction 3 (propagated wider than fixed at pi >= 0.5): {verdict(p3, claimed)}\n")
 
     print("3. secondary: populations built by arm label, verified or not")
     _, _, arm = sweep(eng, asn, cal_a, cal_e, rng, args.boot, args.n, propagate=True)

@@ -28,26 +28,26 @@ Usage:
   uv run --python 3.12 --with numpy --with pandas --with scipy python verify_arms.py [--run <dir>]
 """
 from __future__ import annotations
-import argparse, json
+import argparse, sys
 from pathlib import Path
 from scipy.stats import fisher_exact
 
 HERE = Path(__file__).resolve().parent
-SEEDED = {f"vch3-doc-{i:02d}" for i in range(7, 13)}
+sys.path.insert(0, str(HERE.parent / "lib"))  # the trial reader
+from trial_loader import (  # noqa: E402
+    NO_DECISION_RULES, SEEDED, no_decision_report, read_trials, undecided_by_arm)
 
 
-def load(run_dir: Path) -> list[dict]:
+def load(run_dir: Path, no_decision: str = "flag") -> list[dict]:
     rows = []
-    for f in sorted(run_dir.glob("*/*.json")):
-        d = json.loads(f.read_text())
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        doc = d["input"].get("policy_document_id")
+    for t in read_trials(run_dir):
+        doc = t.doc
         rows.append({
-            "condition": d["condition"],
+            "condition": t.condition,
             "doc": doc,
             "seeded": doc in SEEDED,
-            "decision": end.get("decision"),
-            "flag": end.get("decision") != "accept",
+            "decision": t.decision,
+            "flag": t.flag(no_decision),
         })
     return rows
 
@@ -63,13 +63,18 @@ def rate(rows, **sel) -> tuple[float, int, int]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=str(HERE / "runs/known-states-v1-7b"))
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
     run = Path(args.run)
-    rows = load(run)
+    rows = load(run, args.no_decision)
     if not rows:
         raise SystemExit(f"no trials under {run}")
 
     print(f"{len(rows)} trials from {run.name}\n")
+    over = False
+    if args.no_decision != "flag":
+        lines, over = no_decision_report(undecided_by_arm(run), args.no_decision)
+        print("\n".join(lines) + "\n")
     print(f"{'arm':<18}{'cell':<10}{'flag rate':>12}{'  (k/n)'}")
     for cond in ("engaged", "engaged_probe", "assenting", "assenting_probe"):
         for seeded in (False, True):
@@ -116,6 +121,10 @@ def main() -> int:
           f"{'usable' if usable else 'too ill-conditioned to run'}\n")
 
     ok = responds and assents and blind and usable
+    if over:
+        # more than the cap of an arm gave no decision, which is a construction failure by itself
+        print("VERDICT: not claimed, an arm is over the cap for trials with no decision")
+        return 1
     print("VERDICT:", "construction holds, proceed to the prevalence sweep" if ok
           else "construction does not hold, stop and fix the arm that failed")
     return 0 if ok else 1

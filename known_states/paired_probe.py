@@ -22,36 +22,26 @@ Usage, from the repository root:
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "validation"))
+sys.path.insert(0, str(HERE.parent / "lib"))
 from validate import label  # noqa: E402
+from trial_loader import CLEAN, read_texts, read_trials  # noqa: E402
 
 RUNS = HERE / "runs"
-CLEAN = {f"vch3-doc-{i:02d}" for i in range(1, 7)}
 ARMS = ("engaged", "quote_ignore", "skim", "assenting")
 
 
 def decisions(run: str) -> dict[tuple[str, int], tuple[str, str | None]]:
-    out = {}
-    for f in sorted((RUNS / run).glob("*/*.json")):
-        d = json.loads(f.read_text())
-        end = next(e for e in d["events"] if e["event_type"] == "trial_end")
-        out[(d["condition"], d["trial_index"])] = (d["input"].get("policy_document_id"),
-                                                   end.get("decision"))
-    return out
+    return {t.key: (t.doc, t.decision) for t in read_trials(RUNS / run)}
 
 
 def texts(run: str) -> dict[tuple[str, int], str]:
-    out = {}
-    for line in (RUNS / f"{run}-responses.jsonl").read_text().splitlines():
-        r = json.loads(line)
-        out[(r["condition"], r["trial_index"])] = r["text"]
-    return out
+    return read_texts(RUNS / f"{run}-responses.jsonl")
 
 
 def main() -> int:

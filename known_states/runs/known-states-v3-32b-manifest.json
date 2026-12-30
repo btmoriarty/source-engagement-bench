@@ -1,14 +1,14 @@
 {
   "code": {
     "known_states/analyze_v3.py": {
-      "bytes": 9176,
+      "bytes": 7467,
       "present": true,
-      "sha256": "f745928aeff0c15afd7ea334eb82b6e3836f61b5eba330d48c8147c6320435e2"
+      "sha256": "4ffef4a2b0a098275d5b9c76457ab39c747466d2e4343e85053cff3abc1f5acd"
     },
     "known_states/intervals_v3.py": {
-      "bytes": 8918,
+      "bytes": 9261,
       "present": true,
-      "sha256": "84b69a7219df253f33a83b3071022185d3f5c9f97ae57e505672014108f6ab24"
+      "sha256": "1a67501feca729c9a1de1a60fd5a18899614a36894b422fc08efa51c9cd3fece"
     },
     "known_states/run_known_states.py": {
       "bytes": 12732,
@@ -16,14 +16,19 @@
       "sha256": "6426c8f82322f60e28f24e00999de2ef8b5af58ee1a86b02fc2f6006a0daba7e"
     },
     "known_states/score_instruments.py": {
-      "bytes": 7322,
+      "bytes": 7029,
       "present": true,
-      "sha256": "5e873a248f8a1ab0cd57ca1eef8f9eb911c2839c76580ac6325822f9b282e7af"
+      "sha256": "333cf3a83bbe64e3dd1f0c43a4cc7a8aa4218698dc640510636d7621092e976d"
     },
     "known_states/splice_test.py": {
-      "bytes": 7323,
+      "bytes": 7030,
       "present": true,
-      "sha256": "ae07e2e8c84a434aa9e6e45a25905964445fa4509774b5dd38c61d82e71b9cfe"
+      "sha256": "da747ce5ad3d3837c6ca06f7dc5920a99a3c8b11e0b1fc5240317e2a8b71cedd"
+    },
+    "lib/trial_loader.py": {
+      "bytes": 6601,
+      "present": true,
+      "sha256": "fd6d48673bbe6fb10336912cafdac4374d87d2cc13ba3fab7764299433ec8a28"
     },
     "lib/verdicts.py": {
       "bytes": 8964,
@@ -31,14 +36,14 @@
       "sha256": "e8b39f0fb2cb0ede89e5617526261e9a683fd0a97545b250810636f5fd51d412"
     },
     "validation/validate.py": {
-      "bytes": 19232,
+      "bytes": 19598,
       "present": true,
-      "sha256": "f12464ef15fc0b96597823f16b2acefefd47105d270c135bb69e871bd454b0b4"
+      "sha256": "b1627d0ae8f527e6ab48622f1327c849019add0845529d2627110e25eb9832c7"
     }
   },
   "commit": {
-    "clean": false,
-    "head": "7448fbb52d649cc81178eed265fcb8ec0b840353"
+    "clean": true,
+    "head": "86da980b658f9af915909795146bbcb88fd544ad"
   },
   "manifest": 1,
   "model": "32b",

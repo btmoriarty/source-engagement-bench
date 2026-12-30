@@ -37,6 +37,7 @@ The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 | `validation/` | The transfer study: `validate.py`, manifests, evaluation corpus, archived runs, full reviewer text, and the original and corrected outputs |
 | `sim/` | The trial harness and the two reviewer prompts, vendored from an MIT-licensed platform |
 | `lib/verdicts.py` | The four criteria |
+| `lib/trial_loader.py` | The reader of the archived trials that the analysis scripts share, the rule for a trial with no decision, and the lists of runs |
 | `tests/` | Unit tests for the instruments, the probe, the response recorder, the hosted-endpoint client, the pilot check and the no-decision rules, and `check_outputs.sh`, which reruns every analysis and compares it with the archived output |
 | `predictions/` | Predictions for each new study, committed before its first trial, the rules every registration follows, and the record of when each was pushed |
 | `audits/` | Checks of the write-up against the archive, starting with the numbers audit of 2026-12-28 |
@@ -82,6 +83,8 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --wit
 ```
 
 A GitHub Action runs both on every push.
+
+The analysis scripts in `known_states/` and `validation/` read the archived trials through `lib/trial_loader.py`, which also holds the rule for a trial with no decision. Eight scripts take `--no-decision accept`: `analyze_v3.py`, `splice_test.py` and `score_instruments.py` since 2026-12-28, and `intervals_v3.py`, `verify_arms.py`, `sweep.py`, `criteria_sweep.py` and `validation/validate.py` since 2026-12-30. Without the option each script scores the old rule, so the archived outputs reproduce.
 
 ## Test an instrument
 
