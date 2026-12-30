@@ -17,7 +17,7 @@ gh run list -R btmoriarty/source-engagement-bench -L 3
 | `main` is ahead of `origin/main` | Give Brian the push command: `git -C /Users/moriarty/code/source-engagement-bench push origin main`. He pushes; a session never does. |
 | The newest CI run is queued or in progress | Wait for it yourself: run `gh run watch <id> -R btmoriarty/source-engagement-bench --exit-status` in the background and carry on when it ends. Tell Brian only this: "CI is still running on <commit>. I am waiting on it and will go on when it ends." |
 | The newest CI run failed | Read `gh run view <id> -R btmoriarty/source-engagement-bench --log-failed`, find the cause, and show Brian the fix as a diff before any commit. |
-| Branches other than `main` exist | One is expected: `shared-loader-2026-12-30`, in the worktree `/Users/moriarty/code/source-engagement-bench-worktrees/shared-loader`. It was merged into `main` in 4d6e185 on 2026-12-30, and the branch and its worktree stay until Brian says to remove them. The six branches of 2026-12-29 were merged into `main` in a450bd2, and Brian had them and their worktrees removed that day. Any other branch is new work: read `git -C /Users/moriarty/code/source-engagement-bench log main..<branch> --oneline` and tell Brian what it holds. Merge nothing and delete nothing until he says so. |
+| Branches other than `main` exist | None should. The six branches of 2026-12-29 were merged into `main` in a450bd2 and the branch `shared-loader-2026-12-30` in 4d6e185, and Brian had each of them and its worktree removed on the day it was merged. A branch that shows here is new work: read `git -C /Users/moriarty/code/source-engagement-bench log main..<branch> --oneline` and tell Brian what it holds. Merge nothing and delete nothing until he says so. |
 | None of the above | Go to "Open, to pick up here" and start on item 1. |
 
 ## Where things stand (2026-12-29)
@@ -109,7 +109,7 @@ Brian's answers to the fourteen questions, in the order of `audits/corrections-s
 11. Two wording calls are Brian's: RESULTS.md line 3 still says every figure can be recomputed and names three models, and the docstring of `known_states/intervals_v3.py` says 8 trials per document. Changing the docstring means rewriting the four v3 manifests.
 12. Four scripts still score only the old no-decision rule: `known_states/key_splice.py`, `probe_lift_estimator.py`, `transfer_splits.py` and `criteria_power.py`. The loaders they call already take the rule, so each needs the option and its two printed lines. The five scripts Brian asked for on 2026-12-30 are done.
 13. The internal address of the inference endpoint is in nine tracked files of this public repo, four of them frozen registrations. Brian has not ruled on it. Do not write the address into any other file.
-14. The branch `shared-loader-2026-12-30` and its worktree are merged and can go when Brian says so. The shared loader this item asked for is done.
+14. Done on 2026-12-30: the shared trial loader is in `main`, and Brian had the branch `shared-loader-2026-12-30` (tip dbf7150) and its worktree removed. CI has not yet run on the new module. Done means the CI run on the push that carries 4d6e185 succeeded with 37 `ok` lines and 367 unit tests passed.
 15. The corpus has six seeded documents, and RESULTS section 9 shows that one document per model decides every calibration result. A larger corpus needs Brian's choices on the error mechanisms before anyone drafts it.
 
 ## Working mirror (2026-12-29)
