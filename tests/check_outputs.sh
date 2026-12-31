@@ -89,6 +89,18 @@ if [ "${SKIP_MANIFESTS:-0}" != "1" ]; then
   done
 fi
 
+# The first 32B run, whose three outputs were regenerated on 2026-12-29. No figure in RESULTS.md
+# comes from them. verify_arms.py reports that the construction does not hold on this run and
+# exits 1, so its check compares the output and also requires that exit status.
+V1_32B=known_states/runs/known-states-v1-32b
+verify_v1_32b() {
+  $UV2 known_states/verify_arms.py --run "$V1_32B"
+  [ $? -eq 1 ]
+}
+check "32b v1 verify" "$V1_32B/verify.txt" verify_v1_32b
+check "32b v1 sweep" "$V1_32B/sweep.txt" $UV2 known_states/sweep.py --run "$V1_32B"
+check "32b v1 criteria_sweep" "$V1_32B/criteria_sweep.txt" $UV2 known_states/criteria_sweep.py --run "$V1_32B"
+
 if [ "${SKIP_32B_V2:-0}" != "1" ]; then
   bash known_states/analyze_32b_v2.sh >/dev/null
   for f in verify sweep criteria_sweep; do
