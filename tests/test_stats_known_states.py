@@ -509,6 +509,68 @@ def test_a_change_between_revise_and_reject_is_unstable_under_the_registered_rul
     assert counts[4] == "3"                                      # 3, 4 and 8
 
 
+PAIR_ARGV = ["paired_probe.py", "--run-a", "run-a", "--run-b", "run-b"]
+
+
+def test_paired_labels_under_the_accept_rule_count_a_missing_decision_as_accepting(tmp_path, monkeypatch, capsys):
+    """Trial 5 has no plain decision in either run and trial 6 has no probe decision in either
+    run. Under the old rule they are uninformative and responsive; under accept both are
+    unresponsive. Responsive 0, 10; unresponsive 1, 5, 6; uninformative 2; unstable 3, 4, 8."""
+    build_pair(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "argv", PAIR_ARGV + ["--no-decision", "accept"])
+    assert paired_probe.main() == 0
+    out = capsys.readouterr().out
+    part = out.split("2. responsiveness")[1].split("3. span")[0]
+    counts = next(l.split() for l in part.splitlines() if l.startswith("  engaged"))
+    assert counts == ["engaged", "2", "3", "1", "3", "9"]
+    cells = next(l.split() for l in out.split("3. span")[1].splitlines() if l.startswith("  engaged"))
+    assert cells == ["engaged", "1/2", "1/3"]                    # only 0 and 1 quote the source
+
+
+def test_paired_agreement_between_runs_compares_recorded_decisions_under_either_rule(tmp_path, monkeypatch, capsys):
+    """Parts 1 and 2 ask whether the runs agree on the decision as recorded. Trial 3 is given no
+    plain decision in run b where run a accepts: it stays a disagreement under accept, though both
+    count as accepting there."""
+    monkeypatch.setitem(PAIRS, 3, (doc_id(1), "accept", "accept", None, "accept"))
+    build_pair(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "argv", PAIR_ARGV + ["--no-decision", "accept"])
+    paired_probe.main()
+    out = capsys.readouterr().out
+    lines = {l.split()[0]: l.split()[1:] for l in out.split("2. responsiveness")[0].splitlines()
+             if l.startswith("  engaged")}
+    assert lines["engaged"][:2] == ["8/10", "0.800"]
+    counts = next(l.split() for l in out.split("2. responsiveness")[1].splitlines()
+                  if l.startswith("  engaged"))
+    assert counts[4] == "3"                                      # 3, 4 and 8, as under the old rule
+
+
+def test_paired_prints_the_rule_and_both_runs_counts_only_under_the_accept_rule(tmp_path, monkeypatch, capsys):
+    build_pair(tmp_path, monkeypatch)
+    paired_probe.main()
+    plain = capsys.readouterr().out
+    assert "no-decision rule" not in plain and "no decision by arm" not in plain
+    monkeypatch.setattr(sys, "argv", PAIR_ARGV + ["--no-decision", "accept"])
+    paired_probe.main()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2].startswith("no-decision rule: accept")
+    assert lines[3] == "run-a: no decision by arm: engaged 1/11, engaged_probe 1/11; cap 0.10 per arm: within"
+    assert lines[4] == "run-b: no decision by arm: engaged 1/10, engaged_probe 1/11; cap 0.10 per arm: within"
+    assert lines[5] == ""
+
+
+def test_paired_refuses_an_unknown_no_decision_rule(tmp_path, monkeypatch):
+    build_pair(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "argv", PAIR_ARGV + ["--no-decision", "drop"])
+    with pytest.raises(SystemExit):
+        paired_probe.main()
+
+
+def test_accepts_matches_the_old_rule_unless_asked_otherwise():
+    assert paired_probe.accepts("accept") and not paired_probe.accepts("revise")
+    assert not paired_probe.accepts(None)
+    assert paired_probe.accepts(None, "accept") and not paired_probe.accepts("reject", "accept")
+
+
 # =============================================================================================
 # key_splice.py
 # =============================================================================================

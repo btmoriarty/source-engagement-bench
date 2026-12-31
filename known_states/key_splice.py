@@ -16,11 +16,16 @@ decisions are unchanged, so catch for the key splice equals assenting's.
 No predictions are registered; the analysis is descriptive, and the script is committed before its
 output.
 
+--no-decision accept scores a trial with no decision as not a flag, the rule registered on
+2026-12-28, and prints the rule and the count of such trials in every arm of each run. Without
+the option the script scores the old rule, under which such a trial is a flag.
+
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/key_splice.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -32,6 +37,7 @@ sys.path.insert(0, str(HERE.parent / "lib"))
 from score_instruments import KEYS, load, on_point, span, catch  # noqa: E402
 from validate import doc_parts, label  # noqa: E402
 from trial_loader import V3_MODELS_PRINT_ORDER as MODELS  # noqa: E402
+from trial_loader import NO_DECISION_RULES, counts_line, rule_line, undecided_by_arm  # noqa: E402
 
 RUNS = HERE / "runs"
 
@@ -61,11 +67,21 @@ def share(trials: list[dict], fn) -> tuple[int, int]:
     return sum(bool(v) for v in vals), len(vals)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
+    args = ap.parse_args([] if argv is None else argv)
     print("answer-key splice against span, on_point and catch, seeded trials only\n")
+    if args.no_decision != "flag":
+        # every arm of each run is counted, probe twins included
+        print(rule_line(args.no_decision))
+        for model in MODELS:
+            run = RUNS / f"known-states-v3-{model}"
+            print(f"{run.name}: {counts_line(undecided_by_arm(run))}")
+        print()
     print(f"{'model':>7} {'arm':>16} {'span':>10} {'on_point':>10} {'catch':>10}")
     for model in MODELS:
-        arms = load(model, RUNS)
+        arms = load(model, RUNS, args.no_decision)
         rows = {
             "engaged": [t for t in arms["engaged"] if t["seeded"]],
             "targeted_splice": [t for t in arms["targeted_splice"] if t["seeded"]],
@@ -82,4 +98,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
