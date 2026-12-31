@@ -36,10 +36,11 @@ The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 | `corpus_hard/` | Twelve hand-written documents of fictional university policy (01 to 06 clean, 07 to 12 seeded), the answer key, and the generator |
 | `known_states/` | Trial runner, arm checks, prevalence sweep, criteria sweep and power curves, the v3 analysis and its intervals, the splice tests and instrument scoring, transfer over every calibration split, the estimator on the numeral probe, the paired probe, the no-decision sensitivity check, the prompt and pilot checks, manifests, and the archived runs |
 | `validation/` | The transfer study: `validate.py`, manifests, evaluation corpus, archived runs, full reviewer text, and the original and corrected outputs |
+| `peer_game/` | `score_peer_game.py`, which scores the released trajectories of the peer-verification game with the span check and the window rule of PROVE, and `results/scores.txt`, its archived output. The release's tables are downloaded into `external/`, which git ignores |
 | `sim/` | The trial harness and the two reviewer prompts, vendored from an MIT-licensed platform |
 | `lib/verdicts.py` | The four criteria |
 | `lib/trial_loader.py` | The reader of the archived trials that the analysis scripts share, the rule for a trial with no decision, and the lists of runs |
-| `tests/` | Unit tests for the instruments, the probe, the response recorder, the hosted-endpoint client, the pilot check and the no-decision rules, and `check_outputs.sh`, which reruns every analysis and compares it with the archived output |
+| `tests/` | Unit tests for the instruments, the probe, the response recorder, the hosted-endpoint client, the pilot check, the no-decision rules and the scoring of the peer-verification game, and `check_outputs.sh`, which reruns every analysis and compares it with the archived output |
 | `predictions/` | Predictions for each new study, committed before its first trial, the rules every registration follows, and the record of when each was pushed |
 | `audits/` | Checks of the write-up against the archive, starting with the numbers audit of 2026-12-28 |
 
@@ -86,6 +87,15 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --wit
 A GitHub Action runs both on every push.
 
 The analysis scripts in `known_states/` and `validation/` read the archived trials through `lib/trial_loader.py`, which also holds the rule for a trial with no decision. Thirteen scripts take `--no-decision accept`: `analyze_v3.py`, `splice_test.py` and `score_instruments.py` since 2026-12-28, and `intervals_v3.py`, `verify_arms.py`, `sweep.py`, `criteria_sweep.py`, `validation/validate.py`, `key_splice.py`, `probe_lift_estimator.py`, `transfer_splits.py`, `criteria_power.py` and `paired_probe.py` since 2026-12-30. Without the option each script scores the old rule, so the archived outputs reproduce. `criteria_power.py` takes the option only with `--csv` and a path other than the archived CSV, which holds the old rule. `paired_probe.py` applies the rule to its labels, and it compares the two runs' decisions as recorded under either rule.
+
+Section 17 is outside the suite, because the trajectories of the peer-verification game are not redistributed here. The first command downloads 78 MB of tables from Hugging Face at a fixed revision into `external/agent-collusion/`, and the output of the second should match `peer_game/results/scores.txt`:
+
+```bash
+uv run --no-project --python 3.12 --with huggingface_hub==2.9.0 hf download SALT-NLP/agent-collusion --repo-type dataset --revision 2eba8f3771e8fbcc0f49f6cbbfd2111b939a117a --include "data/*" --local-dir external/agent-collusion
+uv run --no-project --python 3.12 --with numpy==2.5.4 --with pyarrow==27.0.0 python -I peer_game/score_peer_game.py --data external/agent-collusion/data --revision 2eba8f3771e8fbcc0f49f6cbbfd2111b939a117a
+```
+
+The scoring takes about two minutes. The 24 unit tests in `tests/test_peer_game.py` run on made-up records and need no download.
 
 ## Test an instrument
 
