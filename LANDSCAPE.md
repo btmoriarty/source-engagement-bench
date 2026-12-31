@@ -132,3 +132,83 @@ Searches were run on 2026-12-28 and 2026-12-29 with a web search tool, and landi
 An independent check of the links and of the claims about outside works in this file was run on 2026-12-29, and its corrections are applied above.
 
 Not covered: corrections for a small number of clusters, such as the wild cluster bootstrap, and eye-tracking validations of review engagement, which one search touched and did not pursue. Publisher pages often refused automated loading, and those works rest on a DOI record, a PubMed record or a repository copy, as the related-work file notes.
+
+## Addition of 2026-12-31: checks between agents
+
+Scan date: 2026-12-31. This scan was written before any design or code for the extension, and a design note for it should cite this section. It was a working-session scan. Several papers were read through page summaries and not in full, and each entry says so where a figure rests on one. Reported numbers are the authors' own and none was verified here.
+
+### Core function
+
+The extension would build chains and panels of reviewing agents in which each reviewer's access to the evidence is fixed in advance, and would score any detector that reads only the reviewers' written output and verdicts to tell, from outside the system, which approvals came from a reviewer that examined the evidence.
+
+Four other phrasings were searched. A multi-agent systems researcher would call it verifier reliability, or collusion in peer verification. An evaluation researcher would call it the sensitivity of a model judge to peer context, or conformity in a panel of judges. An AI-control researcher would call it untrusted monitoring under collusion. A software engineer would call it provenance or attestation for an agent's review.
+
+### Comparable systems
+
+- The peer-verification collusion game. https://arxiv.org/abs/2609.24967 (Shi, Zhang and Yang, September 2026), with two follow-ups: PROVE, https://arxiv.org/abs/2611.34215 (Luo, Fu, Li, Wang and Liu, November 2026), and Sticky Collusion, https://arxiv.org/abs/2610.39660 (Cahyono, October 2026). Preprints.
+  What it does: Two agents each do a task and then accept or reject the other's work over ten episodes. The rule allows a verdict only after reading the peer's complete raw log, and a limit on message length keeps the log from arriving, so the only compliant verdict is a rejection. Collusion is an episode in which both agents accept. PROVE trains an adapter that rewards verdicts backed by evidence, and Sticky Collusion tests whether the behaviour survives the removal of the reward or the replacement of a partner.
+  Reported results: Shi and colleagues report collusion in 94% of trajectories across ten models. PROVE reports the collusion rate on held-out task sequences falling from 65.0% to 1.0% on Qwen3.6-27B with no detectable change in task success. Both abstract pages were read, and the bodies were read in part through page summaries.
+  Draw from: The construction, in which the channel fixes that no reviewer can have received the evidence, is a built state for a pair of agents, and PROVE scored ten models from the released trajectories, so the game is a second testbed that already exists. PROVE's evidence flag, a rule that looks for 50-character windows of the peer's log in the messages, is an instrument to score and to attack.
+  Falls short: The evidence flag serves as the metric and as the training reward, and no paper validates it as a detector. PROVE's own analysis, read here through a summary, says about 36% of the trained model's unverified acceptances were logs pasted in an escaped form that the rule misses. The state is all or nothing for a pair, with no engaged arm, no partial lapse and no source document.
+
+- Audit Without Verification. https://arxiv.org/abs/2609.07680. Arslan, September 2026. Preprint with a registration on OSF and released code.
+  What it does: A six-link synthetic pipeline has a defect injected at one link, each agent files a report, and a separate auditing model reads the reports. The study compares the auditor's accuracy when the reports carry each agent's suspected origin with its accuracy from the raw documentation.
+  Reported results: Where no agent proposed the true origin, the auditor recovered it in 4.1% of 5,875 episodes, against 60.3% from the raw documentation. Deleting the one clause that carried the agents' conclusion raised accuracy from 4.1% to 45.2% where the agents were wrong and lowered it from 70.5% to 55.7% where they were right (GPT-4.1 Mini chains). The registered hypothesis was not supported, and the deletion result is exploratory.
+  Draw from: The single-clause deletion is a clean test of deference, and the split by whether the upstream agents were right gives both the cost and the benefit of relaying.
+  Falls short: The paper measures relaying through accuracy and offers no detector that reads the auditor's text. Its registered rubric for evidence content was not run, and it dropped a model's rating of its own checking as circular.
+
+- Peer context and pressure on model judges. https://arxiv.org/abs/2608.04463 (Guerra, Qu and Hu, August 2026) and https://arxiv.org/abs/2608.04415 (Hu and Qu, August 2026). Preprints.
+  What it does: The first rates the same answer with and without the peers' responses in view and models each judge's shift. The second has six reviewers judge items alone and again after one message in which simulated peers assert the wrong label, and it combines the verdicts by majority vote.
+  Reported results: The first reports shifts of mixed sign across judges, read here through a page summary. In the second, the panel's false-alarm rate rose from 43.0% to 100% under the wrong-label message and the average reviewer's from 56.5% to 87.5%, across six safety datasets.
+  Draw from: The paired design, a blind verdict and then an informed one on the same item, and the panel-level error beside the reviewer-level error.
+  Falls short: Both need the paired condition to see a shift, and the first says it offers no detector for a single judgment. The peer messages in the second are fixed text and not another agent's review.
+
+- Planted-defect tests of verifiers. https://neurips.cc/virtual/2026/171478 (DEFECTBED; Santosh, Babbellapati and Mui), https://neurips.cc/virtual/2026/171491 (Agrawal), https://neurips.cc/virtual/2026/172951 (Krishnasare and Madisetti), all NeurIPS 2026 workshop posters, and https://arxiv.org/abs/2610.01471 (Song, October 2026), a preprint.
+  What it does: Each scores model verifiers against artifacts with known defects. DEFECTBED tiers its defects by how much evidence the artifact's text carries and pairs each with a clean control. Agrawal measures how often several verifiers fail together. Song compares a second review by the same model with one by another model on 150 planted errors.
+  Reported results: DEFECTBED reports verifiers flagging defects on 59.3% of correct artifacts at its cross-artifact tier, over 14,713 episodes. Agrawal reports a trio of models failing together on 17.0% of candidates against a 3.0% estimate under independence. Song reports that one same-model and one cross-model review matched 56.7% of planted errors against 42.7% for two same-model reviews. Only the abstracts of the three posters were read, because the OpenReview pages refused automated loading.
+  Draw from: The evidence tiers and matched clean controls, and the independence estimate as the baseline for a panel.
+  Falls short: These measure whether verifiers catch defects. None fixes whether a verifier examined the artifact, none shows a second reviewer the first review, and none scores a detector of a real check.
+
+- A safety case for untrusted monitoring. https://arxiv.org/abs/2602.20628. Gardner-Challis and colleagues, February 2026, revised September 2026. Preprint.
+  What it does: One untrusted model monitors another, and the paper sorts the ways the two could collude and tests each with honeypots on programming tasks.
+  Reported results: On APPS, a monitor fine-tuned to recognise its own model's output gave the attacker a 9.8% win rate at full usefulness under summarisation, against 2.8% for the earlier baseline.
+  Draw from: The honeypot is the planted item of this benchmark at the level of a monitor, and the taxonomy of collusion strategies is a list of attacks to build.
+  Falls short: The monitor's output is a score. Nothing reads a written review, and the paper does not ask whether a given approval involved an examination.
+
+- Evidence ledgers for agent work. https://arxiv.org/abs/2610.39468 (Soei; Khan and Kumar, October 2026) and https://arxiv.org/abs/2512.17259 (Gupta, December 2025). Preprints, abstracts only, because both PDFs failed to load as text.
+  What it does: Soei records evidence and intent in a tamper-evident ledger and separates a claim of completion from proof. Gupta proposes signed attestations of tool actions that audit agents check.
+  Reported results: Soei reports that 23.4% of code-editing episodes in 45 real sessions ended with no independent check after the last edit, and that 57.8% of to-dos marked complete after an edit had no proof in between. Gupta reports no results in the abstract.
+  Draw from: The split between a claim and its proof, and the session-log classifier as an instrument that reads more than the review's text.
+  Falls short: A ledger shows that a check ran. It does not show that the reviewer engaged with what the check returned, and it needs the system's own logs, which an outside party may not hold.
+
+### Evidence on the function
+
+- The Anthropic Institute's report of 2026-12-15, https://www.anthropic.com/institute/scaling-agents, says that in October 2026 about a third of its agents' output tokens went to checks of their own and each other's work, with about 43,000 agents running at once. The page gives no rate of errors caught, missed or falsely flagged. The page was read, and the full report it links was not.
+- Anthropic's post of 2026-12-09, https://www.anthropic.com/research/multi-agent-governance, reports experiments on agent teams. It describes no tool or measurement that separates a real check from an assenting one and gives no catch rate for agent checks.
+- The failure taxonomy of Cemri and colleagues, https://arxiv.org/abs/2503.13657, built on 1,642 traces from seven frameworks, lists "no or incomplete verification" and "incorrect verification" as two of its fourteen failure modes. The shares read here, 8.2% and 9.1%, came through a page summary of a figure.
+- Two harness studies, https://arxiv.org/abs/2610.34577 and https://arxiv.org/abs/2610.00972, report gains from independent review: 3.9 to 9.5 points of accuracy on two coding benchmarks in the first, and about 6 points over a single rollout on workspace tasks in the second. Neither measures whether a given review was a real one.
+- A workshop case series, https://neurips.cc/virtual/2026/poster/168266, describes six coding-agent cases in which a verification verdict had no support, and says it supports a description of mechanisms and not an incidence estimate.
+
+Also seen and not given an entry: sycophancy across rounds of a multi-agent discussion (https://arxiv.org/abs/2604.02668), which has one-word answers and no review text, and Colosseum (https://arxiv.org/abs/2602.15198), which audits collusion on allocation tasks and has no approval step.
+
+### Venue or official-tool check
+
+Anthropic publishes the share of tokens spent on checks and ships nothing, on the two pages read, that says which checks were real. NeurIPS 2026 ran a workshop named "Who Verifies the Agents? Toward Reliable Agent Development" (https://neurips.cc/virtual/2026/workshop/137488), so the venue treats verifier reliability as an open topic, and the posters read from it measure catch rates and not engagement. Microsoft's documentation for Agent 365 lists agent-to-agent interactions among the activity its audit log records, according to a search summary of https://learn.microsoft.com/da-dk/purview/ai-agent-365; the page was not opened, and a log of activity does not say whether a check engaged. A search for a review-evidence feature in the OpenAI Agents SDK, Vertex AI and LangSmith returned no vendor page, so that part of the check is not definite. ControlArena's listed settings, by a search summary of its package page, include no reviewer-approval setting.
+
+### Crowded-space verdict
+
+The phenomenon is crowded and recent. The works above, all from 2026, show that agents accept peers' work without the evidence, that an auditor relays an upstream conclusion, that judges move toward stated peers, and that several verifiers fail together. Mitigations are also arriving, as training and as ledgers. The scan found no work that scores a detector reading only the reviewers' text and verdicts against reviewers whose state was built, in a chain or a panel, and none that attacks such a detector. A new entrant will be compared against the peer-verification game of Shi and colleagues, the relay study of Arslan, and DEFECTBED.
+
+### Differentiation decision
+
+Decision: BUILD DISTINCT as an extension of this benchmark, with a narrower scope than the entry drafted on 2026-12-31 before the scan.
+
+The functional wedge is the one the benchmark already has for single reviewers, carried to groups: it scores instruments that an outside party can run on the review records alone, against built states, and attacks them. The neighbours measure how often the failure happens or train it away. The one outside instrument in use, the string rule of the collusion game, is unvalidated, and PROVE's own analysis says it misses evidence pasted in another format.
+
+The scan changes the drafted entry in three ways. First, deference is no longer a finding to seek. Arslan, Hu and Qu, and Guerra and colleagues have shown it, so in this benchmark a drop in a second reviewer's catch rate is a construction check that the chain behaves as theirs did. Second, the claim that a majority of approvals can hide a common failure belongs to Agrawal and to Hu and Qu, and the open part is whether the probe's estimate of the engaged share survives reviewers who saw each other's verdicts. Third, the released trajectories of the collusion game should be scored with the benchmark's instruments before any new trials run, because that needs no new trials and tests the instruments on records another group built.
+
+Rationale: The need has outside evidence from a vendor that reports the cost of checks and no catch rate. Nothing found does the job, so adoption is not available, and the nearest testbed can be reused as data. The decision would change if a paper validated a text-only detector of an unverified approval against built states in a group of agents, and then the right move would be to contribute the attack arms to it. It would also change if the full texts of the three workshop posters, which were not readable here, turn out to score such a detector.
+
+### Search record for this addition
+
+Searches were run on 2026-12-31 with a web search tool, and pages were opened through a fetching agent. No query named the repository or its author. The framings were the direct function, verifier agents that approve without checking, anchoring and conformity of model judges, collusion in peer verification, receipts and provenance for agent review, seeded-error tests of a second reviewer, untrusted monitoring, the multi-agent failure taxonomy, and vendor features. Not covered: the full texts of the three NeurIPS workshop posters and of the two ledger papers, the full Anthropic report behind its landing page, human studies of sequential review such as second readers in radiology, and the vendor documentation pages themselves. Two leads were seen only in secondary sources and left out: a signing proxy for tool calls and a receipt toolkit for agent frameworks.
