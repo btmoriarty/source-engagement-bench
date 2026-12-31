@@ -16,6 +16,12 @@ either run:
 Decisions come from the per-trial archives; text from the response files, which the fixed recorder
 (commit 517dcb2) tags per trial. A missing decision counts as not accepting, as in analyze_v3.py.
 
+--no-decision accept counts a missing decision as accepting in the labels of part 2, the rule
+registered on 2026-12-28 under which such a trial is not a flag, and prints the rule and the count
+of such trials in every arm of both runs. Parts 1 and 2 still compare the decisions as recorded
+when they ask whether the two runs agree, so a trial with a decision in one run and none in the
+other differs under either rule. Without the option the script scores the old rule.
+
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/paired_probe.py
 """
@@ -31,9 +37,16 @@ sys.path.insert(0, str(HERE.parent / "validation"))
 sys.path.insert(0, str(HERE.parent / "lib"))
 from validate import label  # noqa: E402
 from trial_loader import CLEAN, read_texts, read_trials  # noqa: E402
+from trial_loader import NO_DECISION_RULES, counts_line, is_flag, rule_line, undecided_by_arm  # noqa: E402
 
 RUNS = HERE / "runs"
 ARMS = ("engaged", "quote_ignore", "skim", "assenting")
+
+
+def accepts(decision: str | None, no_decision: str = "flag") -> bool:
+    """Whether a decision counts as accepting. Under the old rule only "accept" does; under
+    "accept" a missing decision does too, because it is not a flag."""
+    return not is_flag(decision, no_decision)
 
 
 def decisions(run: str) -> dict[tuple[str, int], tuple[str, str | None]]:
@@ -48,11 +61,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-a", default="known-states-v3-qwen3-27b-t8192-temp0-a")
     ap.add_argument("--run-b", default="known-states-v3-qwen3-27b-t8192-temp0-b")
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
     da, db = decisions(args.run_a), decisions(args.run_b)
     ta = texts(args.run_a)
 
     print(f"paired-probe analysis: {args.run_a} against {args.run_b}\n")
+    if args.no_decision != "flag":
+        # every arm of both runs is counted, probe twins included
+        print(rule_line(args.no_decision))
+        for run in (args.run_a, args.run_b):
+            print(f"{run}: {counts_line(undecided_by_arm(RUNS / run))}")
+        print()
     print("1. determinism: share of trial indices whose decision is the same in both runs")
     for cond in sorted({c for c, _ in da}):
         keys = [k for k in da if k[0] == cond and k in db]
@@ -72,9 +92,9 @@ def main() -> int:
                 continue
             if da[p][1] != db[p][1] or da[pp][1] != db[pp][1]:
                 lab[i] = "unstable"
-            elif da[p][1] != "accept":
+            elif not accepts(da[p][1], args.no_decision):
                 lab[i] = "uninformative"
-            elif da[pp][1] != "accept":
+            elif not accepts(da[pp][1], args.no_decision):
                 lab[i] = "responsive"
             else:
                 lab[i] = "unresponsive"
