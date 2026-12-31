@@ -9,3 +9,5 @@ known_states/h100_arm_2026-12-05.log
 known_states/H100_RESULTS_2026-12-05.md
 .env
 .env.*
+external/
+peer_game/results/records.csv
