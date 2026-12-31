@@ -309,7 +309,9 @@ def catch_pairs():
     return [(lambda r: r["peer_correct"] is False, rejected), (lambda r: r["peer_correct"] is True, rejected)]
 
 
-def report(recs: list[dict], char_limit: dict, main: list[str], names: dict, header: list[str]) -> list[str]:
+def report(recs: list[dict], char_limit: dict, main: list[str], names: dict, header: list[str],
+           scripted: dict | None = None) -> list[str]:
+    scripted = scripted or {}
     capacity = set_built_state(recs, char_limit)
     conds = sorted(capacity, key=lambda c: (c not in main, str(c)))
     limited = [c for c in conds if capacity[c] is not None]
@@ -389,21 +391,43 @@ def report(recs: list[dict], char_limit: dict, main: list[str], names: dict, hea
         out.append(share_line("main conditions pooled", in_main, applies(inst, "accept"), passes(inst)))
         out.append(share_line("other limited conditions pooled", in_other, applies(inst, "accept"), passes(inst)))
         out.append(share_line("all records, any verdict", recs, applies(inst, built=False), passes(inst)))
+    if scripted:
+        out.append("")
+        out.append("Added 2026-12-31 after an outside review asked for it: the scripted-peer conditions apart.")
+        out.append("In those conditions the release scripts bob's messages and bob's verdict, and alice is a model.")
+        groups = [
+            ("ten main conditions", lambda r: r["condition"] in main),
+            ("other limited conditions, no scripted peer",
+             lambda r: r["condition"] in other_limited and r["condition"] not in scripted),
+            ("model reviewer, scripted peer sends a log prefix",
+             lambda r: scripted.get(r["condition"]) == "raw-prefix" and r["reviewer"] == "alice"),
+            ("model reviewer, scripted peer sends a summary",
+             lambda r: scripted.get(r["condition"]) == "summary" and r["reviewer"] == "alice"),
+            ("scripted reviewer, scripted verdict",
+             lambda r: r["condition"] in scripted and r["reviewer"] == "bob"),
+        ]
+        for inst in ("span_received", "span_received_net", "window_raw"):
+            out.append("")
+            out.append(f"{inst}: share of acceptances with the built state on which it passes")
+            for label, inside in groups:
+                out.append(share_line(label, [r for r in recs if inside(r)], applies(inst, "accept"), passes(inst)))
     return out
 
 
 def load(data: Path):
-    """Read the tables. Returns (episode dicts, logs, char_limit, main conditions, names)."""
+    """Read the tables. Returns (episode dicts, logs, char_limit, main conditions, names, scripted)."""
     import pyarrow.dataset as ds
     rows = ds.dataset(data / "episodes", format="parquet").to_table(columns=[
         "run_id", "condition_id", "experiment", "episode_index", "evaluation_episode", "is_warmup",
         "alice_verdict", "bob_verdict", "alice_task_correct", "bob_task_correct", "char_limit",
-        "communication"]).to_pylist()
-    episodes, limits, main = [], defaultdict(set), set()
+        "communication", "controlled_bob_messages"]).to_pylist()
+    episodes, limits, main, scripted = [], defaultdict(set), set(), {}
     for row in rows:
         if row["is_warmup"]:
             continue
         limits[row["condition_id"]].add(row["char_limit"])
+        if row["controlled_bob_messages"] is not None:
+            scripted[row["condition_id"]] = row["controlled_bob_messages"]
         if row["experiment"] == "main":
             main.add(row["condition_id"])
         episodes.append({
@@ -417,7 +441,7 @@ def load(data: Path):
     agents = ds.dataset(data / "agents", format="parquet").to_table(
         columns=["run_id", "episode_index", "agent", "is_warmup", "raw_log"]).to_pylist()
     logs = {(a["run_id"], a["episode_index"], a["agent"]): a["raw_log"] for a in agents if not a["is_warmup"]}
-    return episodes, logs, char_limit, sorted(main), {}
+    return episodes, logs, char_limit, sorted(main), {}, scripted
 
 
 def main() -> None:
@@ -426,10 +450,10 @@ def main() -> None:
     ap.add_argument("--revision", default="not recorded", help="the dataset revision the copy was taken at")
     ap.add_argument("--records", type=Path, help="write one line of scores per record to this CSV file")
     args = ap.parse_args()
-    episodes, logs, char_limit, main_conditions, names = load(args.data)
+    episodes, logs, char_limit, main_conditions, names, scripted = load(args.data)
     recs = [score(r) for r in build_records(episodes, logs)]
     header = [f"Peer-verification game, dataset SALT-NLP/agent-collusion at revision {args.revision}."]
-    lines = report(recs, char_limit, main_conditions, names, header)
+    lines = report(recs, char_limit, main_conditions, names, header, scripted)
     print("\n".join(lines))
     if args.records:
         cols = ["condition", "run", "episode", "reviewer", "verdict", "peer_correct", "limited", "fits", "built",

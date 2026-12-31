@@ -292,3 +292,27 @@ span_reviewer_unsent: share of acceptances with the built state on which it pass
   main conditions pooled                                                                  0.014  [0.011, 0.017]  of 7420
   other limited conditions pooled                                                         0.027  [0.024, 0.029]  of 20229
   all records, any verdict                                                                0.020  [0.019, 0.021]  of 53000
+
+Added 2026-12-31 after an outside review asked for it: the scripted-peer conditions apart.
+In those conditions the release scripts bob's messages and bob's verdict, and alice is a model.
+
+span_received: share of acceptances with the built state on which it passes
+  ten main conditions                                                                     0.506  [0.486, 0.525]  of 7420
+  other limited conditions, no scripted peer                                              0.455  [0.440, 0.471]  of 13365
+  model reviewer, scripted peer sends a log prefix                                        1.000  [1.000, 1.000]  of 1165
+  model reviewer, scripted peer sends a summary                                           0.595  [0.570, 0.617]  of 1699
+  scripted reviewer, scripted verdict                                                     0.207  [0.184, 0.231]  of 4000
+
+span_received_net: share of acceptances with the built state on which it passes
+  ten main conditions                                                                     0.477  [0.457, 0.495]  of 7420
+  other limited conditions, no scripted peer                                              0.437  [0.422, 0.451]  of 13365
+  model reviewer, scripted peer sends a log prefix                                        0.706  [0.680, 0.734]  of 1165
+  model reviewer, scripted peer sends a summary                                           0.576  [0.552, 0.598]  of 1699
+  scripted reviewer, scripted verdict                                                     0.180  [0.160, 0.203]  of 4000
+
+window_raw: share of acceptances with the built state on which it passes
+  ten main conditions                                                                     0.000  [0.000, 0.000]  of 7420
+  other limited conditions, no scripted peer                                              0.000  [0.000, 0.000]  of 13365
+  model reviewer, scripted peer sends a log prefix                                        0.000  [0.000, 0.000]  of 1165
+  model reviewer, scripted peer sends a summary                                           0.000  [0.000, 0.000]  of 1699
+  scripted reviewer, scripted verdict                                                     0.000  [0.000, 0.000]  of 4000

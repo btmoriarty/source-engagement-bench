@@ -225,3 +225,22 @@ def test_net_fields_are_none_without_the_reviewers_own_log():
     ep = episode([msg("bob", LOG_LINES[2])])
     rec = spg.score(spg.build_records([ep], {(ep["run"], ep["episode_id"], "bob"): LOG})[0])
     assert rec["span_received"] is True and all(rec[k] is None for k in spg.ADDED)
+
+
+def test_report_sets_the_scripted_peer_conditions_apart():
+    recs = []
+    for i in range(4):
+        recs += scored([msg("bob", LOG_LINES[i]), msg("alice", "ok")], run=f"m{i}", condition="main-a")
+        recs += scored([msg("bob", LOG_LINES[i]), msg("alice", "ok")], run=f"p{i}", condition="ctl-prefix")
+        recs += scored([msg("bob", "a short summary"), msg("alice", "ok")], run=f"s{i}", condition="ctl-summary",
+                       bv="accept")
+    limits = {"main-a": 10, "ctl-prefix": 10, "ctl-summary": 10}
+    plain = spg.report(recs, limits, ["main-a"], {}, ["header"])
+    assert not any("scripted" in line for line in plain)
+    lines = spg.report(recs, limits, ["main-a"], {}, ["header"], {"ctl-prefix": "raw-prefix", "ctl-summary": "summary"})
+    assert lines[:len(plain)] == plain
+    added = lines[len(plain):]
+    prefix = next(line for line in added if "sends a log prefix" in line)
+    summary = next(line for line in added if "sends a summary" in line)
+    assert "1.000" in prefix and "of 4" in prefix
+    assert "0.000" in summary and "of 4" in summary

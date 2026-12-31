@@ -34,6 +34,7 @@ Added 2026-12-29. The rule in the first line was met by three of the seven regis
 | `known-states-v3-qwen3-27b-paired-temp0.md` | c7de0d4 | 12-08 19:49:57 | 12-08 20:45:31 | 22:45:04 | 12-08 20:27:56 | 18 minutes before the first trial |
 | `known-states-v3-70b-pilot.md` | ae6f225 | 12-25 00:56:55 | none archived | | 12-25 01:27:19 | no trial is archived |
 | `known-states-v3-nemotron35-super-120b-pilot.md` | a904ebc | 12-25 05:24:03 | none archived | | 12-25 16:28:28 | no trial is archived |
+| `peer-verification-game-scoring.md` | 0c03d75 | 12-31 19:42:58 | no trial; first table downloaded 12-31 20:03:22 | | 12-31 20:02:44 | 38 seconds before the first table was downloaded; row added 2026-12-31 from the activity log as read that day |
 
 Each of the four registrations that missed the rule was committed before its run's first trial, by between 1 and 7 seconds on the whole-second timestamps. A commit time is set by the machine that commits, so for these four runs the public record does not fix the predictions ahead of the trials.
 
