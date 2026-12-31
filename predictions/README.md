@@ -13,7 +13,7 @@ From 2026-12-28, every new registration fixes the same rule for a trial with no 
 
 Where a registration scores a prediction "over five seeds", the score is the mean of the five seeded populations at each share, compared once with the threshold, as `known_states/analyze_v3.py` and `known_states/splice_test.py` have computed it since their first commits. A single seed can fall on the other side of a threshold while the mean does not, and section 4 of `RESULTS.md` reports where that happened. This paragraph was added on 2026-12-29 and changes no registration.
 
-Once the first trial runs, the file is not edited. A change made after that point goes in a dated addendum at the end of the file, and the results say which predictions it touched.
+Once the first trial runs, the file is not edited. A change made after that point goes in a dated addendum at the end of the file, and the results say which predictions it touched. The rule has one exception: on 2026-12-31 commit 6c0b791 replaced the address of an inference server with a placeholder in the run command of four registrations (`known-states-v3-qwen3-27b.md` and its reruns `-t2048`, `-t4096` and `-t8192`), an edit that changed no prediction, threshold, check or analysis rule and that each file's addendum of that date records.
 
 Git commit dates are set by whoever commits, so they prove little on their own. The date is fixed in public by the push to GitHub before the run, together with the timestamps in the run's own archives.
 
