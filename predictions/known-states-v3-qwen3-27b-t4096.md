@@ -19,7 +19,7 @@ parallel trials. Commit 517dcb2 keeps the tag per thread and adds a test. Brian 
 - Command, from the repository root:
 
   ```
-  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://10.246.103.60:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t4096.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t4096-responses.jsonl
+  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://<address-removed-2026-12-31>:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t4096.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t4096-responses.jsonl
   ```
 
 ## Predictions
@@ -63,3 +63,7 @@ The scores test P1 to P4 only if the arms were built. Before reading them:
 A commit time is set by the machine that commits, so the public record fixes this registration during the run and not before it. The file has not changed since commit fbef08f. `predictions/README.md` now gives the same three times for every registration.
 
 Construction check 1 defines an empty answer as a trial whose `agent_response_received` event has a rationale length of zero. The archives record an empty response as a null length and never as zero, and no trial of this run has a length of zero. The length is null in 37 of 96 engaged trials and 19 of 96 engaged_probe trials. RESULTS section 10 counts the nulls, and on that count the run fails check 1. A count of zeros, as the check is worded, would find none in any arm.
+
+## Addendum, 2026-12-31
+
+On 2026-12-31 the address of the inference server in the run command above was replaced with the placeholder `<address-removed-2026-12-31>`. The server sits inside a campus network, so the address serves no reader outside it. The rule in `predictions/README.md` says a registration is not edited after its first trial, and this edit is an exception to that rule. It changes no prediction, threshold, check or analysis rule. Every earlier commit to this file only added text, and the file's history shows that this edit changed one line above the addenda.

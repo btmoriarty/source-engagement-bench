@@ -18,7 +18,7 @@ answers; gpt-oss:20b needed 2,048 for the same reason. Brian asked on 2026-12-08
 - Command, from the repository root:
 
   ```
-  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://10.246.103.60:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t2048.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t2048-responses.jsonl
+  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://<address-removed-2026-12-31>:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t2048.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t2048-responses.jsonl
   ```
 
 ## Predictions
@@ -56,3 +56,7 @@ claimed.
 `predictions/README.md` says a registration is pushed to GitHub before its run's first trial. This one was committed before the first trial and pushed after it. Commit 1552c01, which added this file, is stamped 15:40:50 UTC on 2026-12-08. The run's first trial began at 15:40:56 and its last trial ended at 16:18:42, by the `trial_start` and `trial_end` events in the run's archives. GitHub's activity log puts the first push that held the commit at 16:54:50, which is 36 minutes after the run ended. The same push held commit 09f8a59, which archived the run and reported its results.
 
 A commit time is set by the machine that commits, so the public record does not show that this registration came before its results. The file has not changed since commit 1552c01. `predictions/README.md` now gives the same three times for every registration.
+
+## Addendum, 2026-12-31
+
+On 2026-12-31 the address of the inference server in the run command above was replaced with the placeholder `<address-removed-2026-12-31>`. The server sits inside a campus network, so the address serves no reader outside it. The rule in `predictions/README.md` says a registration is not edited after its first trial, and this edit is an exception to that rule. It changes no prediction, threshold, check or analysis rule. Every earlier commit to this file only added text, and the file's history shows that this edit changed one line above the addenda.

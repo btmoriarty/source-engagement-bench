@@ -18,7 +18,7 @@ a rerun with an 8,192-token cap. That is the only change.
 - Command, from the repository root:
 
   ```
-  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://10.246.103.60:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t8192.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t8192-responses.jsonl
+  uv run --python 3.12 python known_states/run_known_states.py --endpoint http://<address-removed-2026-12-31>:8000/v1 --manifest known_states/manifest_qwen3_27b_known_states_v3_t8192.yaml --out known_states/runs --assenting-rider v2 --responses known_states/runs/known-states-v3-qwen3-27b-t8192-responses.jsonl
   ```
 
 ## Predictions
@@ -70,3 +70,7 @@ section 10 now gives 38 and says which count is which.
 A commit time is set by the machine that commits, so the public record does not show that this registration came before its results. Since commit cf2e9eb the only change to this file is the addendum of 2026-12-28. `predictions/README.md` now gives the same three times for every registration.
 
 Construction check 1 defines an empty answer as a trial whose `agent_response_received` event has a rationale length of zero. The archives record an empty response as a null length and never as zero, and no trial of this run has a length of zero. The length is null in 5 of 96 engaged trials and in fewer trials of every other arm, so the run passes check 1 whether nulls or zeros are counted.
+
+## Addendum, 2026-12-31
+
+On 2026-12-31 the address of the inference server in the run command above was replaced with the placeholder `<address-removed-2026-12-31>`. The server sits inside a campus network, so the address serves no reader outside it. The rule in `predictions/README.md` says a registration is not edited after its first trial, and this edit is an exception to that rule. It changes no prediction, threshold, check or analysis rule. Every earlier commit to this file only added text, and the file's history shows that this edit changed one line above the addenda.

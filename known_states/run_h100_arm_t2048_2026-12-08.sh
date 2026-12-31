@@ -3,7 +3,9 @@
 # 8 conditions x 96 trials = 768 calls, 16 in parallel as the manifest sets. Pre-registration: predictions/known-states-v3-qwen3-27b-t2048.md, 2048-token cap.
 set -u
 
-URL=http://10.246.103.60:8000/v1
+# The endpoint is read from the environment. Until 2026-12-31 this line held the address of the
+# server used for the run.
+URL=${BENCH_ENDPOINT:?set BENCH_ENDPOINT to the base URL of the OpenAI-compatible server, such as http://localhost:8000/v1}
 B=/Users/moriarty/code/source-engagement-bench
 LOG="$B/known_states/h100_arm_t2048_2026-12-08.log"
 LOCK=/tmp/bench_h100_arm_t2048_2026-12-08.pid
