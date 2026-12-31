@@ -28,6 +28,10 @@ calculation as RESULTS section 2, which evaluates on the separate validation run
 No predictions are registered for this analysis. It is descriptive, and the script is committed
 before its output.
 
+--no-decision accept scores a trial with no decision as not a flag, the rule registered on
+2026-12-28, and prints the rule and the count of such trials in every arm of each run. Without
+the option the script scores the old rule, under which such a trial is a flag.
+
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/transfer_splits.py
 """
@@ -45,14 +49,14 @@ sys.path.insert(0, str(REPO / "validation"))
 sys.path.insert(0, str(REPO / "lib"))
 from validate import archives  # noqa: E402
 from trial_loader import PURE_ARM_RUNS as RUN_NAMES  # noqa: E402
-from trial_loader import SEEDED_DOCS  # noqa: E402
+from trial_loader import NO_DECISION_RULES, SEEDED_DOCS, counts_line, rule_line, undecided_by_arm  # noqa: E402
 
 RUNS = REPO / "known_states" / "runs"
 LEVELS = (0.25, 0.5, 0.75)
 
 
-def flags_by_doc(run: Path) -> dict[str, dict[str, np.ndarray]]:
-    arms = archives(run, set(SEEDED_DOCS))
+def flags_by_doc(run: Path, no_decision: str = "flag") -> dict[str, dict[str, np.ndarray]]:
+    arms = archives(run, set(SEEDED_DOCS), no_decision)
     out: dict[str, dict[str, np.ndarray]] = {}
     for arm in ("engaged", "assenting"):
         out[arm] = {d: np.array([bool(t["flag"]) for t in arms.get(arm, []) if t["doc"] == d])
@@ -100,6 +104,7 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--seed", type=int, default=20261208)
     ap.add_argument("--runs", type=Path, default=RUNS)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
     # One generator is shared across the runs, so a run left out would also move every number
     # printed after it. Stop before printing anything.
@@ -111,9 +116,15 @@ def main() -> int:
     rng = np.random.default_rng(args.seed)
     print(f"transfer over all 20 calibration splits; boot {args.boot}, population n {args.n}, "
           f"seed {args.seed}\n")
+    if args.no_decision != "flag":
+        # every arm of each run is counted, probe twins included
+        print(rule_line(args.no_decision))
+        for name in RUN_NAMES:
+            print(f"{name}: {counts_line(undecided_by_arm(args.runs / name))}")
+        print()
     summary = []
     for name in RUN_NAMES:
-        f = flags_by_doc(args.runs / name)
+        f = flags_by_doc(args.runs / name, args.no_decision)
         miss = {d: f"{int((~f['engaged'][d]).sum())}/{len(f['engaged'][d])}" for d in SEEDED_DOCS}
         fa = {d: f"{int(f['assenting'][d].sum())}/{len(f['assenting'][d])}" for d in SEEDED_DOCS}
         print(f"{name}")

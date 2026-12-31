@@ -84,7 +84,7 @@ uv run --no-project --python 3.12 --with numpy==2.5.4 --with pandas==3.1.1 --wit
 
 A GitHub Action runs both on every push.
 
-The analysis scripts in `known_states/` and `validation/` read the archived trials through `lib/trial_loader.py`, which also holds the rule for a trial with no decision. Eight scripts take `--no-decision accept`: `analyze_v3.py`, `splice_test.py` and `score_instruments.py` since 2026-12-28, and `intervals_v3.py`, `verify_arms.py`, `sweep.py`, `criteria_sweep.py` and `validation/validate.py` since 2026-12-30. Without the option each script scores the old rule, so the archived outputs reproduce.
+The analysis scripts in `known_states/` and `validation/` read the archived trials through `lib/trial_loader.py`, which also holds the rule for a trial with no decision. Twelve scripts take `--no-decision accept`: `analyze_v3.py`, `splice_test.py` and `score_instruments.py` since 2026-12-28, and `intervals_v3.py`, `verify_arms.py`, `sweep.py`, `criteria_sweep.py`, `validation/validate.py`, `key_splice.py`, `probe_lift_estimator.py`, `transfer_splits.py` and `criteria_power.py` since 2026-12-30. Without the option each script scores the old rule, so the archived outputs reproduce. `criteria_power.py` takes the option only with `--csv` and a path other than the archived CSV, which holds the old rule. `paired_probe.py` has no such option and scores the old rule.
 
 ## Test an instrument
 

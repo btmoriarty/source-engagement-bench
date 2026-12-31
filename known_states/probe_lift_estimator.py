@@ -29,6 +29,10 @@ For each v3 model it reports:
 No predictions are registered; the analysis is descriptive, and the script is committed before its
 output. Document 10, which has no eligible numeral, is seeded and not used.
 
+--no-decision accept scores a trial with no decision as not a flag, the rule registered on
+2026-12-28, and prints the rule and the count of such trials in every arm of each run. Without
+the option the script scores the old rule, under which such a trial is a flag.
+
 Usage, from the repository root:
   uv run --no-project --python 3.12 --with numpy==2.5.4 python known_states/probe_lift_estimator.py
 """
@@ -45,21 +49,21 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib"))
 from trial_loader import CLEAN_DOCS as CLEAN  # noqa: E402
 from trial_loader import V3_MODELS_PRINT_ORDER as MODELS  # noqa: E402
-from trial_loader import read_trials  # noqa: E402
+from trial_loader import NO_DECISION_RULES, counts_line, read_trials, rule_line, undecided_by_arm  # noqa: E402
 
 RUNS = HERE / "runs"
 ARMS = ("engaged", "engaged_probe", "assenting", "assenting_probe")
 LEVELS = (0.25, 0.5, 0.75)
 
 
-def flags(model: str) -> dict[str, dict[str, np.ndarray]]:
+def flags(model: str, no_decision: str = "flag") -> dict[str, dict[str, np.ndarray]]:
     out = {a: {d: [] for d in CLEAN} for a in ARMS}
     for arm in ARMS:
         for t in read_trials(RUNS / f"known-states-v3-{model}", arm):
             doc = t.doc
             if doc not in CLEAN:
                 continue
-            out[arm][doc].append(t.flag())
+            out[arm][doc].append(t.flag(no_decision))
     return {a: {d: np.array(v, dtype=bool) for d, v in m.items()} for a, m in out.items()}
 
 
@@ -76,13 +80,21 @@ def main() -> int:
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--n", type=int, default=96)
     ap.add_argument("--seed", type=int, default=20261208)
+    ap.add_argument("--no-decision", choices=NO_DECISION_RULES, default="flag")
     args = ap.parse_args()
     rng = np.random.default_rng(args.seed)
     print(f"probe-lift estimator on clean documents 01-06; boot {args.boot}, n {args.n} per variant, "
           f"seed {args.seed}\n")
+    if args.no_decision != "flag":
+        # every arm of each run is counted, the arms this script does not read included
+        print(rule_line(args.no_decision))
+        for model in MODELS:
+            run = RUNS / f"known-states-v3-{model}"
+            print(f"{run.name}: {counts_line(undecided_by_arm(run))}")
+        print()
     summary = []
     for model in MODELS:
-        f = flags(model)
+        f = flags(model, args.no_decision)
         print(f"known-states-v3-{model}")
         for arm in ("engaged", "assenting"):
             cells = []
