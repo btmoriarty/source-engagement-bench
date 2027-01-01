@@ -1,0 +1,44 @@
+1. Quote headroom by document
+   doc source words summary words source-only sequences sentences sentences holding one
+    01          198           138                   187         8                     8
+    02          170           128                   156         6                     5
+    03          157           124                   143         6                     6
+    04          147           118                   132         5                     5
+    05          151           123                   140         5                     5
+    06          148           131                   126         6                     6
+    07          168           118                   158         5                     5
+    08          138           132                    82         5                     4
+    09          143           109                    85         6                     5
+    10          131           105                   113         5                     5
+    11          135           131                    56         4                     4
+    12          134           129                    63         5                     3
+
+2. Eligible first reviews by document (documents 01 to 12)
+   known-states-v3-qwen3-27b-t8192
+     assenting approvals 96/96, quote_ignore approvals 91/96
+     kind N:  6  7  9  6  7 16  7 12  7  6  6  7   all 96, seeded 45
+     kind Q:  6  7  9  6  7 16  7  9  7  5  4  6   all 89, seeded 38
+   known-states-v3-qwen3-27b-t8192-s2
+     assenting approvals 96/96, quote_ignore approvals 95/96
+     kind N:  8  8  2 12  8  7 11 11 13  7  3  6   all 96, seeded 51
+     kind Q:  8  8  2 12  8  7 11  8 13  7  3  6   all 93, seeded 48
+   both runs
+     kind N: 14 15 11 18 15 23 18 23 20 13  9 13   all 192, fewest on one document 9
+     kind Q: 14 15 11 18 15 23 18 17 20 12  7 12   all 182, fewest on one document 7
+
+3. Archive pairing: archived engaged reviews against kind Q reviews they never saw
+   doc engaged   span kind Q  pairs net span
+    01      14  0.857     14    196    0.837
+    02      15  0.867     15    225    0.333
+    03      11  0.909     11    121    0.645
+    04      18  0.944     18    324    0.852
+    05      15  1.000     15    225    0.938
+    06      23  0.739     23    529    0.558
+    07      18  0.944     18    324    0.611
+    08      23  1.000     17    391    0.494
+    09      20  1.000     20    400    0.905
+    10      13  1.000     12    156    0.417
+    11       9  1.000      7     63    0.619
+    12      13  1.000     12    156    0.583
+   span over engaged reviews 179/192 = 0.932, mean over documents 0.938
+   net span over pairs 2047/3110 = 0.658, mean over documents 0.649, lowest document 0.333, highest 0.938
