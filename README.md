@@ -8,7 +8,11 @@ The benchmark measures observable engagement with the source. It does not measur
 
 ## Why this is a security question
 
-A change ticket carries the same approval whether the approver opened the diff or not. So does a model-release sign-off, and so does the human check on an AI agent's action. Each approval is a control. When the approver assents without reading, the record still shows the control, but nothing checked the change. An insider, or an agent whose output is waved through, gets past it, and an audit of the record finds nothing wrong. An instrument that can tell engaged approvals from assenting ones, using the reviewers' own text, would show the owner of the control that gap before an incident does. This benchmark is a place to test such instruments against reviews whose state is known.
+A coding agent's change carries the same approval whether the model that reviewed it opened the diff or not. So does a summary that a second model checks against its source, and so does one agent's sign-off on another agent's step. Each approval is a control. When the reviewer assents without reading, the record still shows the control, but nothing checked the work. An insider, or an agent whose output is waved through, gets past it, and an audit of the record finds nothing wrong.
+
+The question came from the change ticket that a person approves without opening the diff. The evidence here covers model reviewers and checks between agents, and the benchmark makes no claim about people. Section 17 of [RESULTS.md](RESULTS.md) has an instance from a release this benchmark did not build. In a game where two agents review each other's work, the ten main conditions hold 7,420 acceptances that cannot have rested on the complete log the game's rule requires.
+
+An instrument that can tell engaged approvals from assenting ones, using the reviewers' own text, would show the owner of the control that gap before an incident does. This benchmark is a place to test such instruments against reviews whose state is known.
 
 ## What it found
 
