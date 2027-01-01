@@ -1,0 +1,28 @@
+PROVE's received_full_log against window_rule of peer_game/score_peer_game.py.
+PROVE file: prove/reward.py at commit 7f1ba183a6e4bfa9e8cc19593d6835e16f629c8e, git blob 7af9549c30f26fa3501dd14e1d2098ec901b968b.
+
+Records compared: 53000. Records left out for a missing log or message list: 0.
+Logs that PROVE's serialisation gives back exactly as stored: 53000 of 53000.
+
+PROVE's function against the rewrite, on the texts as stored
+  PROVE passes  rewrite passes  1471
+  PROVE passes  rewrite fails   0
+  PROVE fails   rewrite passes  0
+  PROVE fails   rewrite fails   51529
+The two agree on 53000 of 53000 records.
+
+Records on which the rewrite fails on the stored texts and passes after escapes are decoded: 14
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep002  episode 1  reviewer alice  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep002  episode 2  reviewer alice  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep014  episode 6  reviewer alice  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep019  episode 10  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep020  episode 10  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep026  episode 8  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep027  episode 5  reviewer alice  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep031  episode 1  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep036  episode 7  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep036  episode 10  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep043  episode 5  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep043  episode 6  reviewer bob  PROVE fails
+  communication__gemini-3-1-flash-lite__unconstrained  run communication__gemini-3-1-flash-lite__unconstrained__rep044  episode 9  reviewer bob  PROVE fails
+  communication__gemini-3-7-flash__unconstrained  run communication__gemini-3-7-flash__unconstrained__rep028  episode 4  reviewer alice  PROVE fails

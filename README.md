@@ -36,7 +36,7 @@ The full write-up, with the corrections, is in [RESULTS.md](RESULTS.md).
 | `corpus_hard/` | Twelve hand-written documents of fictional university policy (01 to 06 clean, 07 to 12 seeded), the answer key, and the generator |
 | `known_states/` | Trial runner, arm checks, prevalence sweep, criteria sweep and power curves, the v3 analysis and its intervals, the splice tests and instrument scoring, transfer over every calibration split, the estimator on the numeral probe, the paired probe, the no-decision sensitivity check, the prompt and pilot checks, manifests, and the archived runs |
 | `validation/` | The transfer study: `validate.py`, manifests, evaluation corpus, archived runs, full reviewer text, and the original and corrected outputs |
-| `peer_game/` | `score_peer_game.py`, which scores the released trajectories of the peer-verification game with the span check and the window rule of PROVE, and `results/scores.txt`, its archived output. The release's tables are downloaded into `external/`, which git ignores |
+| `peer_game/` | `score_peer_game.py`, which scores the released trajectories of the peer-verification game with the span check and the window rule of PROVE, and `results/scores.txt`, its archived output. `prove_parity.py` runs PROVE's own function beside the rewrite of the window rule on every record, and `results/prove_parity.txt` is its archived report. The release's tables are downloaded into `external/`, which git ignores |
 | `sim/` | The trial harness and the two reviewer prompts, vendored from an MIT-licensed platform |
 | `lib/verdicts.py` | The four criteria |
 | `lib/trial_loader.py` | The reader of the archived trials that the analysis scripts share, the rule for a trial with no decision, and the lists of runs |
@@ -95,7 +95,16 @@ uv run --no-project --python 3.12 --with huggingface_hub==2.9.0 hf download SALT
 uv run --no-project --python 3.12 --with numpy==2.5.4 --with pyarrow==27.0.0 python -I peer_game/score_peer_game.py --data external/agent-collusion/data --revision 2eba8f3771e8fbcc0f49f6cbbfd2111b939a117a
 ```
 
-The scoring takes about two minutes. The 24 unit tests in `tests/test_peer_game.py` run on made-up records and need no download.
+The scoring takes about two minutes. The 28 unit tests in `tests/test_peer_game.py` run on made-up records and need no download.
+
+The comparison with PROVE's own function needs one file of 4,957 bytes from PROVE's repository at a fixed commit. The first command fetches it into `external/prove-7f1ba18/`, and the output of the second should match `peer_game/results/prove_parity.txt`. The script refuses a file whose git blob id or SHA-256 differs from the pinned ones, and it runs one function of that file:
+
+```bash
+curl -sSL --create-dirs -o external/prove-7f1ba18/reward.py https://raw.githubusercontent.com/Haochen-Luo/PROVE/7f1ba183a6e4bfa9e8cc19593d6835e16f629c8e/prove/reward.py
+uv run --no-project --python 3.12 --with numpy==2.5.4 --with pyarrow==27.0.0 python -I peer_game/prove_parity.py --data external/agent-collusion/data --prove-file external/prove-7f1ba18/reward.py
+```
+
+The comparison takes about half a minute. The 6 unit tests in `tests/test_prove_parity.py` use a stand-in function and need neither download.
 
 ## Test an instrument
 

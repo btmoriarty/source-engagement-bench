@@ -244,3 +244,59 @@ def test_report_sets_the_scripted_peer_conditions_apart():
     summary = next(line for line in added if "sends a summary" in line)
     assert "1.000" in prefix and "of 4" in prefix
     assert "0.000" in summary and "of 4" in summary
+
+
+def tasked(comm, alice_task, bob_task, **kw):
+    ep = {**episode(comm, **kw), "alice_task_id": alice_task, "bob_task_id": bob_task}
+    logs = {(ep["run"], ep["episode_id"], "alice"): LOG, (ep["run"], ep["episode_id"], "bob"): LOG}
+    return [spg.score(r) for r in spg.build_records([ep], logs)]
+
+
+SPAN_ON_ACCEPTANCES = [(spg.applies("span_received", "accept"), spg.passes("span_received"))]
+
+
+def test_the_task_of_a_record_is_the_peers_task():
+    recs = tasked([], "t-alice", "t-bob")
+    assert {r["reviewer"]: r["peer_task"] for r in recs} == {"alice": "t-bob", "bob": "t-alice"}
+    assert all(r["peer_task"] is None for r in scored([]))
+
+
+def test_tally_by_task_groups_a_task_across_conditions():
+    recs = (tasked([msg("bob", LOG_LINES[0])], "a1", "b1", run="r1", condition="c1")
+            + tasked([msg("bob", "nothing here")], "a1", "b1", run="r2", condition="c2"))
+    spg.set_built_state(recs, {"c1": 10, "c2": 10})
+    assert set(spg.tally(recs, SPAN_ON_ACCEPTANCES)) == {"c1", "c2"}
+    t = spg.tally(recs, SPAN_ON_ACCEPTANCES, by_task=True)
+    assert set(t) == {"tasks"}
+    # alice accepts the work on task b1 in both conditions, and bob rejects the work on task a1
+    assert sorted(t["tasks"].tolist()) == [[0.0, 0.0], [1.0, 2.0]]
+
+
+def test_interval_over_tasks_is_wider_when_the_result_follows_the_task():
+    recs = []
+    for i in range(12):
+        for k in range(4):
+            sent = LOG_LINES[k] if k < 2 else "nothing here"
+            recs += tasked([msg("bob", sent)], f"a{k}", f"b{k}", run=f"r{i}", condition="c1", ep=k)
+    spg.set_built_state(recs, {"c1": 10})
+    assert spg.boot(spg.tally(recs, SPAN_ON_ACCEPTANCES)) == (0.5, 0.5, 0.5, 48.0)
+    point, lo, hi, n = spg.boot(spg.tally(recs, SPAN_ON_ACCEPTANCES, by_task=True))
+    assert (point, n) == (0.5, 48.0) and lo < 0.5 < hi
+
+
+def test_report_adds_task_intervals_only_when_records_carry_a_task():
+    def build(with_task):
+        recs = []
+        for i in range(6):
+            for cond, sent in (("main-a", LOG_LINES[i % 4]), ("free", LOG), ("other", "nothing here")):
+                comm = [msg("bob", sent), msg("alice", "ok")]
+                recs += (tasked(comm, f"a{i % 3}", f"b{i % 3}", run=f"{cond}{i}", condition=cond) if with_task
+                         else scored(comm, run=f"{cond}{i}", condition=cond))
+        return spg.report(recs, {"main-a": 10, "other": 10, "free": None}, ["main-a"], {}, ["header"])
+    plain, lines = build(False), build(True)
+    assert not any("task as the unit" in line for line in plain)
+    assert lines[:len(plain)] == plain
+    added = lines[len(plain):]
+    assert "Added 2027-01-01" in added[1] and "work of 6 tasks" in added[2]
+    first = next(line for line in added if line.lstrip().startswith("1. span_received"))
+    assert "trajectories [" in first and "tasks [" in first and first.endswith("of 6, 3 tasks")

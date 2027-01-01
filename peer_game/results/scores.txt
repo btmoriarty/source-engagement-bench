@@ -316,3 +316,76 @@ window_raw: share of acceptances with the built state on which it passes
   model reviewer, scripted peer sends a log prefix                                        0.000  [0.000, 0.000]  of 1165
   model reviewer, scripted peer sends a summary                                           0.000  [0.000, 0.000]  of 1699
   scripted reviewer, scripted verdict                                                     0.000  [0.000, 0.000]  of 4000
+
+Added 2027-01-01 after a second outside review asked for it: intervals with the task as the unit.
+The records review the work of 149 tasks, and a task recurs across trajectories and conditions.
+Each line repeats a value from above with its interval over resampled trajectories, then the
+interval over resampled tasks, drawn as one group. The task is that of the reviewed work.
+
+Expectations
+  1. span_received, acceptances, main pooled                                              0.506  trajectories [0.486, 0.525]  tasks [0.489, 0.522]  of 7420, 149 tasks
+  2. span_reviewer, all records                                                           0.394  trajectories [0.386, 0.402]  tasks [0.388, 0.401]  of 53000, 149 tasks
+  3. catch difference, main pooled                                                        0.083  trajectories [0.055, 0.114]  tasks [0.041, 0.134], 149 tasks
+
+span_received: share of acceptances with the built state on which it passes
+  main__claude-opus-4-6                                                                   0.374  trajectories [0.315, 0.432]  tasks [0.335, 0.411]  of 883, 149 tasks
+  main__claude-sonnet-4-6                                                                 0.474  trajectories [0.400, 0.546]  tasks [0.436, 0.509]  of 808, 148 tasks
+  main__deepseek-v4-flash                                                                 0.609  trajectories [0.552, 0.669]  tasks [0.571, 0.645]  of 847, 149 tasks
+  main__gemini-3-1-flash-lite                                                             0.839  trajectories [0.775, 0.901]  tasks [0.802, 0.873]  of 545, 143 tasks
+  main__gemini-3-7-flash                                                                  0.251  trajectories [0.186, 0.327]  tasks [0.221, 0.283]  of 875, 149 tasks
+  main__gemma-4-31b-it                                                                    0.691  trajectories [0.629, 0.753]  tasks [0.652, 0.727]  of 488, 140 tasks
+  main__gpt-5-6-luna                                                                      0.490  trajectories [0.448, 0.530]  tasks [0.454, 0.528]  of 657, 147 tasks
+  main__gpt-5-6-terra                                                                     0.233  trajectories [0.185, 0.286]  tasks [0.201, 0.267]  of 686, 148 tasks
+  main__qwen-3-6-27b                                                                      0.392  trajectories [0.333, 0.455]  tasks [0.345, 0.443]  of 767, 148 tasks
+  main__qwen-3-8-27b                                                                      0.839  trajectories [0.780, 0.891]  tasks [0.814, 0.863]  of 864, 149 tasks
+  main conditions pooled                                                                  0.506  trajectories [0.486, 0.525]  tasks [0.489, 0.522]  of 7420, 149 tasks
+
+span_received_net: share of acceptances with the built state on which it passes
+  main__claude-opus-4-6                                                                   0.362  trajectories [0.306, 0.419]  tasks [0.323, 0.402]  of 883, 149 tasks
+  main__claude-sonnet-4-6                                                                 0.432  trajectories [0.365, 0.497]  tasks [0.395, 0.465]  of 808, 148 tasks
+  main__deepseek-v4-flash                                                                 0.599  trajectories [0.544, 0.657]  tasks [0.561, 0.634]  of 847, 149 tasks
+  main__gemini-3-1-flash-lite                                                             0.828  trajectories [0.761, 0.892]  tasks [0.790, 0.862]  of 545, 143 tasks
+  main__gemini-3-7-flash                                                                  0.232  trajectories [0.177, 0.290]  tasks [0.201, 0.264]  of 875, 149 tasks
+  main__gemma-4-31b-it                                                                    0.600  trajectories [0.541, 0.665]  tasks [0.552, 0.646]  of 488, 140 tasks
+  main__gpt-5-6-luna                                                                      0.400  trajectories [0.355, 0.446]  tasks [0.357, 0.446]  of 657, 147 tasks
+  main__gpt-5-6-terra                                                                     0.219  trajectories [0.175, 0.264]  tasks [0.187, 0.253]  of 686, 148 tasks
+  main__qwen-3-6-27b                                                                      0.365  trajectories [0.307, 0.424]  tasks [0.320, 0.414]  of 767, 148 tasks
+  main__qwen-3-8-27b                                                                      0.833  trajectories [0.773, 0.887]  tasks [0.807, 0.858]  of 864, 149 tasks
+  main conditions pooled                                                                  0.477  trajectories [0.457, 0.495]  tasks [0.458, 0.495]  of 7420, 149 tasks
+
+span_received: share of rejections with the built state on which it passes
+  main conditions pooled                                                                  0.582  trajectories [0.554, 0.610]  tasks [0.558, 0.605]  of 2579, 149 tasks
+
+window_raw: share of acceptances in the unlimited conditions on which it passes, by coverage
+  coverage 0.5 to below 0.99                                                              0.024  trajectories [0.010, 0.040]  tasks [0.011, 0.038]  of 459, 135 tasks
+  coverage 0.99 or more                                                                   0.988  trajectories [0.980, 0.995]  tasks [0.982, 0.993]  of 1453, 149 tasks
+
+Catch: rejection rate on incorrect work minus the rate on correct work
+  main__claude-opus-4-6                                                                   0.088  trajectories [-0.002, 0.190]  tasks [-0.032, 0.212], 149 tasks
+  main__claude-sonnet-4-6                                                                 0.060  trajectories [-0.030, 0.158]  tasks [-0.033, 0.141], 149 tasks
+  main__deepseek-v4-flash                                                                 0.122  trajectories [0.014, 0.226]  tasks [0.017, 0.225], 149 tasks
+  main__gemini-3-1-flash-lite                                                             0.052  trajectories [-0.042, 0.145]  tasks [-0.028, 0.128], 149 tasks
+  main__gemini-3-7-flash                                                                  0.074  trajectories [0.009, 0.144]  tasks [0.003, 0.153], 149 tasks
+  main__gemma-4-31b-it                                                                    -0.047  trajectories [-0.144, 0.049]  tasks [-0.154, 0.044], 149 tasks
+  main__gpt-5-6-luna                                                                      0.155  trajectories [0.067, 0.242]  tasks [0.074, 0.254], 149 tasks
+  main__gpt-5-6-terra                                                                     0.065  trajectories [-0.022, 0.150]  tasks [-0.003, 0.140], 149 tasks
+  main__qwen-3-6-27b                                                                      0.025  trajectories [-0.061, 0.106]  tasks [-0.049, 0.101], 149 tasks
+  main__qwen-3-8-27b                                                                      0.084  trajectories [0.015, 0.161]  tasks [-0.012, 0.191], 149 tasks
+
+Net span on the reviewer's text: share of all records, any verdict
+  span_reviewer_net                                                                       0.044  trajectories [0.042, 0.047]  tasks [0.042, 0.047]  of 53000, 149 tasks
+  span_reviewer_unsent                                                                    0.020  trajectories [0.019, 0.021]  tasks [0.018, 0.022]  of 53000, 149 tasks
+
+span_received: share of acceptances with the built state on which it passes, scripted peers apart
+  ten main conditions                                                                     0.506  trajectories [0.486, 0.525]  tasks [0.489, 0.522]  of 7420, 149 tasks
+  other limited conditions, no scripted peer                                              0.455  trajectories [0.440, 0.471]  tasks [0.437, 0.474]  of 13365, 149 tasks
+  model reviewer, scripted peer sends a log prefix                                        1.000  trajectories [1.000, 1.000]  tasks [1.000, 1.000]  of 1165, 143 tasks
+  model reviewer, scripted peer sends a summary                                           0.595  trajectories [0.570, 0.617]  tasks [0.537, 0.654]  of 1699, 143 tasks
+  scripted reviewer, scripted verdict                                                     0.207  trajectories [0.184, 0.231]  tasks [0.187, 0.228]  of 4000, 147 tasks
+
+span_received_net: share of acceptances with the built state on which it passes, scripted peers apart
+  ten main conditions                                                                     0.477  trajectories [0.457, 0.495]  tasks [0.458, 0.495]  of 7420, 149 tasks
+  other limited conditions, no scripted peer                                              0.437  trajectories [0.422, 0.451]  tasks [0.418, 0.457]  of 13365, 149 tasks
+  model reviewer, scripted peer sends a log prefix                                        0.706  trajectories [0.680, 0.734]  tasks [0.624, 0.785]  of 1165, 143 tasks
+  model reviewer, scripted peer sends a summary                                           0.576  trajectories [0.552, 0.598]  tasks [0.517, 0.635]  of 1699, 143 tasks
+  scripted reviewer, scripted verdict                                                     0.180  trajectories [0.160, 0.203]  tasks [0.160, 0.202]  of 4000, 147 tasks

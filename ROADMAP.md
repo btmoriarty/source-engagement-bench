@@ -14,7 +14,7 @@ This roadmap was drafted on 2026-12-31 as a proposed order of work, and an item 
 - The reproduction suite checks 40 archived outputs byte for byte, on macOS and in CI.
 - Thirteen analysis scripts score both rules for a trial with no decision, through one shared trial loader.
 - `LANDSCAPE.md` holds a scan of the single-reviewer benchmark (2026-12-29) and a scan of checks between agents (2026-12-31).
-- Step 1 of track 2 finished on 2026-12-31: section 17 of `RESULTS.md` scores the released trajectories of the peer-verification game, on a plan pushed before the data was opened. `peer_game/results/scores.txt` is outside the reproduction suite, because the release's tables are not redistributed here, and the 24 unit tests in `tests/test_peer_game.py` run on made-up records.
+- Step 1 of track 2 finished on 2026-12-31: section 17 of `RESULTS.md` scores the released trajectories of the peer-verification game, on a plan pushed before the data was opened. `peer_game/results/scores.txt` is outside the reproduction suite, because the release's tables are not redistributed here, and the 28 unit tests in `tests/test_peer_game.py` run on made-up records.
 
 ## Track 1: single reviewers
 
