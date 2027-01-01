@@ -13,7 +13,7 @@ This roadmap was drafted on 2026-12-31 as a proposed order of work, and an item 
 
 - The reproduction suite checks 40 archived outputs byte for byte, on macOS and in CI.
 - Thirteen analysis scripts score both rules for a trial with no decision, through one shared trial loader.
-- `LANDSCAPE.md` holds a scan of the single-reviewer benchmark (2026-12-29) and a scan of checks between agents (2026-12-31).
+- `LANDSCAPE.md` holds a scan of the single-reviewer benchmark (2026-12-29), a scan of checks between agents (2026-12-31) and a scan of code changes reviewed by a model (2027-01-01).
 - Step 1 of track 2 finished on 2026-12-31: section 17 of `RESULTS.md` scores the released trajectories of the peer-verification game, on a plan pushed before the data was opened. `peer_game/results/scores.txt` is outside the reproduction suite, because the release's tables are not redistributed here, and the 28 unit tests in `tests/test_peer_game.py` run on made-up records.
 
 ## Track 1: single reviewers
@@ -35,6 +35,17 @@ Every run so far puts one reviewer in front of one summary and its source. In a 
 4. Run a team vote as a smaller comparison. The share of members who receive the source is built, and the test is whether the record of the vote reveals that share, with the probe's estimate of the engaged share as the first instrument.
 
 Steps 3 and 4 come after the larger corpus of track 1, because a chain study on six seeded documents would inherit the result of section 9. Step 1 did not depend on the corpus.
+
+## Track 3: code changes
+
+The README gives a coding agent's change as its first case of an approval, and every result so far comes from summaries of policy documents or from the peer-verification game. A result on code changes was asked for on 2027-01-01, and the steps below are proposed. The scan of that date found studies in which the description of a change moves a model reviewer's verdict, and none in which a reviewer's access to the diff is built.
+
+1. Done on 2027-01-01: the landscape scan, a dated section of `LANDSCAPE.md`.
+2. Done on 2027-01-01: the replication package of Gonzalez and El Mezouar (2026, arXiv 2612.36207) was fetched and its patches were read. It holds fifty pairs of a known-bad and a verified-good patch. Each patch is a diff of 8 to 23 lines with a task, eleven descriptions and a defect type, and the fifty pairs carry 47 defect types. The authors' data is under CC BY 4.0, and the 23 patches derived from four libraries keep those libraries' licences. The package stays in `external/`, which git ignores, and is fetched by its DOI and checked against its MD5. None of its code was run and no review in it was read. Whether these patches are the corpus is decided in the design note.
+3. Write a design note that cites the scan, and register predictions. The span check needs a form for code, because a diff of 13 lines holds about 47 words, and the registration fixes that form.
+4. Run the arms of the third study on code changes. Engaged reviewers receive the diff and must quote it, assenting reviewers receive the description alone, and hurried and spliced reviewers attack the instruments. Score the span check, the probe and a released grounding judge as they stand.
+
+The order of this track against the larger corpus of track 1 and the chain of track 2 is open.
 
 ## Not planned
 

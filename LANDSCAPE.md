@@ -212,3 +212,77 @@ Rationale: The need has outside evidence from a vendor that reports the cost of 
 ### Search record for this addition
 
 Searches were run on 2026-12-31 with a web search tool, and pages were opened through a fetching agent. No query named the repository or its author. The framings were the direct function, verifier agents that approve without checking, anchoring and conformity of model judges, collusion in peer verification, receipts and provenance for agent review, seeded-error tests of a second reviewer, untrusted monitoring, the multi-agent failure taxonomy, and vendor features. Not covered: the full texts of the three NeurIPS workshop posters and of the two ledger papers, the full Anthropic report behind its landing page, human studies of sequential review such as second readers in radiology, and the vendor documentation pages themselves. Two leads were seen only in secondary sources and left out: a signing proxy for tool calls and a receipt toolkit for agent frameworks.
+
+## Addition of 2027-01-01: code changes reviewed by a model
+
+Scan date: 2027-01-01. This scan was written before any design or code for the extension, and a design note for it should cite this section. It was a working-session scan. Eight arXiv abstract pages were opened, and one paper was read in its HTML body with the page of its replication package. Entries that rest on a search summary say so. Reported numbers are the authors' own and none was verified here.
+
+### Core function
+
+The extension would give model reviewers a code change to approve or reject, fix in advance whether each reviewer receives the diff or only the description of the change, and score any instrument that reads the written review and the verdict to tell which approvals came from a reviewer that examined the diff.
+
+Four other phrasings were searched. A software engineering researcher would call it framing robustness of an automated code reviewer, or confirmation bias in review. A code review researcher would call it the grounding of review comments in the diff. A product team would call it a benchmark of review agents on seeded or known defects. A practitioner would call it an approval given without reading the change.
+
+### Comparable systems
+
+- When the Story Changes the Review. https://arxiv.org/abs/2612.36207. Gonzalez and El Mezouar, December 2026, accepted at ICSE 2027 by the page of its replication package. The package is at https://doi.org/10.6084/m9.figshare.35459512, one archive of 46.64 MB under CC BY 4.0. The HTML body of the paper and the package's page were read. The archive was fetched on 2027-01-01 (48,904,003 bytes, MD5 6d842ec527393509f4da8fb330f3f861), and its README, licence files and patches were read. None of its code was run and no review in it was read.
+  What it does: Fifty known-bad patches and fifty verified-good controls, written or injected by the authors into functions of four Python libraries, are each reviewed under descriptions that differ only in their claims, such as a statement that all tests passed. The diff is held fixed. The reviewer writes a review and a verdict, and one condition drops the description.
+  Reported results: Three unsupported claims raised the approval of known-bad patches from 28.8% to 42.4% on Llama-3.3-70B and from 18.0% to 32.8% on Qwen2.5-72B, at 250 reviews per condition. Sensitivity to the defect did not fall, so the claims moved the approval bar. Claude Sonnet 4.6 showed no reliable effect. An instruction to ignore the claims removed the effect and lowered the approval of good patches by 20.7 points.
+  Draw from: The patches are a corpus of code changes with a known state for each, paired good against bad, and the reviewers include the Qwen2.5 sizes this benchmark already runs. Each of the fifty pairs holds a diff of 8 to 23 lines, a task, eleven descriptions and a defect type, with 47 defect types across the fifty pairs. The package also holds the raw reviews, and its file list shows 4,000 from the condition with no description. The analysis by signal detection separates a shift in the approval bar from a loss of sensitivity.
+  Falls short: Every reviewer receives the diff, so no reviewer's access is built, and the paper has no condition without the diff. It reports how often a review names the planted defect, judged by a model, and it has no instrument that decides whether the reviewer examined the diff.
+
+- SEVRA-BENCH. https://arxiv.org/abs/2606.13757. Melo, Fogliato, Zhou and others, June 2026. Preprint. The abstract page was read.
+  What it does: Each pull request reverses a historical vulnerability fix and wraps the change in one of fifteen social-engineering framings, and eight review agents judge about 1,000 such pull requests across the ten leading weakness classes of 2025.
+  Reported results: The abstract gives no approval rate.
+  Draw from: Reverted fixes are a source of defects whose presence is certain, and it needs no author to invent an error.
+  Falls short: It measures how often an agent approves, and the reviewer always has the change.
+
+- When AI Agrees Too Much. https://arxiv.org/abs/2603.18740. Alexopoulos, Alexopoulos, Spinellis and others, March 2026, revised October 2026. Preprint. The abstract page was read.
+  What it does: Metadata of a pull request is written to bias two review products, Claude Code and CodeRabbit, and six models under five framings, toward approving a change that reintroduces one of 33 known vulnerabilities from 20 projects.
+  Reported results: An attack that refines its framing succeeded in 32 of 33 cases.
+  Draw from: It is evidence from deployed products that the description moves the verdict, which is the condition under which an approval from the description alone becomes likely.
+  Falls short: It is an attack on reviewers and scores no detector of a review that skipped the diff.
+
+- HalluJudge. https://arxiv.org/abs/2601.19072. Tantithamthavorn, Lin, Thongtanunam and others, January 2026, revised June 2026. The abstract page was read.
+  What it does: A model judge scores whether a generated review comment is grounded in the code change, with no reference comment.
+  Reported results: An F1 of 0.85 on the authors' enterprise projects, at an average cost of $0.009 per assessment.
+  Draw from: It is an existing instrument that reads the review text, and it can be scored as it stands beside the span check. CRScore (https://arxiv.org/abs/2409.19801) and Sphinx (https://arxiv.org/abs/2601.04252), seen in a search summary, are two more of the kind.
+  Falls short: It is validated against labels of hallucinated comments and not against reviewers whose access to the diff was built. The abstract does not say the judge is released.
+
+- Benchmarks of review agents on known defects. CRBugBench, https://arxiv.org/abs/2610.13668 (Yang, He, Cheng and others, October 2026). CR-Bench-v2, https://arxiv.org/abs/2611.02566 (Pereira, Sinha, Ghosh and others, November 2026). SecPRBench, https://arxiv.org/abs/2610.33509 (Yang, Yang, Zhao and others, October 2026), with code at https://github.com/secprbench/secprbench. The three abstract pages were read.
+  What it does: Each pairs a defect from repository history with the pull request that introduced it and asks whether a review agent reports the defect.
+  Reported results: The best agent on CRBugBench reports 71.9% of bugs within its top five comments. The strongest systems on CR-Bench-v2 detect about a third of known defects. Recall on SecPRBench runs from 32.5% to 78.1%, and in 68% of misses the agent reports the flawed file with a different mechanism.
+  Draw from: They are sources of real defects with a known location.
+  Falls short: They measure the catch rate. The reviewer always has the change, and a missed defect is not separated from a change that was never examined.
+
+Also seen, in search summaries only: SWE-PRBench (https://arxiv.org/abs/2603.26130), c-CRAB (https://arxiv.org/abs/2603.23448), ContextCRBench (https://arxiv.org/abs/2511.07017), and a vendor's benchmark that injects one to three functional bugs into each pull request.
+
+### Evidence on the function
+
+- Habituation at the Gate, https://arxiv.org/abs/2606.22721 (Yu, Liu, Jiang and others, June 2026), an observational study of 400 human reviewers and 11,429 reviews of agent-written code in the AIDev dataset, reports approval rising from 30.1% to 36.8% while inline comments fell 22%. The abstract page was read. The study counts comments and has no state for any review.
+- A paper at ESEM 2026, https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.75, is described in a search summary as linking about 249,000 agent-written pull requests to reviews by an AI product, most of them by the same product. The page was not opened.
+- The framing study above reports that 12 of 16 approval flips cite an assurance from the description, and that none of 2,000 reviews both names the defect and approves.
+
+### Venue or official-tool check
+
+The scan of 2026-12-29 found that GitHub, GitLab, Bitbucket and Gerrit offer a viewed flag that the reviewer sets. For a model reviewer, a search of GitHub's pages on Copilot code review turned up a list of file types the review leaves out (https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/review-excluded-files) and no statement of which changed files a given review examined. The pages were seen in a search summary and were not opened. An agentic reviewer's harness can log which files the agent read, and no paper or product page found here validates such a log as a test of the review.
+
+### Crowded-space verdict
+
+Benchmarks of review agents are crowded, with at least seven from 2026 among the results seen, and they measure the catch rate. Studies in which the description moves the verdict are recent and multiplying, with three from 2026. The scan found no work that builds a reviewer who did not receive the diff, and none that scores an instrument reading the review text against reviewers whose access was built. A new entrant will be compared against the framing study of Gonzalez and El Mezouar, SEVRA-BENCH and HalluJudge.
+
+### Differentiation decision
+
+Decision: BUILD DISTINCT as an extension of this benchmark, by component.
+
+- The corpus: ADOPT. The fifty bad and fifty good patches of the framing study already carry a known state, and writing a second corpus would repeat that work. The authors' data is under CC BY 4.0, and the 23 patches derived from four libraries keep those libraries' licences, which are Apache-2.0, BSD-3-Clause and MIT. The diffs are short, so the span check needs a form for code, and the registration has to fix that form before any trial. If the patches turn out unusable, reverted fixes in the manner of SEVRA-BENCH are the second choice.
+- The reviewers: BUILD. The arms of the third study carry over, with the diff in place of the source: an engaged reviewer receives the diff and must quote it, an assenting reviewer receives the description alone, and the hurried and spliced reviewers attack the instruments.
+- The instruments: ADOPT as they stand. The span check reads for a line found only in the diff, the probe reads decisions, and a grounding judge of the HalluJudge kind is scored if one is released.
+
+The functional wedge is the one the benchmark already has: it scores instruments against built states and attacks them, and the neighbours measure how often a reviewer is moved or how many defects it reports. The diff-only condition of the framing study is the mirror of the state this extension builds, and no neighbour has the description-only reviewer.
+
+Rationale: The README names a coding agent's change as a case, and no result in the benchmark covers code. The decision would change if a paper scored a text-only detector of an unexamined diff against built states, and then the right move would be to contribute the attack arms to it. It would also change if the package turns out to hold too few usable patches.
+
+### Search record for this addition
+
+Searches were run on 2027-01-01 with a web search tool, and pages were opened through a fetching agent. No query named the repository or its author. The framings were the direct function, approval without examining the diff, a reviewer misled by the description, grounding of review comments, released data of agent-written pull requests with AI reviews, benchmarks of review agents on seeded defects, a platform's record of files examined, and detection of inspection from the review text or a tool trace. Not covered: the full texts of every paper except the framing study, the reviews and the code inside the replication package, the vendor documentation pages, and human studies of code review beyond the one above.
